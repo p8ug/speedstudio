@@ -102,6 +102,14 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     compare.  The X16
     has no screenshot: `screen` in a script of `nkctl.py` is how to see
     it.
+  - `X16_HOST=<the Calypso's address> make test-subdir-x16`
+    (`tools/subdirtest.sh`) starts nk in a directory of the X16's SD
+    card (`nksub`; `test/subdir/launcher.p8` changes to it and loads nk
+    there) and checks that it reads that directory's `nk.conf` and
+    overlays, lists and writes there, and leaves the root's files alone
+    (`test/subdir/subdir.nkctl`).  The files go through the Calypso's
+    WebDAV service with curl: caly makes no directory and fetches
+    nothing out of one.
   - There is no `make check` yet.  For a quick check run `p8c -check` with
     the same `-target` and `-srcdirs` as the Makefile.
 - `prog8c` (the reference compiler) can be a second opinion on code that

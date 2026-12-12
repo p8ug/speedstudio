@@ -317,6 +317,19 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   that was there (2026-12-10); `caly` is the older one, which fetches
   them.  The Calypso has the patched firmware (the socket library's
   `docs/calypso.md`).
+- **The X16's SD card without caly**: the Calypso serves the card with
+  WebDAV at `http://<its address>/`, so curl does what caly cannot:
+  `-X MKCOL` makes a directory (`caly upload --into dir` says it
+  uploaded but makes none), `-T file` puts a file, a plain GET fetches
+  one out of a directory (`caly download dir/file` stops with
+  "NoRootNode"), `-X DELETE` removes one, and `-X PROPFIND -H "Depth:
+  1"` lists.
+- **nk in a directory** (X16, 2026-12-12, `make test-subdir-x16`):
+  started in `nksub` after a change of directory, nk reads that
+  directory's nk.conf and overlays, the Open dialog lists its files,
+  and a text, the built program and nk.conf are written there; the
+  root's files of the same names stay as they were.  Not tried: Run, a
+  project's other files, a directory in a directory, and the C64.
 - The first run of a Python server makes macOS ask whether it may
   accept connections; until that is answered the machines' connections
   stall.

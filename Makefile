@@ -130,6 +130,15 @@ test-agent: build build/nkagentc64.prg
 test-agent-x16: build build/nkagentcx16.prg
 	X16_CHARSET=$(if $(X16_ENCODING),CHARSET_ASCII,CHARSET_PETSCII) tools/agenttest.sh x16
 
+# nk on the X16 started in a directory of the SD card (tools/subdirtest.sh):
+# it reads and writes there, and leaves the root alone.  X16_HOST is the
+# Calypso's address.
+build/subdirlauncher.prg: test/subdir/launcher.p8
+	$(PCC) -target cx16 -o $@ $<
+
+test-subdir-x16: build build/nkagentcx16.prg build/subdirlauncher.prg
+	X16_CHARSET=$(if $(X16_ENCODING),CHARSET_ASCII,CHARSET_PETSCII) tools/subdirtest.sh
+
 test-fresh: $(DISK)
 	-$(C64U) drives unmount a
 	$(C64U) fs upload $(DISK) $(TEST_DISK)

@@ -1,0 +1,33 @@
+# nk started in a directory of the X16's SD card (tools/subdirtest.sh):
+# what it lists, saves, builds and writes is that directory's.
+#   make test-subdir-x16
+wait agent connected
+# the Open dialog lists this directory's files, not the root's
+key f8 o
+wait Open
+screen
+expect onlysub.txt
+absent onlyroot.txt
+key stop
+# a text, saved and built here
+line %import textio
+line main {
+line sub start() {
+line txt.print("typed in nksub\n")
+line }
+line }
+key f5
+wait Save as
+type subt.p8
+key return
+when Replace: key y
+expect press a key
+expect writing subt.prg
+key return
+absent not built
+# the settings, written here
+key f8 right right right right s
+wait Settings
+key return
+expect settings saved
+info
