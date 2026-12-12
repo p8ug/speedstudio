@@ -64,6 +64,7 @@ main {
     const ubyte CMD_PROJECT_ADD = 20
     const ubyte CMD_PROJECT_REMOVE = 21
     const ubyte CMD_HELP = 22
+    const ubyte CMD_THEME = 23
 
     uilib.MenuItem[9] file_items = [
         ["&New", CMD_NEW, 0],
@@ -96,15 +97,17 @@ main {
         [uilib.NULL, 0, 0],
         ["&Test connection", CMD_CONNECT, 0]
     ]
-    uilib.MenuItem[1] options_items = [
-        ["&Settings...", CMD_SETTINGS, 0]
+    ; (the colours: only where the platform has more than one set)
+    uilib.MenuItem[2] options_items = [
+        ["&Settings...", CMD_SETTINGS, 0],
+        ["&Colors", CMD_THEME, 0]
     ]
     uilib.Menu[5] menus = [
         ["&File", &&file_items[0], len(file_items), 0],
         ["&Edit", &&edit_items[0], len(edit_items), 0],
         ["&Project", &&project_items[0], len(project_items), 0],
         ["&Build", &&build_items[0], len(build_items), 0],
-        ["Op&tions", &&options_items[0], len(options_items), 0]
+        ["Op&tions", &&options_items[0], if nk_platform.THEMES > 1 2 else 1, 0]
     ]
 
     ; (the platform sets the theme, for a font with box lines of its own)
@@ -160,6 +163,7 @@ main {
     ; opens it when it starts
     str open_file = "?" * 16
     str open_line = "?" * 5
+    str theme_text = "0"            ; the colours' number, a digit (nk.conf: theme)
 
     str text = "?" * 79             ; for messages and log lines
 
@@ -197,14 +201,14 @@ main {
         log_view.height = uilib.screen_height - 3
         status_line.row = uilib.screen_height - 1
         txt.cls()
-        uilib.menubar_draw(&&bar)
-        uilib.statusline_draw(&&status_line)
         uilib.menu_set_shortcuts(&&key_commands[0], len(key_commands))
         uilib.edit_on_move = &search.show_position
         uilib.menu_close_key = uilib.KEY_F8     ; the key that opens the menus closes them
 
         config.defaults()
-        if config.load()
+        bool read = config.load()
+        colours()               ; (nk.conf says which)
+        if read
             message("nk.conf read")
         else
             message("no nk.conf: see options, settings")
@@ -291,6 +295,11 @@ main {
                 CMD_CONNECT -> build.test()
                 CMD_LOG -> show_log()
                 CMD_SETTINGS -> config.edit()
+                CMD_THEME -> {
+                    theme_text[0]++
+                    colours()
+                    project.saved("colors changed")
+                }
                 CMD_HELP -> help.show()
                 CMD_ABOUT -> void uilib.msg_box("About", "network kompile\nedit here,\ncompile there", "&Ok", &&style)
                 CMD_QUIT -> {
@@ -357,6 +366,17 @@ main {
     }
 
     ; the message row, above the status line
+    ; the screen in the colours of nk.conf's theme (the platform's
+    ; theme_set(), which also clears the screen), with the menu bar and
+    ; the status line; the editor draws itself when it runs
+    sub colours() {
+        if theme_text[0] < '0' or theme_text[0] >= '0' + nk_platform.THEMES
+            theme_text[0] = '0'
+        nk_platform.theme_set(theme_text[0] - '0')
+        uilib.menubar_draw(&&bar)
+        uilib.statusline_draw(&&status_line)
+    }
+
     sub message(str line) {
         uilib.draw_text(0, uilib.screen_height - 2, line, uilib.screen_width, uilib.text_color, false)
     }
@@ -534,9 +554,9 @@ config {
 
     ; (the project's files are lines of their own: file=name, one each;
     ; extra=name, of nk before it had projects, is one too)
-    uword[7] @nosplit keys = ["host", "port", "client", "target", "main", "open", "line"]
-    uword[7] @nosplit values = [main.host, main.port, main.client, main.target, main.main_file, main.open_file, main.open_line]
-    ubyte[7] sizes = [len(main.host), len(main.port), len(main.client), len(main.target), len(main.main_file), len(main.open_file), len(main.open_line)]
+    uword[8] @nosplit keys = ["host", "port", "client", "target", "main", "open", "line", "theme"]
+    uword[8] @nosplit values = [main.host, main.port, main.client, main.target, main.main_file, main.open_file, main.open_line, main.theme_text]
+    ubyte[8] sizes = [len(main.host), len(main.port), len(main.client), len(main.target), len(main.main_file), len(main.open_file), len(main.open_line), len(main.theme_text)]
 
     const ubyte WIDTH = 38
     const ubyte HEIGHT = 14
@@ -564,6 +584,7 @@ config {
         main.main_file[0] = 0
         main.open_file[0] = 0
         main.open_line[0] = 0
+        void strings.copy("0", main.theme_text)
         project.clear()
     }
 

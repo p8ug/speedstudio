@@ -13,7 +13,7 @@
 ; and inserting; it has to end below the font at $b000 with a page or more
 ; to spare for the text's cache (see `make` and its -meminfo).
 ; nk's own commands, the saved screens under windows, and the disk
-%overlay 1, xrects, diskio
+%overlay 1, xrects, diskio, xmem.init, xmem.claim, agent.start, uilib.write_file_open, uilib_store.loaded
 ; the network: the Ultimate's command interface; and the font, which is
 ; put in place once
 %overlay 2, socket_uci_hw, font
@@ -64,6 +64,11 @@ nk_platform {
     ; main memory
     sub text_top() -> uword {
         return min(uilib.ram_top(), font.CHARS)
+    }
+
+    ; one set of colours: no choice of them in the menu
+    const ubyte THEMES = 1
+    sub theme_set(ubyte number) {
     }
 
     ; the font, the screen moved for it, and uilib's theme and marks of it

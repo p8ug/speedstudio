@@ -19,8 +19,10 @@
 ; page's bank and hands out addresses at $a000.  So it (uilib_store,
 ; uilib_pagemem, xpages) and what reads and writes a file through such
 ; an address (uilib.edit_load, edit_save, read_file_bytes,
-; write_file_bytes) stay in main memory.  That leaves about 5.1 KB of main
-; memory free (4.3 KB in the build with the control agent); the page
+; write_file_bytes) stay in main memory.  That leaves about 3.2 KB of main
+; memory free (2.5 KB in the build with the control agent; the
+; highlighter, src/cx16/uilib_highlight.p8, took 1.4 KB of it, with its
+; row() in overlay 6 beside the editor's drawing); the page
 ; store wants 1 KB of it, though it has no use for it here.  A text of
 ; 16 KB typed, saved, opened, changed and saved again was the same on
 ; the host (2026-12-10).
@@ -47,7 +49,7 @@
 ; the library's assembly, txt.print_uw, jumps into it.)
 %overlay 5, xstream, uilib.write_file_open, uilib.draw_text, xmem, agent, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib.edit_find_backward
 ; drawing a window, and the editor's keys and drawing
-%overlay 6, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy
+%overlay 6, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, uilib_highlight.word_colour, uilib_highlight.listed, uilib.edit_hl_skip, uilib.edit_hl_top_state
 
 nk_platform {
     %option ignore_unused
@@ -87,6 +89,30 @@ nk_platform {
     ubyte[] box_plain = ['+', '+', '+', '+', '-', '|', '+', '+', '+', '+', '+']
     uilib.Theme theme = [BOX, BOX + 1, BOX + 2, BOX + 3, BOX + 4, BOX + 4, BOX + 5, BOX + 5,
                          BOX + 6, BOX + 7, BOX + 8, BOX + 9, BOX + 10]
+
+    ; the sets of colours (the menu Options, Colours; nk.conf: theme):
+    ; dark, light, and the X16's own blue.  The highlighter has its
+    ; colours for each (src/cx16/uilib_highlight.p8).
+    const ubyte THEMES = 3
+    ;                                dark  light  blue
+    ubyte[THEMES] theme_back =      [0,    15,    6]    ; black, light grey, blue
+    ubyte[THEMES] theme_text =      [15,   0,     15]   ; light grey, black, light grey
+    ubyte[THEMES] theme_hot =       [14,   2,     10]   ; light blue, red, light red
+    ubyte[THEMES] theme_off =       [11,   12,    11]   ; dark grey, grey, dark grey
+
+    ; the screen cleared in a set's colours, and uilib and the
+    ; highlighter told of them
+    sub theme_set(ubyte number) {
+        uilib.background = theme_back[number]
+        uilib.text_color = theme_text[number]
+        main.style.color = theme_text[number]
+        main.style.hot_color = theme_hot[number]
+        main.style.disabled_color = theme_off[number]
+        uilib_highlight.use(number)
+        ubyte row
+        for row in 0 to uilib.screen_height - 1
+            uilib.fill(0, row, uilib.screen_width, uilib.SPACE, theme_text[number], false)
+    }
 
     sub screen_start() {
         if not uilib.ISO
