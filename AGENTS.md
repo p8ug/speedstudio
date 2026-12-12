@@ -43,15 +43,19 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
   nk (`src/nk.p8`, the block `build`) speaks it.  `src/nkcli.p8` speaks
   version 1, which is `nkd_v1.py` there.  `nkctl.py` there is the
   control program of nk's agent (`PROTOCOL.md`, "The control agent").
-- The next step is a combined tool with a user interface: nk with
-  **uilib** (windows, menus, dialogs, lists, text views, an editor).
-  `docs/UILIB.md` says what nk needs to know about it.
+- nk has a user interface made with **uilib** (windows, menus, dialogs,
+  lists, text views, an editor).  `docs/NK.md` has the notes on how nk
+  is built: its keys, the text's store, the character set, the
+  highlighter, memory and what to watch.
 - Libraries come from **p8lib** (`p8lib.toml`, pinned in `p8lib.lock`):
   - `socket` (github.com/p8ug/prog8socket): the BSD socket style network
-    library.  `docs/SOCKETS.md` here says what nk needs to know about it.
+    library.  `p8lib docs socket` prints its documentation;
+    `docs/NK.md` here says how nk uses it.  The library's
+    `docs/demos.md`, "Running on a C64 Ultimate", has the Ultimate's
+    REST API, and `docs/drivers.md` its firmware's behaviour.
   - `uilib` (github.com/p8ug/prog8uilib): the text user interface
-    library.  `docs/UILIB.md` here says what nk needs to know about it,
-    and which uilib commits the lock does not have yet.
+    library.  `p8lib docs uilib` prints its README; `docs/NK.md` here
+    says how nk uses it.
   - `p8lib srcdirs -target c64` prints the directories of the pinned
     clones (under `~/.local/share/p8lib/clones/`); each clone is the
     whole repository, so a library's `docs/` and `README.md` are next to
@@ -217,5 +221,5 @@ Directories with some example code written in Prog8:
 
 ## Testing on hardware
 
-See `docs/SOCKETS.md`, "Testing on a C64 Ultimate".  Ask before changing
+See `docs/NK.md`, "Testing on the machines".  Ask before changing
 any existing tests.

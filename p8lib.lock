@@ -1,7 +1,7 @@
 {
   "libraries": {
     "socket": {
-      "commit": "1613415544dc5cd7bc450cfd88d88d9fcccb0173",
+      "commit": "0993c0fc539ee83c6bdf22f98a1b5bbae04f6b46",
       "git": "https://github.com/p8ug/prog8socket",
       "requested": {}
     },

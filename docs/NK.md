@@ -1,0 +1,239 @@
+# nk: notes on how it is built
+
+How nk is put together, and what was learned building it.  The
+libraries' own documentation is not repeated here: `p8lib docs` lists
+the libraries and where their documentation is (`p8lib docs uilib`
+prints uilib's README, which has every widget with examples).
+`p8lib.lock` says which commit of each library nk is built with; a
+later one comes with `p8lib update`.
+
+## Keys
+
+- C= (Alt on the X16) and a letter opens a menu, CTRL and a letter is a
+  command (`main.key_commands`, with `MOD_CTRL`), so the two may share a
+  letter: C=-F is the File menu, CTRL-F is Find.
+- CTRL-F is Find, CTRL-G Find next, CTRL-L Go to line, F6 the build's
+  next error (the block `search`, which also shows the cursor's
+  position on the menu bar).
+- C= with cursor up or down moves a page (`search.page()`: the editor
+  gives those keys back), and so do the X16's Page up and Page down.
+  Not CTRL with them: cursor down with CTRL is the code of CTRL-Q.
+- STOP in the editor asks before it ends nk.
+- F1 shows the keys (the block `help`, with its text in its overlay:
+  `%option overlay_data`).
+- F8 opens the menus without a modifier, which the agent's scripts need
+  on the X16.  F8 closes them again (`uilib.menu_close_key`), and so
+  does C= with the open menu's own letter.
+- uilib takes CTRL-I and CTRL-X as Tab and back-Tab.
+
+## The text
+
+- The C64 build keeps the text in the page store, in the REU:
+  `src/c64/uilib_editstore.p8` is the one line `%import uilib_pagestore`.
+  The region's name is `uilib_pagemem.region_name` ("nk_text", set in
+  `nk_platform.text_setup()` before `edit_init()`).
+- The X16 build has the page store with its pages in banked RAM, used
+  where they are (up to 64 KB of text).
+- A module of this project in place of a library's (that file,
+  `src/uilib_features.p8`, `src/cx16/uilib_highlight.p8`): `p8lib
+  srcdirs -own` takes it when the library's `p8lib.toml` says the module
+  may be replaced, and stops with "the module ... is there twice"
+  otherwise.  nk's `uilib_features.p8` and `socket_features.p8` must
+  have every constant of the library's file: after `p8lib update`,
+  compare them.
+- `src/socket_features.p8` is nk's copy of the socket library's
+  switches with `UDP = false`: nk uses TCP only, and without UDP the
+  X16's driver has no datagram buffer, 1.7 KB of main memory.
+- For other files kept in the REU (a "ramdisk" of sources and binaries):
+  `xmem.keep(name, size)` regions, with the text copied out of the editor
+  with `uilib_store.chunk_read()` (as `edit_save()` does) and back with
+  `read_room()` / `read_done()` (as `edit_load()` does).  To send
+  such a file: `xstream.read()` into a buffer in main memory, then
+  `socket.send_all()`.
+
+## Line ends and the character set
+
+`USE_LINE_ENDS` and `USE_CHARSET` are on in `src/uilib_features.p8`
+(uilib's README, "Line ends and the character set").
+
+- A file with LF or CR LF line ends opens with its lines and is saved
+  as it was (an LF file from the Mac, opened, changed and saved on the
+  X16, came back the same, 2026-12-12).
+- The character set is a setting, for all the text files of the
+  directory with its nk.conf: `charset=ascii` or `charset=petscii`
+  (Settings, "ASCII files"; a new nk.conf has the machine's own).  When
+  it is not the machine's, `config.apply()` sets `uilib.edit_foreign`
+  and the editor translates.  nk.conf itself is always in the machine's
+  own set.
+- What goes to the server is always in the machine's set (the block
+  `wire`): a file sent from the disk is translated, and for PETSCII, LF
+  and CR LF become CR.  On the C64 an ASCII module with LF line ends on
+  the disk was built with, and its error opened it at the right place
+  (2026-12-12).
+- **`_ | ~` on the C64**: nk's OSCII font has them at their ASCII codes
+  ($5f, $7c, $7e; `` ` { } `` too), so `CHARSET_OSCII` is on for the
+  C64: the translation changes the letters only.  Typed in an ASCII
+  directory they are saved as ASCII, and an ASCII module with them was
+  shown and sent to the server right (2026-12-12).  The switch is off
+  on the X16: nk is in ISO there, and the other character set is a real
+  PETSCII file's, where `_` is $a4.  p8vi with the same font writes
+  `` ` { | } ~ `` as $c0 and $db-$de in a PETSCII file, nk $60 and
+  $7b-$7e: the font shows both the same, and the server takes both
+  (PROTOCOL.md of nkd).
+- Not tried yet: `charset=petscii` on the X16, and CR LF files.
+
+## Syntax highlighting and colors
+
+- `src/cx16/uilib_highlight.p8` is nk's highlighter for Prog8 (uilib's
+  README, "Syntax highlighting"), so only the X16's nk has one.  It
+  colours comments (`;`, `/* */`), strings and characters, numbers, `%`
+  directives and `@` tags, keywords and types, and only a text whose
+  name ends in `.p8`.  `%asm` blocks are not treated differently.
+- At 8 MHz a whole window of 56 rows drawn again takes about 0.15 s
+  more than without (2026-12-11).
+- The colours are a set for each of nk's themes: dark (black), light
+  (light grey) and blue, of the stock palette.  The menu Options,
+  Colors goes to the next one (`nk_platform.theme_set()`, which also
+  sets `uilib.background`), and nk.conf keeps it (`theme=`).  The C64
+  has one set and no menu item (`nk_platform.THEMES`).
+
+## Memory
+
+`make` prints the numbers (`-meminfo`).  On 2026-12-12:
+
+- **C64**: the main program ends at $a5ff ($aaff in the agent's build),
+  below the font at $b000; the pages between are the text's cache.
+  Thirteen overlays of 4064 bytes (`src/c64/nk_platform.p8` has the
+  list and says what is in each), 43 KB in `nkc64.non`.
+- **X16**: six overlays (RAM banks 1 to 6, 8 KB each;
+  `src/cx16/nk_platform.p8`).  About 2.4 KB of main memory are left
+  (1.7 KB in the agent's build): that is the room for the text's pages'
+  bookkeeping, and under about 1 KB nk does not start.
+- Without overlays neither fits.  Besides uilib's widgets, the overlays
+  have the socket library (on the C64 its two parts in two overlays:
+  together they are over 4 KB), `diskio`, `xrects`, `xstream`, the font
+  and the page store's setup.
+- On the X16 the page store, and what reads or writes a file through a
+  page's address, stay in main memory.  A routine that only gets the
+  text copied by the store and maps nothing itself can be in an overlay:
+  the highlighter's `row()` and `sync()` are in overlay 6 with the
+  editor's drawing.
+- The line ends and character set code took over 1 KB: the C64 has the
+  editor's reading and writing in overlay 13 for it.
+- Only public subroutines can be named in an `%overlay` list: most of
+  the page store's undo code is private and stays in main memory.  A
+  size for each block and subroutine comes from `p8c -overlayinfo` when
+  the program builds; when it is too long to build, from the labels
+  file of an assembly without the size check.
+- `make` builds again after `p8lib update` (the Makefile has
+  `p8lib.lock` as a dependency).
+
+## The network
+
+nk speaks to the server with the `socket` library (`p8lib docs socket`):
+UCI on the C64 Ultimate, the Calypso on the X16.
+
+- Loops that wait for data use the jiffy clock (`cbm.RDTIM16()`), never
+  a count of reads: an empty read takes about 40 ms on the Ultimate.
+- Timeouts are several seconds: the C64 Ultimate here is on WiFi, where
+  TCP stalls for 1.2-1.9 s about once or twice a minute.
+- On the C64 `socket` and `socket_uci_hw` are in two overlays (together
+  they do not fit in one), which costs up to a third of the throughput.
+- On the X16 `socket` is in an overlay with `build`;
+  `socket_calypso_hw`, which chooses the RAM bank `net.bin` is loaded
+  to, stays in main memory.  Left alone the library takes the top bank,
+  which is where xmem puts kept regions, and nk uses xmem (the built
+  files): `nk_platform.net_setup()` reserves two banks of xmem's
+  ("nk_net", a region for this run) and gives the first whole bank in
+  them as `socket_calypso_hw.netbank`.  The overlays are in the banks
+  from 1.
+- Four sockets on the X16: the build's and the control agent's work at
+  once.
+- `nk_platform.p8` (C64) sets `diskio.drivenumber` from `$BA`, the
+  device the program was loaded from.  A program uploaded with the REST
+  API's `run_prg` has `$BA` = 8.
+- The user saw a problem reading a file (a font) from the Ultimate's
+  software IEC device (#11) where the emulated drive (#8) worked; not
+  investigated yet, possibly on p8p8's side.
+
+## Things to watch
+
+- **p8c's `defer` bug** (fixed in p8c, 2026-12-09): with two or more
+  `defer`s in a program (nk has `defer socket.close_all()` and `defer
+  uilib.done()`), an older p8c kept every unused subroutine that had a
+  `defer`.  If a build is larger than it should be with an older p8c,
+  look for `prog8_invoke_defers` of unused subs in the `.asm`.
+- **The interrupt**: a routine of nk's own (the socket driver's) sets
+  it after `uilib.init()` and calls `keyboard.step()` from it (uilib's
+  README, "The keyboard scanner").
+- **The REU**: uilib keeps saved screens there (`USE_XMEM`, on when the
+  program has overlays) through p8c's `xmem`, which shares the REU
+  between whoever uses it.  Not yet checked: that the socket library
+  takes its REU space through `xmem` too (its `docs/reu-requirements.md`
+  and `docs/overlays.md`).
+- **Overlays and the screen**: on the C64 the overlay window is
+  $c000-$cfdf, so the moved screen and the font are in the VIC-II's
+  bank 2 (font at $b000, screen at $b800); the build stops if they are
+  in the window.  The overlays are in a second file, `<name>.non`,
+  which has to be on the disk the program is loaded from.
+- A disk image uploaded to the Ultimate is mounted write protected:
+  save to one mounted from USB (the tests use `/USB0/nktest.d81`).
+- The Open dialog's letter key goes to the next file with that first
+  letter: a script types it again for the second one.
+
+## Testing on the machines
+
+`AGENTS.md` has the make targets.  About the two machines here:
+
+- **C64 Ultimate** (192.168.70.80), reached with `c64u`: normally at
+  Manual / 64 MHz turbo; change it freely for a test, and put it back
+  as found.  A program started over the network runs at 1 MHz for about
+  2.4 s before turbo takes effect.  It is set to NTSC (60 Hz jiffies).
+- **Commander X16 with a Calypso** (192.168.70.81), reached with
+  `caly`: `caly run --hard build/nkcx16.prg` runs a program, `caly
+  upload FILE` puts a file on the SD card (the program's `.non` file
+  and `nk.conf` have to be there).  A newer caly (kept as `caly.new`
+  here) stopped with an error of its own on `download` for every file
+  that was there (2026-12-10); `caly` is the older one, which fetches
+  them.  The Calypso has the patched firmware (the socket library's
+  `docs/calypso.md`).
+- The first run of a Python server makes macOS ask whether it may
+  accept connections; until that is answered the machines' connections
+  stall.
+- nk has also been run against `prog8nkd` on another machine, not only
+  a local server.
+
+## The control agent's keys
+
+The agent (`src/nk_agent.p8`; `make test-agent` in `AGENTS.md`) hands a
+key out at the KERNAL's GETIN vector, and on the C64
+`nk_platform.key_modifiers()` writes SHFLAG ($028d), from which uilib
+takes a buffered key's modifiers while the scanner runs (uilib's README,
+"Keys from a test (C64, VIC-20)"): `key c=-s shift-left` in a script of
+`nkctl.py`.  The key does not go through the KERNAL's buffer, so the
+README's ten-key limit does not apply (the agent takes 64 keys per
+record).  Right shift cannot be given; cursor left and up are their own
+codes.
+
+On the X16 the agent cannot give modifiers yet.  uilib reads the
+keyboard with p8c's scanner there, and a key from the KERNAL's buffer
+takes its modifiers from the KERNAL's modifier byte (`$a80c` in RAM
+bank 0), which the scanner leaves alone: the agent should be able to
+write it, as SHFLAG on the C64.  Not tried yet.
+
+## The Commander X16
+
+nk first ran on an X16 on 2026-12-10.
+
+- **ISO**: nk is built with `p8c -encoding iso` for the X16 (the
+  Makefile's `X16_ENCODING`; empty for PETSCII; uilib's README, "ISO on
+  the Commander X16"): no `txt.lowercase()`, character set 0 to the
+  server, the host name as it is.  Its texts, `nk.conf` and file names
+  are ISO.
+- **Box lines in ISO**: the ISO font has none, and uilib's ISO themes
+  are of `+`, `-` and `|`.  nk draws its own into the font in the video
+  memory (`nk_platform.screen_start()`: the codes $80 to $8a, which ISO
+  leaves empty; 8 bytes a character at the layer's tile base, $1f000)
+  and makes them its theme.  The control agent's screen has `+`, `-` and
+  `|` for them.  Not copied from the ROM's PETSCII font: its place there
+  is not a fixed one, and the lines are easily made.

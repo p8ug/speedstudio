@@ -1,4 +1,4 @@
-; nk's copy of the socket library's switches (at 1613415; it has to have
+; nk's copy of the socket library's switches (at 0993c0f; it has to have
 ; every constant of that file), for both machines: without UDP, which nk
 ; does not use.  The others are the library's.
 socket_features {
