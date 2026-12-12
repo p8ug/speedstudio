@@ -42,6 +42,8 @@
 ; each other: a call from one overlay into another costs 47 bytes of
 ; main memory for each subroutine that is called so)
 %overlay 12, help, files, config, project, uilib.drive_choose, main.launch, nk_platform.launch
+; reading and writing a text's file, with its line ends and character set
+%overlay 13, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first, uilib_charset
 nk_platform {
     %option ignore_unused
 

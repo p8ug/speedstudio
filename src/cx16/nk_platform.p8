@@ -19,10 +19,10 @@
 ; page's bank and hands out addresses at $a000.  So it (uilib_store,
 ; uilib_pagemem, xpages) and what reads and writes a file through such
 ; an address (uilib.edit_load, edit_save, read_file_bytes,
-; write_file_bytes) stay in main memory.  That leaves about 3.2 KB of main
-; memory free (2.5 KB in the build with the control agent; the
-; highlighter, src/cx16/uilib_highlight.p8, took 1.4 KB of it, with its
-; row() in overlay 6 beside the editor's drawing); the page
+; write_file_bytes) stay in main memory.  That leaves about 2.4 KB of main
+; memory free (1.7 KB in the build with the control agent; the
+; highlighter, src/cx16/uilib_highlight.p8, is in overlay 6 beside the
+; editor's drawing); the page
 ; store wants 1 KB of it, though it has no use for it here.  A text of
 ; 16 KB typed, saved, opened, changed and saved again was the same on
 ; the host (2026-12-10).
@@ -49,7 +49,7 @@
 ; the library's assembly, txt.print_uw, jumps into it.)
 %overlay 5, xstream, uilib.write_file_open, uilib.draw_text, xmem, agent, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib.edit_find_backward
 ; drawing a window, and the editor's keys and drawing
-%overlay 6, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, uilib_highlight.word_colour, uilib_highlight.listed, uilib.edit_hl_skip, uilib.edit_hl_top_state
+%overlay 6, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, uilib_highlight.word_colour, uilib_highlight.listed, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib_highlight.sync, uilib.edit_hl_follow
 
 nk_platform {
     %option ignore_unused

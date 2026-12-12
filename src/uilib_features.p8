@@ -1,5 +1,5 @@
 ; nk's copy of uilib's switches, for both machines: as uilib's own (at
-; 8966da3; it has to have every constant of that file), with half the
+; 16c9058; it has to have every constant of that file), with half the
 ; file picker's buffer, for the room in main memory.
 %import xmem
 %import keyboard
@@ -46,6 +46,17 @@ uilib_features {
     ; about 400 bytes of code, and CLIPBOARD_SIZE bytes
     const bool USE_CLIPBOARD = true
     const ubyte CLIPBOARD_SIZE = if sys.target == 20 64 else 128     ; with its 0
+
+    ; the editor reads a file's line ends as they are (CR, LF, or CR LF,
+    ; which is CR in the text) and writes them back so (edit_line_end):
+    ; about 1 KB of code.  Off, a text's lines end with '\n' (CR),
+    ; and a file with other line ends shows as one long line.
+    const bool USE_LINE_ENDS = sys.target != 20 and sys.target != 32
+
+    ; the editor translates a file in the other character set (ASCII in a
+    ; PETSCII program, PETSCII in an ISO one) when the program says so
+    ; (uilib.edit_foreign): about 210 bytes of code
+    const bool USE_CHARSET = sys.target != 20 and sys.target != 32
 
     ; ---- buffer sizes ----
 

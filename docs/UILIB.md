@@ -126,13 +126,22 @@ nk first ran on an X16 on 2026-12-10.
   `|` for them.  Not copied from the ROM's PETSCII font: its place there
   is not a fixed one, and the lines are easily made.  Seen in the
   emulator and run on the X16 (2026-12-10).
+- **Line ends and the character set** (uilib `16c9058`, its README,
+  "Line ends and the character set"): `USE_LINE_ENDS` and `USE_CHARSET`
+  are on in `src/uilib_features.p8`.  A file with LF or CR LF line ends
+  opens with its lines and is saved as it was (an LF file from the Mac,
+  opened, changed and saved on the X16, came back the same,
+  2026-12-12).  Nothing in nk sets `uilib.edit_foreign` yet: no file is
+  translated.  The code took over 1 KB of main memory on both machines:
+  the C64 has the reading and writing in overlay 13 now, the X16 the
+  highlighter's `sync()` in overlay 6 (it gets the text copied by the
+  store and maps nothing itself).
 - **Syntax highlighting**: `src/cx16/uilib_highlight.p8` is nk's
   highlighter for Prog8 (uilib's README, "Syntax highlighting"), so only
   the X16's nk has one.  It colours comments (`;`, `/* */`), strings and
   characters, numbers, `%` directives and `@` tags, keywords and types,
   and only a text whose name ends in `.p8`.  `row()` and its helpers
-  are in overlay 6 with the editor's drawing; `sync()` reads the text
-  and stays in main memory.  With all of it in main memory the agent's
+  are in overlay 6 with the editor's drawing; `sync()` too since `16c9058`.  With all of it in main memory the agent's
   build had under 1 KB left, no room for the text's pages, and nk did
   not start.  At 8 MHz a whole window of 56 rows drawn again takes
   about 0.15 s more than without (2026-12-11).
