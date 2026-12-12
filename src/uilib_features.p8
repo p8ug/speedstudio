@@ -1,5 +1,5 @@
 ; nk's copy of uilib's switches, for both machines: as uilib's own (at
-; 16c9058; it has to have every constant of that file), with half the
+; 5b2ac51; it has to have every constant of that file), with half the
 ; file picker's buffer, for the room in main memory.
 %import xmem
 %import keyboard
@@ -57,6 +57,12 @@ uilib_features {
     ; PETSCII program, PETSCII in an ISO one) when the program says so
     ; (uilib.edit_foreign): about 210 bytes of code
     const bool USE_CHARSET = sys.target != 20 and sys.target != 32
+    ; the program shows ASCII's _ | ~ (and ` { }) at their ASCII codes, as
+    ; the OSCII font on the C64 does: the translation changes the letters
+    ; only, not _ | ~ into the PETSCII codes typed for them ($a4 $dd $de)
+    ; (nk: the C64 has that font; the X16 is in ISO, where the other
+    ; character set is a real PETSCII file's)
+    const bool CHARSET_OSCII = sys.target == 64
 
     ; ---- buffer sizes ----
 

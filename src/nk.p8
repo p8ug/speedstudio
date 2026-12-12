@@ -163,6 +163,7 @@ main {
     ; opens it when it starts
     str open_file = "?" * 16
     str open_line = "?" * 5
+    str charset = "?" * 7           ; of the texts' files: ascii or petscii (nk.conf: charset)
     str theme_text = "0"            ; the colours' number, a digit (nk.conf: theme)
 
     str text = "?" * 79             ; for messages and log lines
@@ -207,6 +208,7 @@ main {
 
         config.defaults()
         bool read = config.load()
+        config.apply()
         colours()               ; (nk.conf says which)
         if read
             message("nk.conf read")
@@ -554,13 +556,14 @@ config {
 
     ; (the project's files are lines of their own: file=name, one each;
     ; extra=name, of nk before it had projects, is one too)
-    uword[8] @nosplit keys = ["host", "port", "client", "target", "main", "open", "line", "theme"]
-    uword[8] @nosplit values = [main.host, main.port, main.client, main.target, main.main_file, main.open_file, main.open_line, main.theme_text]
-    ubyte[8] sizes = [len(main.host), len(main.port), len(main.client), len(main.target), len(main.main_file), len(main.open_file), len(main.open_line), len(main.theme_text)]
+    uword[9] @nosplit keys = ["host", "port", "client", "target", "main", "open", "line", "theme", "charset"]
+    uword[9] @nosplit values = [main.host, main.port, main.client, main.target, main.main_file, main.open_file, main.open_line, main.theme_text, main.charset]
+    ubyte[9] sizes = [len(main.host), len(main.port), len(main.client), len(main.target), len(main.main_file), len(main.open_file), len(main.open_line), len(main.theme_text), len(main.charset)]
 
     const ubyte WIDTH = 38
-    const ubyte HEIGHT = 14
-    uilib.Control[12] controls = [
+    const ubyte HEIGHT = 16
+    const ubyte ASCII_CHECK = 10    ; (the control's number)
+    uilib.Control[13] controls = [
         [uilib.ControlKind::label, "&Host:", 2, 1, 0, 0, uilib.NULL, 0, 0],
         [uilib.ControlKind::input, uilib.NULL, 10, 1, 26, 0, &main.host, len(main.host) + 1, 0],
         [uilib.ControlKind::label, "&Port:", 2, 3, 0, 0, uilib.NULL, 0, 0],
@@ -571,8 +574,9 @@ config {
         [uilib.ControlKind::input, uilib.NULL, 10, 7, 16, 0, &main.target, len(main.target) + 1, 0],
         [uilib.ControlKind::label, "&Main:", 2, 9, 0, 0, uilib.NULL, 0, 0],
         [uilib.ControlKind::input, uilib.NULL, 10, 9, 17, 0, &main.main_file, len(main.main_file) + 1, 0],
-        [uilib.ControlKind::button, "&Ok", 2, 11, 0, 0, uilib.NULL, 0, 1],
-        [uilib.ControlKind::button, "&Cancel", 9, 11, 0, 0, uilib.NULL, 0, 0]
+        [uilib.ControlKind::check, "&ASCII files", 2, 11, 0, 0, uilib.NULL, 0, 0],
+        [uilib.ControlKind::button, "&Ok", 2, 13, 0, 0, uilib.NULL, 0, 1],
+        [uilib.ControlKind::button, "&Cancel", 9, 13, 0, 0, uilib.NULL, 0, 0]
     ]
     uilib.Dialog dialog = ["Settings", &&controls[0], len(controls), 0, 0, WIDTH, HEIGHT, 1]
 
@@ -585,6 +589,7 @@ config {
         main.open_file[0] = 0
         main.open_line[0] = 0
         void strings.copy("0", main.theme_text)
+        void strings.copy(if nk_platform.CHARSET == 0 "ascii" else "petscii", main.charset)
         project.clear()
     }
 
@@ -653,6 +658,20 @@ config {
         uilib.write_file_bytes(part, strings.length(part))
     }
 
+    ; whether the texts' files are ASCII (nk.conf: charset=ascii; if not,
+    ; PETSCII)
+    sub ascii() -> bool {
+        return main.charset[0] == 'a'
+    }
+
+    ; the settings that something else has to know of: the editor
+    ; translates a file that is not in this machine's character set, when
+    ; it reads it and when it writes it (the text that is open stays as
+    ; it is)
+    sub apply() {
+        uilib.edit_foreign = ascii() != (nk_platform.CHARSET == 0)
+    }
+
     ; the dialog, in the middle of the screen; Ok writes nk.conf
     sub edit() {
         dialog.col = 0
@@ -661,10 +680,13 @@ config {
         dialog.row = 2
         if uilib.screen_height > HEIGHT + 4
             dialog.row = (uilib.screen_height - HEIGHT) / 2
+        controls[ASCII_CHECK].value = ascii() as ubyte
         if uilib.dialog_run(&&dialog, &&main.style) == 0 {
             main.message("settings not changed")
             return
         }
+        void strings.copy(if controls[ASCII_CHECK].value != 0 "ascii" else "petscii", main.charset)
+        apply()
         main.message("writing nk.conf...")
         if save()
             main.message("settings saved in nk.conf")
@@ -674,6 +696,44 @@ config {
             void uilib.msg_box("Settings", main.save_error, "&Ok", &&main.style)
             main.message("settings not saved")
         }
+    }
+}
+
+; A piece of a file as the server wants it: in this machine's character
+; set (the hello record says which), and for PETSCII with CR line ends.
+; A file of the disk in the other character set is translated as the
+; editor does it; a text with LF or CR LF line ends gets CR.  (The
+; server takes any line end in ASCII.)
+wire {
+    bool after_cr       ; the piece before ended with a CR
+
+    ; the count bytes at p in place; returns how many they are then
+    sub piece(uword p, uword count, bool disk) -> uword {
+        bool foreign = disk and uilib.edit_foreign
+        if foreign
+            uilib_charset.translate(p, count, if uilib.ISO uilib_charset.TO_ASCII else uilib_charset.TO_PETSCII)
+        if nk_platform.CHARSET == 0
+            return count
+        ; (the text here: only if its line end is not CR)
+        if not foreign and (disk or uilib.edit_line_end == uilib.EDIT_CR)
+            return count
+        uword get = 0
+        uword put = 0
+        while get < count {
+            ubyte c = @(p + get)
+            get++
+            if c == $0a {
+                if after_cr {
+                    after_cr = false
+                    continue
+                }
+                c = $0d
+            } else
+                after_cr = c == $0d
+            @(p + put) = c
+            put++
+        }
+        return put
     }
 }
 
@@ -910,6 +970,7 @@ build {
 
     sub send_file_record(str name, ubyte flags) -> bool {
         sent = 0
+        wire.after_cr = false
         payload[0] = flags
         return send(REC_FILE, 1 + strings.copy(name, payload + 1))
     }
@@ -927,11 +988,12 @@ build {
             while left != 0 {
                 uword piece = min(left, PIECE)
                 sys.memcopy(bytes, payload, piece)
-                if not send(REC_DATA, piece)
-                    return false
-                sent += piece
                 bytes += piece
                 left -= piece
+                piece = wire.piece(payload, piece, false)
+                if piece != 0 and not send(REC_DATA, piece)
+                    return false
+                sent += piece
             }
             chunk++
         }
@@ -947,6 +1009,7 @@ build {
         uilib.read_file_open(name)
         do {
             uword piece = uilib.read_file_bytes(payload, PIECE)
+            piece = wire.piece(payload, piece, true)
             if piece != 0 and not send(REC_DATA, piece) {
                 ok = false
                 break

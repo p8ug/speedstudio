@@ -126,13 +126,31 @@ nk first ran on an X16 on 2026-12-10.
   `|` for them.  Not copied from the ROM's PETSCII font: its place there
   is not a fixed one, and the lines are easily made.  Seen in the
   emulator and run on the X16 (2026-12-10).
-- **Line ends and the character set** (uilib `16c9058`, its README,
+- **Line ends and the character set** (uilib `16c9058` and `5b2ac51`, its README,
   "Line ends and the character set"): `USE_LINE_ENDS` and `USE_CHARSET`
   are on in `src/uilib_features.p8`.  A file with LF or CR LF line ends
   opens with its lines and is saved as it was (an LF file from the Mac,
   opened, changed and saved on the X16, came back the same,
-  2026-12-12).  Nothing in nk sets `uilib.edit_foreign` yet: no file is
-  translated.  The code took over 1 KB of main memory on both machines:
+  2026-12-12).  The character set is a setting, for all the texts' files of the
+  directory with its nk.conf: `charset=ascii` or `charset=petscii`
+  (Settings, "ASCII files"; a new nk.conf has the machine's own).  When
+  it is not the machine's, `config.apply()` sets `uilib.edit_foreign`
+  and the editor translates.  What goes to the server is always in the
+  machine's set (the block `wire`): a file sent from the disk is
+  translated, and for PETSCII, LF and CR LF become CR.  On the C64 an
+  ASCII module with LF line ends on the disk was built with, and its
+  error opened it at the right place (2026-12-12).
+  **`_ | ~` on the C64** (uilib `5b2ac51`): nk's OSCII font has them
+  at their ASCII codes ($5f, $7c, $7e; `` ` { } `` too), so
+  `CHARSET_OSCII` is on for the C64 in `src/uilib_features.p8`: the
+  translation changes the letters only.  Typed in an ASCII directory
+  they are saved as ASCII, and an ASCII module with them was shown and
+  sent to the server right (2026-12-12).  The switch is off on the X16:
+  nk is in ISO there, and the other character set is a real PETSCII
+  file's, where `_` is $a4.  p8vi with the same font writes `` ` { | } ~ ``
+  as $c0 and $db-$de in a PETSCII file, nk $60 and $7b-$7e: the font
+  shows both the same, and the server takes both (PROTOCOL.md of nkd).
+  The code took over 1 KB of main memory on both machines:
   the C64 has the reading and writing in overlay 13 now, the X16 the
   highlighter's `sync()` in overlay 6 (it gets the text copied by the
   store and maps nothing itself).
