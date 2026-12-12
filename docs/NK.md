@@ -84,27 +84,45 @@ later one comes with `p8lib update`.
 
 ## Syntax highlighting and colors
 
-- `src/cx16/uilib_highlight.p8` is nk's highlighter for Prog8 (uilib's
-  README, "Syntax highlighting"), so only the X16's nk has one.  It
-  colours comments (`;`, `/* */`), strings and characters, numbers, `%`
+- `src/uilib_highlight.p8` is nk's highlighter for Prog8 (uilib's
+  README, "Syntax highlighting"), for both machines.  It colours
+  comments (`;`, `/* */`), strings and characters, numbers, `%`
   directives and `@` tags, keywords and types, and only a text whose
-  name ends in `.p8`.  `%asm` blocks are not treated differently.
-- At 8 MHz a whole window of 56 rows drawn again takes about 0.15 s
-  more than without (2026-12-11).
+  name ends in `.p8`.  `%asm` blocks are not treated differently.  `_`
+  and `\` are numbers in it ($5f, $5c): where ISO and the C64's OSCII
+  font have them, not where PETSCII does.
+- The lists of words are in a block of their own, `highlight_words`,
+  wholly in an overlay with `%option overlay_data`, so that they take
+  no main memory.
+- **X16**, 8 MHz: a whole window of 56 rows drawn again takes about
+  0.15 s more than without (2026-12-11).
+- **C64** (2026-12-12), a page down or up in a text of 278 lines
+  (9.7 KB), from 65 of them: at 1 MHz (turbo off) 1.4 s plain and 1.9 s
+  coloured; with turbo (64 MHz) 0.21 s and 0.22 s.  Of the 0.5 s more
+  at 1 MHz, 0.4 s is `row()` for the window's 20 rows and 0.1 s is
+  `sync()`.  Not measured yet: typing in a line.
+- `sync()` keeps marks: the state at each whole kilobyte of the text
+  (63 bytes for the X16's 64 KB), right as long as
+  `uilib_store.changes` is the same, so it reads a kilobyte at most
+  after the first time.  Without them it read from the text's start at
+  every page, 0.5 s on average in that text at 1 MHz (2.3 s a page).
+  A comment of 150 lines stays one when paged back into (seen on the
+  C64).
 - The colours are a set for each of nk's themes: dark (black), light
-  (light grey) and blue, of the stock palette.  The menu Options,
-  Colors goes to the next one (`nk_platform.theme_set()`, which also
-  sets `uilib.background`), and nk.conf keeps it (`theme=`).  The C64
-  has one set and no menu item (`nk_platform.THEMES`).
+  (light grey) and blue, of the C64's sixteen colours, which are the
+  first of the X16's palette.  The menu Options, Colors goes to the
+  next one (`nk_platform.theme_set()`: on the X16 it sets
+  `uilib.background`, on the C64 the VIC-II's background and border),
+  and nk.conf keeps it (`theme=`).
 
 ## Memory
 
 `make` prints the numbers (`-meminfo`).  On 2026-12-12:
 
-- **C64**: the main program ends at $a5ff ($aaff in the agent's build),
-  below the font at $b000; the pages between are the text's cache.
-  Thirteen overlays of 4064 bytes (`src/c64/nk_platform.p8` has the
-  list and says what is in each), 43 KB in `nkc64.non`.
+- **C64**: the main program ends at $a5ff ($abff in the agent's build,
+  which is the most it may be), below the font at $b000; the pages
+  between are the text's cache.  Fourteen overlays of 4064 bytes (`src/c64/nk_platform.p8` has the
+  list and says what is in each), 47 KB in `nkc64.non`.
 - **X16**: six overlays (RAM banks 1 to 6, 8 KB each;
   `src/cx16/nk_platform.p8`).  About 2.4 KB of main memory are left
   (1.7 KB in the agent's build): that is the room for the text's pages'
@@ -118,6 +136,20 @@ later one comes with `p8lib update`.
   text copied by the store and maps nothing itself can be in an overlay:
   the highlighter's `row()` and `sync()` are in overlay 6 with the
   editor's drawing.
+- On the C64 the highlighter is in overlay 14 with the editor's drawing
+  of the window (`edit_show()`, `edit_draw()`) and the saved screens
+  (`save_rect()`, `restore_rect()`), which made the room for it in main
+  memory.  The rows themselves are drawn in main memory
+  (`edit_draw_row()`) and call `row()` for each: a call from the main
+  program into the overlay that is in the window copies nothing.
+  `sync()` is in overlay 8 with the store's `copy_out()`, which it
+  calls for every 64 bytes.
+- More that left the C64's main memory for the disk's hooks and the
+  settings (2026-12-12): `uilib.init()` and `xmem.require()` (once, at
+  the start) to overlay 2; `xdev.say_needs()` and `xpages.make()` to
+  overlay 1; `uilib_store.clear()` and `uilib.edit_undo()` to overlay 8;
+  `uilib.key_command()`, `command_letter()` and `statusline_command()`
+  to overlay 14, the one that is in the window while the editor runs.
 - The line ends and character set code took over 1 KB: the C64 has the
   editor's reading and writing in overlay 13 for it.
 - Only public subroutines can be named in an `%overlay` list: most of
@@ -155,6 +187,94 @@ UCI on the C64 Ultimate, the Calypso on the X16.
 - The user saw a problem reading a file (a font) from the Ultimate's
   software IEC device (#11) where the emulated drive (#8) worked; not
   investigated yet, possibly on p8p8's side.
+
+## Turbo and the disk (C64 Ultimate)
+
+### What was found (2026-12-12)
+
+With the machine at 64 MHz (Turbo Control: Manual, CPU Speed: 64) the
+first byte of a file that nk saves is sometimes wrong on the disk (the
+emulated 1581, a D81 mounted from USB on drive 8):
+
+- `%` ($25) became $a3, every time it was wrong; a `;` ($3b) once
+  became $ff.  Letters and digits as the first byte were never seen
+  wrong, in few tries.  The rest of the file is right.
+- The text in memory is right: the screen shows `%` after it is typed,
+  and a build sends `%` to the server.  When nk reads the file again it
+  shows the wrong byte (in the OSCII font $a3 is a heart).
+- How often: 3 of 10 and 4 of 10 saves with turbo, 0 of 10 at 1 MHz
+  (Turbo Control: Off), 0 of 20 with nk's drop to 1 MHz for the disk
+  (below).
+- Not the cause: the keyboard scanner's interrupt routine (it uses A, X
+  and Y only, not the pointer of `uilib.write_file_bytes()`'s loop, and
+  nothing of the KERNAL's serial bus).
+- Not found: whether it is the KERNAL's serial bus timing at that speed,
+  the Ultimate's drive, or how uilib opens the file (it scratches the
+  old one on the command channel, opens the file, CHKOUT, and writes the
+  bytes with CHROUT).  The Ultimate may slow down by itself for real IEC
+  devices and not for the emulated drive.  To be tried with uilib alone,
+  with the stock KERNAL, and with the other Turbo Control modes.
+
+### How it was tested
+
+- `st.nkctl`-style script of the agent (`nkctl.py`): ten times File,
+  New; three lines typed, the first `%import xN`; F3, Save as `tN.p8`;
+  `expect saved`.  One run of `tools/agenttest.sh c64` with it as
+  `SCRIPTS`, which fetches the disk image back
+  (`build/agent/back.d81`).
+- Each file read out of the image: `c1541 build/agent/back.d81 -read
+  "t3.p8,s" out` and `xxd -l 8 out`: the first byte is $25 or not.
+- A `screen` after the first line in the script shows what the text has
+  (it had `%` in every one).
+- The speed: `c64u config set "U64 Specific Settings" "Turbo Control"
+  Off` (or `Manual`, `"C64U Turbo Registers"`, `"TurboEnable Bit"`),
+  `c64u config show "U64 Specific Settings"` to see it.  Put it back as
+  found.
+- First seen as a `%import` shown with a heart at the end of
+  `test/agent/project.nkctl`, and before that as a byte $a3 in a disk
+  image that was taken for a fault of the download.  One run says
+  little: the same script was right twice and wrong once.
+
+### The speed's register
+
+A small program that counts a loop for half a second, in each mode:
+
+| Turbo Control | $d030 | $d031 |
+|---|---|---|
+| Off, Manual | reads $ff, writes do nothing | reads $ff, writes do nothing |
+| TurboEnable Bit | bit 0: turbo on | the speed, 0 (1 MHz) to 15 (64 MHz); writing 0 clears $d030's bit, writing more sets it |
+| C64U Turbo Registers | reads $ff, not used | the speed, 0 to 15; 0 when a program starts |
+
+So `$d031` is the one to use in both modes that let a program choose:
+it reads below 16 there and $ff otherwise (and on a C64 without it).
+The values are the steps of the machine's CPU Speed setting (8 was
+about 14 MHz).  After a program is started over the network the
+machine runs at 1 MHz for about 2.4 s whatever the setting.
+
+### What nk does
+
+- **The disk at 1 MHz** (`nk_platform.disk_hooks()`, C64): the KERNAL's
+  OPEN, CLOSE, LOAD and SAVE vectors go through a piece of code in main
+  memory that writes 0 to `$d031` before each, and the speed that was
+  there after a CLOSE, LOAD or SAVE that leaves no file open (the
+  KERNAL's count at $98).  So it holds for uilib's file routines,
+  `diskio` and nk's own alike, and the directory.  A file that is left
+  open keeps the machine slow until the next close.  The vectors are
+  given back when nk ends.
+- **Only where the register is there.**  With Turbo Control at Manual
+  nk cannot change the speed, and the wrong first byte stays: set it to
+  "C64U Turbo Registers" (or "TurboEnable Bit") for nk.
+- **The setting Turbo** (Settings; nk.conf: `turbo=1` or `0`, 1 in a
+  new one): on, nk sets `$d031` to 15 when it starts, since in that
+  mode a program starts at 1 MHz; off, it leaves the speed as it found
+  it.  When nk ends the speed is as it was.  The X16 has no such
+  setting (`nk_platform.TURBO`).
+- **The setting Syntax colors** (nk.conf: `highlight=1` or `0`): off,
+  every text stays plain (`uilib_highlight.on`), for when the time is
+  not worth it at 1 MHz.
+- Tried (2026-12-12, "C64U Turbo Registers"): 20 of 20 saves right; 65
+  pages of the coloured text in 15 s, as with Manual at 64 MHz; the
+  project script's file right.
 
 ## Things to watch
 

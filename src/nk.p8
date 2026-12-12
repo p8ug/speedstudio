@@ -165,6 +165,8 @@ main {
     str open_line = "?" * 5
     str charset = "?" * 7           ; of the texts' files: ascii or petscii (nk.conf: charset)
     str theme_text = "0"            ; the colours' number, a digit (nk.conf: theme)
+    str highlight_text = "1"        ; a Prog8 text is coloured: 1 or 0 (nk.conf: highlight)
+    str turbo_text = "1"            ; nk runs the machine fast, where it can: 1 or 0 (nk.conf: turbo)
 
     str text = "?" * 79             ; for messages and log lines
 
@@ -556,14 +558,16 @@ config {
 
     ; (the project's files are lines of their own: file=name, one each;
     ; extra=name, of nk before it had projects, is one too)
-    uword[9] @nosplit keys = ["host", "port", "client", "target", "main", "open", "line", "theme", "charset"]
-    uword[9] @nosplit values = [main.host, main.port, main.client, main.target, main.main_file, main.open_file, main.open_line, main.theme_text, main.charset]
-    ubyte[9] sizes = [len(main.host), len(main.port), len(main.client), len(main.target), len(main.main_file), len(main.open_file), len(main.open_line), len(main.theme_text), len(main.charset)]
+    uword[11] @nosplit keys = ["host", "port", "client", "target", "main", "open", "line", "theme", "charset", "highlight", "turbo"]
+    uword[11] @nosplit values = [main.host, main.port, main.client, main.target, main.main_file, main.open_file, main.open_line, main.theme_text, main.charset, main.highlight_text, main.turbo_text]
+    ubyte[11] sizes = [len(main.host), len(main.port), len(main.client), len(main.target), len(main.main_file), len(main.open_file), len(main.open_line), len(main.theme_text), len(main.charset), len(main.highlight_text), len(main.turbo_text)]
 
     const ubyte WIDTH = 38
-    const ubyte HEIGHT = 16
-    const ubyte ASCII_CHECK = 10    ; (the control's number)
-    uilib.Control[13] controls = [
+    const ubyte HEIGHT = 17
+    const ubyte ASCII_CHECK = 10    ; (the controls' numbers)
+    const ubyte COLOR_CHECK = 11
+    const ubyte TURBO_CHECK = 14    ; the last one: left out where there is no turbo
+    uilib.Control[15] controls = [
         [uilib.ControlKind::label, "&Host:", 2, 1, 0, 0, uilib.NULL, 0, 0],
         [uilib.ControlKind::input, uilib.NULL, 10, 1, 26, 0, &main.host, len(main.host) + 1, 0],
         [uilib.ControlKind::label, "&Port:", 2, 3, 0, 0, uilib.NULL, 0, 0],
@@ -575,10 +579,12 @@ config {
         [uilib.ControlKind::label, "&Main:", 2, 9, 0, 0, uilib.NULL, 0, 0],
         [uilib.ControlKind::input, uilib.NULL, 10, 9, 17, 0, &main.main_file, len(main.main_file) + 1, 0],
         [uilib.ControlKind::check, "&ASCII files", 2, 11, 0, 0, uilib.NULL, 0, 0],
-        [uilib.ControlKind::button, "&Ok", 2, 13, 0, 0, uilib.NULL, 0, 1],
-        [uilib.ControlKind::button, "&Cancel", 9, 13, 0, 0, uilib.NULL, 0, 0]
+        [uilib.ControlKind::check, "S&yntax colors", 19, 11, 0, 0, uilib.NULL, 0, 0],
+        [uilib.ControlKind::button, "&Ok", 2, 14, 0, 0, uilib.NULL, 0, 1],
+        [uilib.ControlKind::button, "&Cancel", 9, 14, 0, 0, uilib.NULL, 0, 0],
+        [uilib.ControlKind::check, "T&urbo", 2, 12, 0, 0, uilib.NULL, 0, 0]
     ]
-    uilib.Dialog dialog = ["Settings", &&controls[0], len(controls), 0, 0, WIDTH, HEIGHT, 1]
+    uilib.Dialog dialog = ["Settings", &&controls[0], if nk_platform.TURBO len(controls) else len(controls) - 1, 0, 0, WIDTH, HEIGHT, 1]
 
     sub defaults() {
         main.host[0] = 0
@@ -589,6 +595,8 @@ config {
         main.open_file[0] = 0
         main.open_line[0] = 0
         void strings.copy("0", main.theme_text)
+        void strings.copy("1", main.highlight_text)
+        void strings.copy("1", main.turbo_text)
         void strings.copy(if nk_platform.CHARSET == 0 "ascii" else "petscii", main.charset)
         project.clear()
     }
@@ -668,8 +676,12 @@ config {
     ; translates a file that is not in this machine's character set, when
     ; it reads it and when it writes it (the text that is open stays as
     ; it is)
+    ; a Prog8 text is coloured or not; and the machine runs fast where
+    ; the program can choose (nk_platform.turbo())
     sub apply() {
         uilib.edit_foreign = ascii() != (nk_platform.CHARSET == 0)
+        uilib_highlight.on = main.highlight_text[0] != '0'
+        nk_platform.turbo(main.turbo_text[0] != '0')
     }
 
     ; the dialog, in the middle of the screen; Ok writes nk.conf
@@ -681,12 +693,19 @@ config {
         if uilib.screen_height > HEIGHT + 4
             dialog.row = (uilib.screen_height - HEIGHT) / 2
         controls[ASCII_CHECK].value = ascii() as ubyte
+        controls[COLOR_CHECK].value = (main.highlight_text[0] != '0') as ubyte
+        controls[TURBO_CHECK].value = (main.turbo_text[0] != '0') as ubyte
         if uilib.dialog_run(&&dialog, &&main.style) == 0 {
             main.message("settings not changed")
             return
         }
         void strings.copy(if controls[ASCII_CHECK].value != 0 "ascii" else "petscii", main.charset)
+        main.highlight_text[0] = '0' + controls[COLOR_CHECK].value
+        main.turbo_text[0] = '0' + controls[TURBO_CHECK].value
         apply()
+        ; the text drawn again, with its colours or without
+        uilib.edit_hl_top = uilib_store.NONE
+        main.colours()
         main.message("writing nk.conf...")
         if save()
             main.message("settings saved in nk.conf")
@@ -846,7 +865,7 @@ build {
         }
         bool good = status == STATUS_OK and error_count == 0 and not out_lost
         if not nk_features.AUTOSTART and not (for_run and good) {
-            say("press a key")
+            show("press a key")
             void uilib.getkey()
         }
         live_close()
@@ -1155,6 +1174,12 @@ build {
     ; a line for the log, and for the window when it is there
     sub say(str line) {
         main.log_line(line, uilib.NULL)
+        show(line)
+    }
+
+    ; a line for the window only (the log's view has keys of its own:
+    ; "press a key" would be wrong there)
+    sub show(str line) {
         if not live
             return
         if live_row == live_window.height - 2 {

@@ -21,7 +21,7 @@
 ; an address (uilib.edit_load, edit_save, read_file_bytes,
 ; write_file_bytes) stay in main memory.  That leaves about 2.4 KB of main
 ; memory free (1.7 KB in the build with the control agent; the
-; highlighter, src/cx16/uilib_highlight.p8, is in overlay 6 beside the
+; highlighter, src/uilib_highlight.p8, is in overlay 6 beside the
 ; editor's drawing); the page
 ; store wants 1 KB of it, though it has no use for it here.  A text of
 ; 16 KB typed, saved, opened, changed and saved again was the same on
@@ -49,7 +49,7 @@
 ; the library's assembly, txt.print_uw, jumps into it.)
 %overlay 5, xstream, uilib.write_file_open, uilib.draw_text, xmem, agent, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib.edit_find_backward
 ; drawing a window, and the editor's keys and drawing
-%overlay 6, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, uilib_highlight.word_colour, uilib_highlight.listed, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib_highlight.sync, uilib.edit_hl_follow
+%overlay 6, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib_highlight.sync, uilib.edit_hl_follow
 
 nk_platform {
     %option ignore_unused
@@ -92,7 +92,7 @@ nk_platform {
 
     ; the sets of colours (the menu Options, Colours; nk.conf: theme):
     ; dark, light, and the X16's own blue.  The highlighter has its
-    ; colours for each (src/cx16/uilib_highlight.p8).
+    ; colours for each (src/uilib_highlight.p8).
     const ubyte THEMES = 3
     ;                                dark  light  blue
     ubyte[THEMES] theme_back =      [0,    15,    6]    ; black, light grey, blue
@@ -112,6 +112,11 @@ nk_platform {
         ubyte row
         for row in 0 to uilib.screen_height - 1
             uilib.fill(0, row, uilib.screen_width, uilib.SPACE, theme_text[number], false)
+    }
+
+    ; no turbo to choose here (the setting is left out of the dialog)
+    const bool TURBO = false
+    sub turbo(bool on) {
     }
 
     sub screen_start() {

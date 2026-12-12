@@ -1,7 +1,6 @@
 ;
 ; nk's syntax highlighter for the editor (uilib's README, "Syntax
-; highlighting"): Prog8.  It is in src/cx16, so only the X16's nk has it;
-; the C64's gets uilib's own, which does nothing.
+; highlighting"): Prog8, for both machines.
 ;
 ; What gets a colour:
 ;   ; ...            a comment to the end of the line
@@ -17,7 +16,7 @@
 ; calls use()): comments are the quiet ones.
 ;
 ; Only a text whose name ends in ".p8" is coloured (main.name): nk.conf
-; and other texts stay plain.
+; and other texts stay plain, and every text when the setting is off (on).
 ;
 ; The editor gives a line in pieces (left of the window, in it, right of
 ; it).  A word or a number that a piece cuts in two stays plain in its
@@ -28,8 +27,11 @@ uilib_highlight {
 
     const bool ENABLED = true
 
-    ; the colours (the X16's palette) of each theme: on black, on light
-    ; grey, on blue
+    ; the setting (nk.conf: highlight): off, every text stays plain
+    bool on = true
+
+    ; the colours (the C64's sixteen, which are the X16's first) of each
+    ; theme: on black, on light grey, on blue
     ;                        dark  light  blue
     ubyte[3] comments =     [12,   12,    14]   ; grey, grey, light blue
     ubyte[3] strings_ =     [5,    5,     7]    ; green, green, yellow
@@ -64,10 +66,10 @@ uilib_highlight {
     const ubyte STAR = $20          ; in a /* comment, after a *
     const ubyte SLASH = $40         ; after a / that ended the piece before
 
-    ; each word ends with a space
-    str keywords = "sub asmsub extsub inline if else when for in to downto step while do until repeat unroll break continue return goto defer and or not xor as void alias struct true false "
-    str types = "ubyte byte uword word long float bool str pointer const "
-    const ubyte LONGEST = 8         ; (continue)
+    ; _ and \ as the text has them: at their ASCII codes in ISO and with
+    ; the C64's OSCII font, which is not where PETSCII has them
+    const ubyte UNDERSCORE = $5f
+    const ubyte BACKSLASH = $5c
 
     sub row(ubyte state, pointer text, ubyte n, bool line_end, pointer colours) -> ubyte {
         ubyte i = 0
@@ -101,7 +103,7 @@ uilib_highlight {
             }
             if state & IN_STRING != 0 {
                 colours[i] = STRING
-                if c == '\\' and i + 1 < n {
+                if c == BACKSLASH and i + 1 < n {
                     ; an escaped character, a quote too
                     i++
                     colours[i] = STRING
@@ -157,7 +159,7 @@ uilib_highlight {
                 '$' -> {
                     if j < n and is_hex(text[j]) {
                         colour = NUMBER
-                        while j < n and (is_hex(text[j]) or text[j] == '_')
+                        while j < n and (is_hex(text[j]) or text[j] == UNDERSCORE)
                             j++
                     }
                 }
@@ -165,7 +167,7 @@ uilib_highlight {
                     if j < n {
                         if c == '%' and (text[j] == '0' or text[j] == '1') {
                             colour = NUMBER
-                            while j < n and (text[j] == '0' or text[j] == '1' or text[j] == '_')
+                            while j < n and (text[j] == '0' or text[j] == '1' or text[j] == UNDERSCORE)
                                 j++
                         } else if is_letter(text[j]) {
                             colour = DIRECTIVE
@@ -185,7 +187,7 @@ uilib_highlight {
                         if j == n and not line_end
                             state |= IN_WORD        ; cut: it stays plain
                         else
-                            colour = word_colour(text + i, j - i)
+                            colour = highlight_words.colour(text + i, j - i)
                     }
                 }
             }
@@ -199,8 +201,22 @@ uilib_highlight {
         return state
     }
 
+    ; sync()'s marks: the state at each whole kilobyte of the text, so
+    ; that it reads a kilobyte at most as long as the text is the one of
+    ; marks_changes (uilib_store.changes counts every change, also a
+    ; text that is read).  A mark has the state in its low four bits and
+    ; the character before in the next two (BEFORE_...).
+    const ubyte MARKS = 63              ; a text of up to 64 KB
+    ubyte[MARKS] marks
+    ubyte marks_count                   ; how many are right
+    uword marks_changes = $ffff
+    const ubyte BEFORE_SLASH = $10
+    const ubyte BEFORE_STAR = $20
+    const ubyte BEFORE_BACKSLASH = $30
+
     ; the state the line at position starts in: whether it is in a /*
-    ; comment, from all of the text before it
+    ; comment, from the text before it: read from the last mark before
+    ; position that is right, and from the start after a change.
     sub sync(uword position) -> ubyte {
         ubyte[64] piece
         uword at = 0
@@ -211,7 +227,33 @@ uilib_highlight {
         ubyte c
         if not wanted()
             return 0
+        if marks_changes != uilib_store.changes {
+            marks_count = 0
+            marks_changes = uilib_store.changes
+        }
+        i = min(msb(position) >> 2, marks_count)
+        if i != 0 {
+            at = mkword(i << 2, 0)
+            c = marks[i - 1]
+            state = c & $0f
+            when c & $30 {
+                BEFORE_SLASH -> before = '/'
+                BEFORE_STAR -> before = '*'
+                BEFORE_BACKSLASH -> before = BACKSLASH
+            }
+        }
         while at < position {
+            if lsb(at) == 0 and msb(at) & 3 == 0 and msb(at) >> 2 > marks_count {
+                ; a kilobyte further than the marks go
+                c = state
+                when before {
+                    '/' -> c |= BEFORE_SLASH
+                    '*' -> c |= BEFORE_STAR
+                    BACKSLASH -> c |= BEFORE_BACKSLASH
+                }
+                marks[marks_count] = c
+                marks_count++
+            }
             count = 64
             if position - at < 64
                 count = lsb(position - at)
@@ -236,7 +278,7 @@ uilib_highlight {
                     if c == '/' and before == '*'
                         state = 0
                 } else if state & IN_STRING != 0 {
-                    if before == '\\'
+                    if before == BACKSLASH
                         c = 0           ; an escaped character
                     else if c == (if state & IN_CHAR != 0 '\'' else '"')
                         state = 0
@@ -251,13 +293,13 @@ uilib_highlight {
     ; whether the text is one to colour: its name ends in ".p8"
     sub wanted() -> bool {
         ubyte length = strings.length(main.name)
-        if length < 3
+        if length < 3 or not on
             return false
         return main.name[length - 3] == '.' and main.name[length - 2] == 'p' and main.name[length - 1] == '8'
     }
 
     sub is_letter(ubyte c) -> bool {
-        return (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or c == '_'
+        return (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or c == UNDERSCORE
     }
 
     sub is_word(ubyte c) -> bool {
@@ -267,14 +309,26 @@ uilib_highlight {
     sub is_hex(ubyte c) -> bool {
         return (c >= '0' and c <= '9') or (c >= 'a' and c <= 'f') or (c >= 'A' and c <= 'F')
     }
+}
+
+; The words that get a colour.  A block of its own, wholly in an overlay
+; with the lists themselves (overlay_data): only its own code reads them.
+highlight_words {
+    %option ignore_unused
+    %option overlay_data
+
+    ; each word ends with a space
+    str keywords = "sub asmsub extsub inline if else when for in to downto step while do until repeat unroll break continue return goto defer and or not xor as void alias struct true false "
+    str types = "ubyte byte uword word long float bool str pointer const "
+    const ubyte LONGEST = 8         ; (continue)
 
     ; the colour of a word: a keyword's, a type's, or plain
-    sub word_colour(pointer name, ubyte length) -> ubyte {
+    sub colour(pointer name, ubyte length) -> ubyte {
         if length <= LONGEST {
             if listed(keywords, name, length)
-                return KEYWORD
+                return uilib_highlight.KEYWORD
             if listed(types, name, length)
-                return TYPE
+                return uilib_highlight.TYPE
         }
         return uilib.edit_plain
     }

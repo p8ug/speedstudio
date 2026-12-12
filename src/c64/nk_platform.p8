@@ -13,10 +13,10 @@
 ; and inserting; it has to end below the font at $b000 with a page or more
 ; to spare for the text's cache (see `make` and its -meminfo).
 ; nk's own commands, the saved screens under windows, and the disk
-%overlay 1, xrects, diskio, xmem.init, xmem.claim, agent.start, uilib.write_file_open, uilib_store.loaded
+%overlay 1, xdev.say_needs, xpages.make, xrects, diskio, xmem.init, xmem.claim, agent.start, uilib.write_file_open, uilib_store.loaded
 ; the network: the Ultimate's command interface; and the font, which is
 ; put in place once
-%overlay 2, socket_uci_hw, font
+%overlay 2, socket_uci_hw, font, uilib.init, xmem.require
 ; dialogs: drawing and running them
 %overlay 3, uilib.dialog_run, uilib.control_draw, uilib.dialog_next, uilib.control_focus, uilib.control_field, uilib.control_list, uilib.radio_count, uilib.control_focusable
 ; dialogs: keys, the message boxes, and drawing a window
@@ -32,8 +32,9 @@
 ; the network's portable part (its hardware part is overlay 2), and the
 ; stream of extended memory that the built files are kept in
 %overlay 10, socket, xstream
-; the text store: undo, and reading and writing a file
-%overlay 8, uilib_store.undo, uilib_store.read_room, uilib_store.read_done, uilib_store.init, uilib_store.copy_out, uilib_pagemem
+; the text store: undo, and reading and writing a file; and the
+; highlighter's sync(), which reads the text with copy_out()
+%overlay 8, uilib_store.undo, uilib_store.read_room, uilib_store.read_done, uilib_store.init, uilib_store.copy_out, uilib_pagemem, uilib_highlight.sync, uilib_store.clear, uilib.edit_undo
 ; Find, Go to line, the build's errors and the cursor's position, with
 ; the editor's and the store's subroutines that only they use
 %overlay 11, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_find_backward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib_store.line_offset, uilib_store.line_number, uilib_store.prev_line
@@ -41,9 +42,15 @@
 ; files and Run's way out (which call
 ; each other: a call from one overlay into another costs 47 bytes of
 ; main memory for each subroutine that is called so)
-%overlay 12, help, files, config, project, uilib.drive_choose, main.launch, nk_platform.launch
+%overlay 12, help, files, config, project, nk_platform.turbo, nk_platform.disk_unhook, uilib.drive_choose, main.launch, nk_platform.launch
 ; reading and writing a text's file, with its line ends and character set
 %overlay 13, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first, uilib_charset, wire
+; the highlighter (src/uilib_highlight.p8) and the editor's part of it:
+; called for every row that is drawn, from the main program, which
+; copies nothing as long as no other overlay comes between.  With it the
+; editor's drawing of the window (the rows themselves are drawn in the
+; main program), the colours' setting, and the saved screens
+%overlay 14, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, nk_platform.theme_set, uilib_highlight.use, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib.edit_hl_follow, uilib.edit_show, uilib.edit_draw, uilib.save_rect, uilib.save_rect_xmem, uilib.restore_rect, uilib.key_command, uilib.command_letter, uilib.statusline_command
 nk_platform {
     %option ignore_unused
 
@@ -68,13 +75,160 @@ nk_platform {
         return min(uilib.ram_top(), font.CHARS)
     }
 
-    ; one set of colours: no choice of them in the menu
-    const ubyte THEMES = 1
+    ; the sets of colours (the menu Options, Colors; nk.conf: theme):
+    ; dark, light, and blue.  The highlighter has its colours for each
+    ; (src/uilib_highlight.p8).
+    const ubyte THEMES = 3
+    ;                                dark  light  blue
+    ubyte[THEMES] theme_back =      [0,    15,    6]    ; black, light grey, blue
+    ubyte[THEMES] theme_text =      [15,   0,     15]   ; light grey, black, light grey
+    ubyte[THEMES] theme_hot =       [14,   2,     10]   ; light blue, red, light red
+    ubyte[THEMES] theme_off =       [11,   12,    11]   ; dark grey, grey, dark grey
+
+    ; the screen cleared in a set's colours, and uilib and the
+    ; highlighter told of them
     sub theme_set(ubyte number) {
+        c64.BGCOL0 = theme_back[number]
+        c64.EXTCOL = theme_back[number]
+        uilib.text_color = theme_text[number]
+        main.style.color = theme_text[number]
+        main.style.hot_color = theme_hot[number]
+        main.style.disabled_color = theme_off[number]
+        uilib_highlight.use(number)
+        ubyte row
+        for row in 0 to uilib.screen_height - 1
+            uilib.fill(0, row, uilib.screen_width, uilib.SPACE, theme_text[number], false)
+    }
+
+    ; Turbo (a C64 Ultimate or an Ultimate 64): where the machine lets the
+    ; program choose the speed, its register at $d031 has it, 0 (1 MHz) to
+    ; 15 (the fastest); it reads $ff where there is none, and when the
+    ; machine's Turbo Control is Off or Manual.
+    const bool TURBO = true
+    const uword SPEED = $d031
+    const ubyte FASTEST = 15
+    ubyte speed_before = $ff        ; as nk found it
+
+    ; the setting: on, the fastest; off, as nk found it
+    sub turbo(bool on) {
+        if @(SPEED) > FASTEST
+            return
+        if speed_before == $ff
+            speed_before = @(SPEED)
+        @(SPEED) = if on FASTEST else speed_before
+    }
+
+    ; The disk at 1 MHz: with turbo the first byte of a file that was
+    ; written came out wrong on the emulated drive, one save in three
+    ; (docs/NK.md).  So the KERNAL's OPEN, CLOSE, LOAD and SAVE go through
+    ; here: the speed is taken away before each, and given back after a
+    ; CLOSE, LOAD or SAVE that leaves no file open.  Whoever does the
+    ; disk's work (uilib, diskio, nk) needs to know nothing of it.  Only
+    ; where the register is there; in main memory, as the KERNAL calls it.
+    ; (install: true to take the vectors, false to give them back, with
+    ; the speed as it was)
+    asmsub disk_hooks(bool install @Pc) clobbers(A, X) {
+        %asm {{
+            bcc  _remove
+            php
+            sei
+            ldx  #1
+-           lda  cbm.IOPEN,x
+            sta  _go_open+1,x
+            lda  cbm.ICLOSE,x
+            sta  _go_close+1,x
+            lda  cbm.ILOAD,x
+            sta  _go_load+1,x
+            lda  cbm.ISAVE,x
+            sta  _go_save+1,x
+            lda  _new_open,x
+            sta  cbm.IOPEN,x
+            lda  _new_close,x
+            sta  cbm.ICLOSE,x
+            lda  _new_load,x
+            sta  cbm.ILOAD,x
+            lda  _new_save,x
+            sta  cbm.ISAVE,x
+            dex
+            bpl  -
+            plp
+            rts
+_remove     lda  _go_open+2
+            cmp  #$ff
+            beq  +              ; never taken
+            php
+            sei
+            ldx  #1
+-           lda  _go_open+1,x
+            sta  cbm.IOPEN,x
+            lda  _go_close+1,x
+            sta  cbm.ICLOSE,x
+            lda  _go_load+1,x
+            sta  cbm.ILOAD,x
+            lda  _go_save+1,x
+            sta  cbm.ISAVE,x
+            dex
+            bpl  -
+            plp
++           rts
+_new_open   .word  _open
+_new_close  .word  _close
+_new_load   .word  _load
+_new_save   .word  _save
+_speed      .byte  0            ; the speed taken away, 0 for none
+_open       jsr  _slow
+_go_open    jmp  $ffff
+_close      jsr  _slow
+            jsr  _go_close
+            jmp  _fast
+_go_close   jmp  $ffff
+_load       jsr  _slow
+            jsr  _go_load
+            jmp  _fast
+_go_load    jmp  $ffff
+_save       jsr  _slow
+            jsr  _go_save
+            jmp  _fast
+_go_save    jmp  $ffff
+            ; to 1 MHz, if the program runs faster (A, X, Y stay)
+_slow       pha
+            lda  p8c_SPEED
+            beq  +
+            cmp  #p8c_FASTEST+1
+            bcs  +
+            sta  _speed
+            lda  #0
+            sta  p8c_SPEED
++           pla
+            rts
+            ; and back, when no file is open (the KERNAL's count of them);
+            ; A, X, Y and the flags stay
+_fast       php
+            pha
+            lda  $98
+            bne  +
+            lda  _speed
+            beq  +
+            sta  p8c_SPEED
+            lda  #0
+            sta  _speed
++           pla
+            plp
+            rts
+            ; !notreached!
+        }}
+    }
+
+    ; the KERNAL's vectors as they were, and the speed as nk found it
+    sub disk_unhook() {
+        disk_hooks(false)
+        if speed_before != $ff
+            @(SPEED) = speed_before
     }
 
     ; the font, the screen moved for it, and uilib's theme and marks of it
     sub screen_start() {
+        disk_hooks(true)
         font.start()
         uilib.SCREEN_RAM = font.SCREEN
         uilib.marks = &&marks
@@ -82,6 +236,7 @@ nk_platform {
     }
 
     sub screen_stop() {
+        disk_unhook()
         font.stop()
     }
 
