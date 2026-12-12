@@ -139,6 +139,12 @@ build/subdirlauncher.prg: test/subdir/launcher.p8
 test-subdir-x16: build build/nkagentcx16.prg build/subdirlauncher.prg
 	X16_CHARSET=$(if $(X16_ENCODING),CHARSET_ASCII,CHARSET_PETSCII) tools/subdirtest.sh
 
+# The same on the C64 Ultimate's software IEC drive, device 11
+# (tools/subdirtest64.sh): a directory NKSUB of the drive's root, which
+# is /USB0/C64OS.  It reboots the Ultimate.
+test-subdir-c64: build build/nkagentc64.prg
+	tools/subdirtest64.sh
+
 test-fresh: $(DISK)
 	-$(C64U) drives unmount a
 	$(C64U) fs upload $(DISK) $(TEST_DISK)

@@ -64,6 +64,17 @@ nk_platform {
     ; the box lines in the font's custom characters: see font.BOX
     uilib.Theme theme = [$77, $78, $79, $7a, $7b, $7b, $7c, $7c, $7f, $7f, $7d, $7e, $7f]
 
+    ; first thing in start(): the drive for nk.conf and the files is the
+    ; one nk was loaded from (a program put into memory another way has
+    ; no such device: drive 8 then), and a word for the screen, since
+    ; the first call into an overlay reads them all from the disk when
+    ; the REU does not have them yet, which takes half a minute
+    sub load_setup() {
+        if @($ba) >= 8
+            diskio.drivenumber = @($ba)
+        txt.print("loading...")
+    }
+
     ; before uilib.edit_init(): the name of the text's region in the REU
     sub text_setup() {
         uilib_pagemem.region_name = "nk_text"

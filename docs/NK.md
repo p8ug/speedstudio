@@ -329,7 +329,21 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   directory's nk.conf and overlays, the Open dialog lists its files,
   and a text, the built program and nk.conf are written there; the
   root's files of the same names stay as they were.  Not tried: Run, a
-  project's other files, a directory in a directory, and the C64.
+  project's other files, a directory in a directory.
+- **The C64 Ultimate's software IEC drive** (device 11, 2026-12-12,
+  `make test-subdir-c64`): its root is a directory of the USB stick
+  (`/USB0/C64OS`), and it shows a file by its name without the last
+  extension, which is the type: `NK.prg` is "nk", `NKC64.NON.prg`
+  "nkc64.non", `NK.CONF.seq` "nk.conf".  A name that ends in a type
+  already it keeps with braces: nk's `subt.prg` is `SUBT.PRG{}.prg` on
+  the stick.  `OPEN15,11,15,"CD:NKSUB"` changes the directory, `"CD//"`
+  goes back to the root; a reset leaves the drive where it is.  nk
+  loaded from it uses it for nk.conf and the files
+  (`nk_platform.load_setup()`: `$ba` on the C64, `$0292` on the X16),
+  and the same test as on the X16 holds in `NKSUB`.  Reading the
+  overlays (48 KB) from it takes 35 seconds, with "loading..." on the
+  screen; a run with the same overlays in the REU already does not
+  read the file at all, so the test reboots the Ultimate first.
 - The first run of a Python server makes macOS ask whether it may
   accept connections; until that is answered the machines' connections
   stall.

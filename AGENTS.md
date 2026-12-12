@@ -110,6 +110,11 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     (`test/subdir/subdir.nkctl`).  The files go through the Calypso's
     WebDAV service with curl: caly makes no directory and fetches
     nothing out of one.
+  - `make test-subdir-c64` (`tools/subdirtest64.sh`) is that test on
+    the C64 Ultimate's software IEC drive (device 11, whose root is
+    `/USB0/C64OS`), in its directory `NKSUB`.  It reboots the Ultimate,
+    so that nk reads its overlays from the drive, and types the lines
+    that change the directory and load nk into BASIC.
   - There is no `make check` yet.  For a quick check run `p8c -check` with
     the same `-target` and `-srcdirs` as the Makefile.
 - `prog8c` (the reference compiler) can be a second opinion on code that

@@ -176,6 +176,7 @@ main {
     uword io = memory("nk_io", IO_SIZE, 1)
 
     sub start() {
+        nk_platform.load_setup()        ; (before the first call into an overlay)
         uilib.init()
         defer uilib.done()
         ; (ISO on the Commander X16 has both cases as it is)

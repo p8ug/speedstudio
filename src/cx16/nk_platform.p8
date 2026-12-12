@@ -59,6 +59,16 @@ nk_platform {
     ; the character set, for the server: ISO (0), or PETSCII
     const ubyte CHARSET = if uilib.ISO 0 else 1
 
+    ; first thing in start(): the drive for nk.conf and the files is the
+    ; one nk was loaded from, which the KERNAL keeps at $0292 (drive 8
+    ; when that is no disk drive).  p8p8's loader has read the whole
+    ; program before nk runs: there is nothing to say meanwhile.
+    const uword LOAD_DEVICE = $0292
+    sub load_setup() {
+        if @(LOAD_DEVICE) >= 8
+            diskio.drivenumber = @(LOAD_DEVICE)
+    }
+
     ; before uilib.edit_init(): the name of the text's region in banked RAM
     sub text_setup() {
         uilib_pagemem.region_name = "nk_text"
