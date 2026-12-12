@@ -20,7 +20,7 @@ PCCARGS=-asmlist
 
 # nk (the editor with menus), and nkcli (the first, command line nk, which
 # speaks the first protocol)
-PROGS	= build/nkc64.prg build/nkcx16.prg build/nkclic64.prg build/nkclicx16.prg
+PROGS	= build/nkc64.prg build/nkcx16.prg build/nkcx16zi.prg build/nkclic64.prg build/nkclicx16.prg
 
 # A disk image for the C64 with nk and its overlays (nkc64.non, which the
 # program reads from the disk it was loaded from).
@@ -59,6 +59,13 @@ FORCE:
 build/nkcx16.prg: src/nk.p8 $(SRCS) $(wildcard src/cx16/*) build/x16.encoding
 	dirs=$$(p8lib srcdirs -target cx16 -own) || exit 1; \
 	$(PCC) $(PCCARGS) -meminfo -target cx16 $(X16_ENCODING) -srcdirs "$$dirs" -o $@ $<
+
+# nk for an X16 with the serial / WiFi card (ZiModem) in place of the
+# Calypso: src/cx16zi, before the other directories, has the
+# socket_platform.p8 that chooses that driver, and its nk_net.p8.
+build/nkcx16zi.prg: src/nk.p8 $(SRCS) $(wildcard src/cx16/*) $(wildcard src/cx16zi/*) build/x16.encoding
+	dirs=$$(p8lib srcdirs -target cx16 -own) || exit 1; \
+	$(PCC) $(PCCARGS) -meminfo -target cx16 $(X16_ENCODING) -srcdirs "src/cx16zi:$$dirs" -o $@ $<
 
 build/nkclic64.prg: src/nkcli.p8 src/c64/nkcli_platform.p8 p8lib.lock
 	dirs=$$(p8lib srcdirs -target c64 -own) || exit 1; \
@@ -129,6 +136,15 @@ test-agent: build build/nkagentc64.prg
 # SD card
 test-agent-x16: build build/nkagentcx16.prg
 	X16_CHARSET=$(if $(X16_ENCODING),CHARSET_ASCII,CHARSET_PETSCII) tools/agenttest.sh x16
+
+# and with the build for the serial / WiFi card (ZiModem), on an X16 that
+# has one beside its Calypso: CALY=<the Calypso's address> make test-agent-x16zi
+build/nkagentcx16zi.prg: src/nk.p8 $(SRCS) $(wildcard src/cx16/*) $(wildcard src/cx16zi/*) test/agent/nk_features.p8 build/x16.encoding
+	dirs=$$(p8lib srcdirs -target cx16 -own) || exit 1; \
+	$(PCC) $(PCCARGS) -meminfo -target cx16 $(X16_ENCODING) -srcdirs "$(CURDIR)/test/agent:src/cx16zi:$$dirs" -o $@ $<
+
+test-agent-x16zi: build build/nkagentcx16zi.prg
+	X16_CHARSET=$(if $(X16_ENCODING),CHARSET_ASCII,CHARSET_PETSCII) tools/agenttest.sh x16zi
 
 # nk on the X16 started in a directory of the SD card (tools/subdirtest.sh):
 # it reads and writes there, and leaves the root alone.  X16_HOST is the

@@ -372,6 +372,28 @@ write it, as SHFLAG on the C64.  Not tried yet.
 
 nk first ran on an X16 on 2026-12-10.
 
+- **Two builds, one for each network device**: `build/nkcx16.prg` for
+  the Calypso and `build/nkcx16zi.prg` for the serial / WiFi card (an
+  ESP32 with ZiModem behind a UART; the socket library's
+  `docs/drivers.md`).  A program has one driver, chosen when it is
+  compiled: `src/cx16zi`, which the Makefile puts before the other
+  directories for the second build, has the `socket_platform.p8` that
+  imports `socket_zimodem`.  What differs beside that is in `nk_net.p8`
+  (`src/cx16`, `src/cx16zi`): the Calypso's bank for `net.bin`, and
+  where the driver goes.  The ZiModem driver is larger than the
+  Calypso's and keeps its receive rings in main memory (512 bytes a
+  connection: `ZIMODEM_SOCKETS = 2` in `src/socket_features.p8`, one
+  for the build and one for the control agent), so it and the card's
+  UART have overlay 7 to themselves, and diskio goes into overlay 2,
+  which it can there: with no `net.bin` it loads nothing to $a000.
+  That leaves 2 KB of main memory free (1.5 KB with the agent); with
+  the library's four connections the editor did not get the page it
+  needs and nk did not start.  Run on the X16 at 192.168.70.82
+  (2026-12-12; the card's UART found at $9F80, the modem at 230400
+  baud): the agent's build, search and project scripts hold.
+- **caly and the machine**: `env CALY=<address> caly ...` chooses the
+  Calypso; without it caly asks for `calypso.local`.
+
 - **ISO**: nk is built with `p8c -encoding iso` for the X16 (the
   Makefile's `X16_ENCODING`; empty for PETSCII; uilib's README, "ISO on
   the Commander X16"): no `txt.lowercase()`, character set 0 to the

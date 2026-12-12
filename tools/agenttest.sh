@@ -3,7 +3,7 @@
 # nk driven through its control agent, on a C64 Ultimate or on a Commander
 # X16 with a Calypso: make test-agent, make test-agent-x16
 #
-#   tools/agenttest.sh [c64|x16]
+#   tools/agenttest.sh [c64|x16|x16zi]
 #
 # Starts nkd (the server) and nkctl (the agent's control program), both
 # from NKD_DIR, on this machine, and puts the agent build of nk, its
@@ -12,7 +12,10 @@
 #   c64   on a disk image, mounted on the Ultimate's drive A as
 #         /USB0/nkagent.d81 (c64u finds the Ultimate by its config file or
 #         C64U_HOST)
-#   x16   on the X16's SD card, with caly
+#   x16   on the X16's SD card, with caly (which takes the Calypso's
+#         address from CALY, and asks for calypso.local without)
+#   x16zi the same with the build for the serial / WiFi card (ZiModem):
+#         an X16 that has that card, and a Calypso for caly
 # and runs the program.  nkctl then runs SCRIPTS, which type a program
 # into nk, save it as agent.p8 and build it.  At the end agent.prg is
 # fetched from the machine and compared with the server's (on the X16
@@ -24,7 +27,7 @@
 # and on the C64 test/agent/keys.nkctl after it), TIMEOUT (seconds for
 # each step of a script, default 120).
 #
-# Its files are in build/agent (build/agent-x16).
+# Its files are in build/agent (build/agent-x16, build/agent-x16zi).
 #
 # Exit status: 0 the scripts held and the program on the machine is the
 # server's, 1 otherwise.
@@ -51,8 +54,15 @@ x16)
     CHARSET=${X16_CHARSET:-CHARSET_ASCII}
     SCRIPTS=${SCRIPTS:-test/agent/build.nkctl}
     ;;
+x16zi)
+    OUT=build/agent-x16zi
+    PROGRAM=build/nkagentcx16zi
+    TARGET=cx16p8c
+    CHARSET=${X16_CHARSET:-CHARSET_ASCII}
+    SCRIPTS=${SCRIPTS:-test/agent/build.nkctl}
+    ;;
 *)
-    echo "usage: $0 [c64|x16]"
+    echo "usage: $0 [c64|x16|x16zi]"
     exit 1
     ;;
 esac

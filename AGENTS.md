@@ -66,7 +66,10 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     its overlays in a `.non` file beside it, and prints what they take of
     memory (`-meminfo`); and `build/nkclic64.prg` and
     `build/nkclicx16.prg`, the first, command line nk (`src/nkcli.p8`),
-    which speaks the first protocol.
+    which speaks the first protocol.  `build/nkcx16zi.prg` is nk for an
+    X16 with the serial / WiFi card (ZiModem) in place of the Calypso:
+    `src/cx16zi` comes first in its `-srcdirs` (`docs/NK.md`, "The
+    Commander X16").
   - The `-srcdirs` come from `p8lib srcdirs -target <t> -own` (this
     project's `src` and `src/<t>` first, then the libraries').  A module
     here replaces a library's of the same name where the library allows
@@ -102,6 +105,11 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     compare.  The X16
     has no screenshot: `screen` in a script of `nkctl.py` is how to see
     it.
+  - `CALY=<the Calypso's address> make test-agent-x16zi` is that test
+    with the build for the serial / WiFi card, on an X16 that has the
+    card beside its Calypso (192.168.70.82).  caly takes the machine
+    from `CALY` in every one of these tests, and asks for
+    `calypso.local` without it.
   - `X16_HOST=<the Calypso's address> make test-subdir-x16`
     (`tools/subdirtest.sh`) starts nk in a directory of the X16's SD
     card (`nksub`; `test/subdir/launcher.p8` changes to it and loads nk
