@@ -3,7 +3,7 @@
 # A build on a C64 Ultimate with no key pressed: make test-auto
 #
 # Starts nkd (the server, from NKD_DIR) on this machine, puts the autostart
-# build of nk (build/nkautoc64.prg, which opens the main file of nk.conf
+# build of nk (build/c64-auto/speedstudio.prg, which opens the main file of nk.conf
 # and builds it when it starts), its overlays, an nk.conf that names this
 # machine and test/auto/hello.p8 on a disk image, mounts that on the
 # Ultimate's drive A as /USB0/nkauto.d81 and runs the program.  Then it
@@ -43,7 +43,7 @@ conf = f"host={sys.argv[4]}\nport={sys.argv[5]}\nclient=c64u\ntarget=c64p8c\nmai
 open(out + "/hello.seq", "wb").write(nkproto.to_client(open(sys.argv[2], "rb").read(), nkproto.CHARSET_OSCII))
 open(out + "/nk.seq", "wb").write(nkproto.to_client(conf.encode(), nkproto.CHARSET_OSCII))
 PY
-c1541 -format "nkauto,01" d81 "$DISK" -write build/nkautoc64.prg nk -write build/nkautoc64.non nkautoc64.non \
+c1541 -format "nkauto,01" d81 "$DISK" -write build/c64-auto/speedstudio.prg speedstudio -write build/c64-auto/speedstudio.non speedstudio.non \
     -write "$OUT/hello.seq" "hello.p8,s" -write "$OUT/nk.seq" "nk.conf,s" > /dev/null || exit 1
 
 python3 "$NKD_DIR/nkd.py" --host 0.0.0.0 --port "$NK_PORT" --work "$OUT/work" > "$LOG" 2>&1 &
@@ -56,7 +56,7 @@ c64u drives unmount a > /dev/null 2>&1
 c64u fs upload "$DISK" /USB0/nkauto.d81 > /dev/null || exit 1
 c64u drives mount a /USB0/nkauto.d81 --type d81 --mode readwrite > /dev/null || exit 1
 sleep 3                         # the drive needs a moment after the mount
-c64u runners run-prg-upload build/nkautoc64.prg > /dev/null || exit 1
+c64u runners run-prg-upload build/c64-auto/speedstudio.prg > /dev/null || exit 1
 
 n=0
 until grep -q "built,\|failed (\|refused:\|protocol:\|connection:" "$LOG" || [ $n -ge "$TIMEOUT" ]; do

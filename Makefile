@@ -4,12 +4,12 @@
 
 # Cross-platform removal command
 ifeq ($(OS),Windows_NT)
-    CLEAN = del /Q build\* 
+    CLEAN_ALL = rmdir /S /Q build
     CP = copy
     RM = del /Q
     MD = mkdir
 else
-    CLEAN = rm -f build/*
+    CLEAN_ALL = $(RM) -r build
     CP = cp -p
     RM = rm -f
     MD = mkdir -p
@@ -18,16 +18,21 @@ endif
 PCC=p8c
 PCCARGS=-asmlist
 
-# nk (the editor with menus), and nkcli (the first, command line nk, which
-# speaks the first protocol)
-PROGS	= build/nkc64.prg build/nkcx16.prg build/nkcx16zi.prg build/nkclic64.prg build/nkclicx16.prg
+# SpeedStudio (the editor with menus; src/speedstudio.p8) and nk (Network
+# Kompile from the command line; src/nk.p8), for each machine in a
+# folder of its own: c64, cx16 (the X16 with a Calypso) and cx16zi (the
+# X16 with the serial / WiFi card).  The programs have the same names in
+# each: speedstudio.prg asks for its overlays as speedstudio.non, which
+# the 16 characters of a Commodore disk's names have room for.
+MACHINES = c64 cx16 cx16zi
+PROGS	= $(foreach m,$(MACHINES),build/$(m)/speedstudio.prg build/$(m)/nk.prg)
 
-# A disk image for the C64 with nk and its overlays (nkc64.non, which the
-# program reads from the disk it was loaded from).
-DISK	= build/nk.d81
+# A disk image for the C64 with SpeedStudio, its overlays (which the
+# program reads from the disk it was loaded from) and nk.
+DISK	= build/speedstudio.d81
 
-# nk on the X16 is in ISO (uilib.ISO, with p8c's -encoding iso): its
-# texts, nk.conf and file names are ISO then.  For PETSCII:
+# SpeedStudio on the X16 is in ISO (uilib.ISO, with p8c's -encoding iso):
+# its texts, nk.conf and file names are ISO then.  For PETSCII:
 #   make X16_ENCODING=
 X16_ENCODING = -encoding iso
 
@@ -36,18 +41,26 @@ EMU_REUSIZE = 16384
 
 # (p8lib.lock too: a new version of a library is a reason to build again)
 SRCS	= $(wildcard src/*.p8) p8lib.lock
+SRCS_C64 = $(SRCS) $(wildcard src/c64/*)
+SRCS_CX16 = $(SRCS) $(wildcard src/cx16/*) build/x16.encoding
+SRCS_CX16ZI = $(SRCS_CX16) $(wildcard src/cx16zi/*)
 
 # The -srcdirs of a target: "p8lib srcdirs -own" puts this project's src
 # and src/<target> before the libraries', so src/c64/uilib_editstore.p8 is
-# used in place of uilib's (which uilib's p8lib.toml allows).
+# used in place of uilib's (which uilib's p8lib.toml allows).  For the
+# serial card's builds src/cx16zi comes before them all: it has the
+# socket_platform.p8 that chooses the ZiModem driver, and its nk_net.p8.
+# $(call build,target,p8c's other arguments,directories before the others)
+define build
+	$(MD) $(dir $@)
+	dirs=$$(p8lib srcdirs -target $(1) -own) || exit 1; \
+	$(PCC) $(PCCARGS) -meminfo -target $(1) $(2) -srcdirs "$(3)$$dirs" -o $@ $<
+endef
+
 all: build $(PROGS)
 
 build:
 	$(MD) build
-
-build/nkc64.prg: src/nk.p8 $(SRCS) $(wildcard src/c64/*)
-	dirs=$$(p8lib srcdirs -target c64 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -meminfo -target c64 -srcdirs "$$dirs" -o $@ $<
 
 # (rewritten when X16_ENCODING is another than at the last build, so that
 # the X16's programs are built again then)
@@ -56,39 +69,41 @@ build/x16.encoding: FORCE | build
 
 FORCE:
 
-build/nkcx16.prg: src/nk.p8 $(SRCS) $(wildcard src/cx16/*) build/x16.encoding
-	dirs=$$(p8lib srcdirs -target cx16 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -meminfo -target cx16 $(X16_ENCODING) -srcdirs "$$dirs" -o $@ $<
+build/c64/speedstudio.prg: src/speedstudio.p8 $(SRCS_C64)
+	$(call build,c64,,)
 
-# nk for an X16 with the serial / WiFi card (ZiModem) in place of the
-# Calypso: src/cx16zi, before the other directories, has the
-# socket_platform.p8 that chooses that driver, and its nk_net.p8.
-build/nkcx16zi.prg: src/nk.p8 $(SRCS) $(wildcard src/cx16/*) $(wildcard src/cx16zi/*) build/x16.encoding
-	dirs=$$(p8lib srcdirs -target cx16 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -meminfo -target cx16 $(X16_ENCODING) -srcdirs "src/cx16zi:$$dirs" -o $@ $<
+build/cx16/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16)
+	$(call build,cx16,$(X16_ENCODING),)
 
-build/nkclic64.prg: src/nkcli.p8 src/c64/nkcli_platform.p8 p8lib.lock
-	dirs=$$(p8lib srcdirs -target c64 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -target c64 -srcdirs "$$dirs" -o $@ $<
+build/cx16zi/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16ZI)
+	$(call build,cx16,$(X16_ENCODING),src/cx16zi:)
 
-build/nkclicx16.prg: src/nkcli.p8 src/cx16/nkcli_platform.p8 p8lib.lock
-	dirs=$$(p8lib srcdirs -target cx16 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -target cx16 -srcdirs "$$dirs" -o $@ $<
+# nk: one program, no overlays; on the X16 in the encoding SpeedStudio
+# has, so that the two read the same nk.conf
+build/c64/nk.prg: src/nk.p8 $(SRCS_C64)
+	$(call build,c64,,)
 
-# the C64's disk: the program as "nk", and its overlays under the name the
-# program asks for
+build/cx16/nk.prg: src/nk.p8 $(SRCS_CX16)
+	$(call build,cx16,$(X16_ENCODING),)
+
+build/cx16zi/nk.prg: src/nk.p8 $(SRCS_CX16ZI)
+	$(call build,cx16,$(X16_ENCODING),src/cx16zi:)
+
+# the C64's disk
 disk: $(DISK)
 
-$(DISK): build/nkc64.prg
-	c1541 -format "nk,01" d81 $@ -write build/nkc64.prg nk -write build/nkc64.non nkc64.non
+$(DISK): build/c64/speedstudio.prg build/c64/nk.prg
+	c1541 -format "speedstudio,01" d81 $@ -write build/c64/speedstudio.prg speedstudio \
+		-write build/c64/speedstudio.non speedstudio.non -write build/c64/nk.prg nk
 
 # The disk on a C64 Ultimate: $(TEST_DISK) on its USB stick, mounted on
 # drive A (device 8), writable.  "make test" keeps what is on that disk (an
 # nk.conf, sources, what a test saved): it unmounts the disk, fetches it
-# (build/nktest.d81), puts the new program and overlays in it in place of
-# the old ones, sends it back and mounts it.  Without a disk there yet it
-# starts from build/nk.d81.  "make test-fresh" starts from build/nk.d81
-# in any case.  Then on the C64: LOAD"NK",8 and RUN.
+# (build/nktest.d81), puts the new programs and overlays in it in place of
+# the old ones (and of those under their names before the renaming),
+# sends it back and mounts it.  Without a disk there yet it starts from
+# $(DISK).  "make test-fresh" starts from $(DISK) in any case.  Then on
+# the C64: LOAD"SPEEDSTUDIO",8 and RUN.
 # c64u finds the machine by its config file or C64U_HOST; C64U_DEVICE
 # names one of several.
 TEST_DISK = /USB0/nktest.d81
@@ -99,66 +114,67 @@ test: $(DISK)
 	-$(C64U) drives unmount a
 	$(RM) $(TEST_LOCAL)
 	$(C64U) fs download $(TEST_DISK) $(TEST_LOCAL) || $(CP) $(DISK) $(TEST_LOCAL)
-	-c1541 $(TEST_LOCAL) -delete nk -delete nkc64.non
-	c1541 $(TEST_LOCAL) -write build/nkc64.prg nk -write build/nkc64.non nkc64.non -list
+	-c1541 $(TEST_LOCAL) -delete nk -delete nkc64.non -delete speedstudio -delete speedstudio.non
+	c1541 $(TEST_LOCAL) -write build/c64/speedstudio.prg speedstudio \
+		-write build/c64/speedstudio.non speedstudio.non -write build/c64/nk.prg nk -list
 	$(C64U) fs upload $(TEST_LOCAL) $(TEST_DISK)
 	$(C64U) drives mount a $(TEST_DISK) --type d81 --mode readwrite
 
-# A build on the C64 Ultimate with no key pressed: the autostart build of
-# nk (test/auto/nk_features.p8 in place of src's), a disk with it and a
-# source, and nkd on this machine.  See tools/autotest.sh.  It leaves
-# /USB0/nkauto.d81 on drive A: "make test" puts the test disk back.
-build/nkautoc64.prg: src/nk.p8 $(SRCS) $(wildcard src/c64/*) test/auto/nk_features.p8
-	dirs=$$(p8lib srcdirs -target c64 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -target c64 -srcdirs "$(CURDIR)/test/auto:$$dirs" -o $@ $<
+# The builds for tests have a folder each too, and the program's name:
+# a test build's nk_features.p8 (test/auto, test/agent) is used in place
+# of src's.
 
-test-auto: build build/nkautoc64.prg
+# A build on the C64 Ultimate with no key pressed: the autostart build of
+# SpeedStudio, a disk with it and a source, and nkd on this machine.  See
+# tools/autotest.sh.  It leaves /USB0/nkauto.d81 on drive A: "make test"
+# puts the test disk back.
+build/c64-auto/speedstudio.prg: src/speedstudio.p8 $(SRCS_C64) test/auto/nk_features.p8
+	$(call build,c64,,$(CURDIR)/test/auto:)
+
+test-auto: build build/c64-auto/speedstudio.prg
 	tools/autotest.sh
 
-# nk with the control agent (test/agent/nk_features.p8; src/nk_agent.p8):
-# it connects to nkctl.py of ../prog8nkd, which types keys into it and
-# reads its screen.  "make test-agent" (tools/agenttest.sh) runs a script
-# of such keys on the C64 Ultimate: a text typed, saved, built with nkd
-# on this machine, and the program compared with the server's.  It leaves
+# SpeedStudio with the control agent (src/nk_agent.p8): it connects to
+# nkctl.py of ../prog8nkd, which types keys into it and reads its screen.
+# "make test-agent" (tools/agenttest.sh) runs a script of such keys on
+# the C64 Ultimate: a text typed, saved, built with nkd on this machine,
+# and the program compared with the server's.  It leaves
 # /USB0/nkagent.d81 on drive A.
-build/nkagentc64.prg: src/nk.p8 $(SRCS) $(wildcard src/c64/*) test/agent/nk_features.p8
-	dirs=$$(p8lib srcdirs -target c64 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -meminfo -target c64 -srcdirs "$(CURDIR)/test/agent:$$dirs" -o $@ $<
+build/c64-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_C64) test/agent/nk_features.p8
+	$(call build,c64,,$(CURDIR)/test/agent:)
 
-build/nkagentcx16.prg: src/nk.p8 $(SRCS) $(wildcard src/cx16/*) test/agent/nk_features.p8 build/x16.encoding
-	dirs=$$(p8lib srcdirs -target cx16 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -meminfo -target cx16 $(X16_ENCODING) -srcdirs "$(CURDIR)/test/agent:$$dirs" -o $@ $<
+build/cx16-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) test/agent/nk_features.p8
+	$(call build,cx16,$(X16_ENCODING),$(CURDIR)/test/agent:)
 
-test-agent: build build/nkagentc64.prg
+build/cx16zi-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16ZI) test/agent/nk_features.p8
+	$(call build,cx16,$(X16_ENCODING),$(CURDIR)/test/agent:src/cx16zi:)
+
+test-agent: build build/c64-agent/speedstudio.prg
 	tools/agenttest.sh c64
 
-# the same on a Commander X16 with a Calypso (caly): the files go to its
-# SD card
-test-agent-x16: build build/nkagentcx16.prg
+# the same on a Commander X16 with a Calypso (caly, which takes the
+# Calypso's address from CALY): the files go to its SD card
+test-agent-x16: build build/cx16-agent/speedstudio.prg
 	X16_CHARSET=$(if $(X16_ENCODING),CHARSET_ASCII,CHARSET_PETSCII) tools/agenttest.sh x16
 
 # and with the build for the serial / WiFi card (ZiModem), on an X16 that
 # has one beside its Calypso: CALY=<the Calypso's address> make test-agent-x16zi
-build/nkagentcx16zi.prg: src/nk.p8 $(SRCS) $(wildcard src/cx16/*) $(wildcard src/cx16zi/*) test/agent/nk_features.p8 build/x16.encoding
-	dirs=$$(p8lib srcdirs -target cx16 -own) || exit 1; \
-	$(PCC) $(PCCARGS) -meminfo -target cx16 $(X16_ENCODING) -srcdirs "$(CURDIR)/test/agent:src/cx16zi:$$dirs" -o $@ $<
-
-test-agent-x16zi: build build/nkagentcx16zi.prg
+test-agent-x16zi: build build/cx16zi-agent/speedstudio.prg
 	X16_CHARSET=$(if $(X16_ENCODING),CHARSET_ASCII,CHARSET_PETSCII) tools/agenttest.sh x16zi
 
-# nk on the X16 started in a directory of the SD card (tools/subdirtest.sh):
-# it reads and writes there, and leaves the root alone.  X16_HOST is the
-# Calypso's address.
+# SpeedStudio on the X16 started in a directory of the SD card
+# (tools/subdirtest.sh): it reads and writes there, and leaves the root
+# alone.  X16_HOST is the Calypso's address.
 build/subdirlauncher.prg: test/subdir/launcher.p8
 	$(PCC) -target cx16 -o $@ $<
 
-test-subdir-x16: build build/nkagentcx16.prg build/subdirlauncher.prg
+test-subdir-x16: build build/cx16-agent/speedstudio.prg build/subdirlauncher.prg
 	X16_CHARSET=$(if $(X16_ENCODING),CHARSET_ASCII,CHARSET_PETSCII) tools/subdirtest.sh
 
 # The same on the C64 Ultimate's software IEC drive, device 11
 # (tools/subdirtest64.sh): a directory NKSUB of the drive's root, which
 # is /USB0/C64OS.  It reboots the Ultimate.
-test-subdir-c64: build build/nkagentc64.prg
+test-subdir-c64: build build/c64-agent/speedstudio.prg
 	tools/subdirtest64.sh
 
 test-fresh: $(DISK)
@@ -166,26 +182,21 @@ test-fresh: $(DISK)
 	$(C64U) fs upload $(DISK) $(TEST_DISK)
 	$(C64U) drives mount a $(TEST_DISK) --type d81 --mode readwrite
 
-# nk in VICE, with an REU (no network there: Build says so in the log)
+# SpeedStudio in VICE, with an REU (no network there: Build says so in
+# the log)
 emu-c64: $(DISK)
 	x64sc -default -keymap 1 -model ntsc -reu -reusize $(EMU_REUSIZE) -autostart $(DISK)
 
+# (the folders of build, and the files in it)
 clean:
-	$(CLEAN)
+	$(CLEAN_ALL)
 
-copy:
-	caly upload binary/nk
+run-c64: build/c64/speedstudio.prg
+	c64u runners run-prg-upload build/c64/speedstudio.prg
 
-emu:
-	@echo ""
-	x16emu -debug -quality best -scale 1 -nvram build/nvram.bin -fsroot build/
-	@echo ""
-
-run-c64: $(PROGS)
-	c64u runners run-prg-upload build/nkc64.prg
-
-run-cx16: $(PROGS)
-	caly run --hard build/nkcx16.prg
+run-cx16: build/cx16/speedstudio.prg
+	caly upload build/cx16/speedstudio.non
+	caly run --hard build/cx16/speedstudio.prg
 
 #
 # end-of-file

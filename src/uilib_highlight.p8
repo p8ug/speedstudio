@@ -12,7 +12,7 @@
 ;   sub if for ...   keywords, and the types (and const) in a colour of
 ;                    their own
 ;
-; The colours are a set for each of nk's themes (nk_platform.theme_set()
+; The colours are a set for each of nk's themes (speedstudio_platform.theme_set()
 ; calls use()): comments are the quiet ones.
 ;
 ; Only a text whose name ends in ".p8" is coloured (main.name): nk.conf

@@ -10,7 +10,7 @@
 # The drive's root (IEC_ROOT, /USB0/C64OS) gets an nk.conf of another
 # port and client, a file with the overlays' name that is not the
 # overlays, and subt.p8 and subt.prg with other contents; its directory
-# NKSUB gets the agent build of nk as "nk", its overlays and the nk.conf
+# NKSUB gets the agent build of SpeedStudio as "speedstudio", its overlays and the nk.conf
 # that names this machine.  The Ultimate is rebooted, so that the REU
 # has no overlays of an earlier run and nk has to read the file; then
 # BASIC is given the lines that change to NKSUB, load nk from the drive
@@ -41,8 +41,8 @@ TIMEOUT=${TIMEOUT:-120}
 IEC_ROOT=${IEC_ROOT:-/USB0/C64OS}
 IEC_DEVICE=${IEC_DEVICE:-11}
 OUT=build/subdir64
-PROGRAM=build/nkagentc64
-NON=NKAGENTC64.NON.prg
+PROGRAM=build/c64-agent/speedstudio
+NON=SPEEDSTUDIO.NON.prg
 CONF=NK.CONF.seq
 SUB=$IEC_ROOT/NKSUB
 WRITTEN='SUBT.PRG{}.prg'       # (the program that nk writes, as the drive names it)
@@ -65,9 +65,9 @@ put("root/SUBT.P8.seq", "the root's subt.p8\n")
 put("root/SUBT.PRG.prg", "the root's subt.prg\n")
 put("root/ONLYROOT.TXT.seq", "root\n")
 put("nksub/ONLYSUB.TXT.seq", "sub\n")
-open(out + "/root/NKAGENTC64.NON.prg", "wb").write(b"not the overlays\n")
+open(out + "/root/SPEEDSTUDIO.NON.prg", "wb").write(b"not the overlays\n")
 PY
-cp $PROGRAM.prg "$OUT/nksub/NK.prg"
+cp $PROGRAM.prg "$OUT/nksub/SPEEDSTUDIO.prg"
 cp $PROGRAM.non "$OUT/nksub/$NON"
 
 put() { c64u fs upload "$1" "$2" > /dev/null 2>&1 || { echo "could not put $2 on the stick"; exit 1; }; }
@@ -98,7 +98,7 @@ try:
     for e in json.load(sys.stdin): print(e["Name"])
 except Exception: pass' | grep -i '^subt\.'); do drop "$SUB/$f"; done
 for f in $CONF $NON SUBT.P8.seq SUBT.PRG.prg ONLYROOT.TXT.seq; do drop "$IEC_ROOT/$f"; put "$OUT/root/$f" "$IEC_ROOT/$f"; done
-for f in NK.prg $NON $CONF ONLYSUB.TXT.seq; do drop "$SUB/$f"; put "$OUT/nksub/$f" "$SUB/$f"; done
+for f in SPEEDSTUDIO.prg $NON $CONF ONLYSUB.TXT.seq; do drop "$SUB/$f"; put "$OUT/nksub/$f" "$SUB/$f"; done
 
 python3 "$NKD_DIR/nkd.py" --host 0.0.0.0 --port "$NK_PORT" --work "$OUT/work" > "$OUT/nkd.log" 2>&1 &
 SRV=$!
@@ -114,7 +114,7 @@ kill -0 $SRV 2>/dev/null || { echo "nkd did not start (is one running on port $N
     sleep 2
     keys "OPEN15,$IEC_DEVICE,15,\"CD:NKSUB\":CLOSE15\\n"
     sleep 2
-    keys "LOAD\"NK\",$IEC_DEVICE\\n"
+    keys "LOAD\"SPEEDSTUDIO\",$IEC_DEVICE\\n"
     sleep 12
     keys "RUN\\n"
 ) &

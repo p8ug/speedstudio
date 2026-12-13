@@ -37,7 +37,7 @@
 %import nk_net
 
 ; nk's own commands, menus and the status line
-%overlay 1, nk_platform, nk_net, files, config, project, uilib.menu_run, uilib.menu_draw_item, uilib.menubar_run, uilib.shortcut_text, uilib.menubar_title, uilib.menubar_draw, uilib.menu_width, uilib.menu_next, uilib.menubar_find, uilib.menu_item_selectable, uilib.menu_set_shortcuts, uilib.menu_popup, uilib.statusline_draw, uilib.init, uilib.init_platform, uilib_pagemem.init, xpages.make
+%overlay 1, speedstudio_platform, nk_net, files, config, project, uilib.menu_run, uilib.menu_draw_item, uilib.menubar_run, uilib.shortcut_text, uilib.menubar_title, uilib.menubar_draw, uilib.menu_width, uilib.menu_next, uilib.menubar_find, uilib.menu_item_selectable, uilib.menu_set_shortcuts, uilib.menu_popup, uilib.statusline_draw, uilib.init, uilib.init_platform, uilib_pagemem.init, xpages.make
 ; dialogs and message boxes
 %overlay 2, help, uilib.dialog_run, uilib.control_draw, uilib.dialog_next, uilib.control_focus, uilib.control_field, uilib.control_list, uilib.radio_count, uilib.control_focusable, uilib.control_key, uilib.dialog_hotkey, uilib.dialog_undo, uilib.dialog_default, uilib.msg_box, uilib.ask_save_changes, uilib.ask_replace, uilib.button_width
 ; input fields, lists, the file picker, the log and its view
@@ -52,7 +52,7 @@
 ; drawing a window, and the editor's keys and drawing
 %overlay 6, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib_highlight.sync, uilib.edit_hl_follow
 
-nk_platform {
+speedstudio_platform {
     %option ignore_unused
 
     ; the server's target for programs of this machine
@@ -191,24 +191,24 @@ nk_platform {
         %asm {{
             ldx  #0
 -           lda  _code,x
-            sta  p8b_nk_platform.p8c_LAUNCH,x
+            sta  p8b_speedstudio_platform.p8c_LAUNCH,x
             inx
             cpx  #_end-_start
             bne  -
-            jmp  p8b_nk_platform.p8c_LAUNCH
-_code       .logical p8b_nk_platform.p8c_LAUNCH
+            jmp  p8b_speedstudio_platform.p8c_LAUNCH
+_code       .logical p8b_speedstudio_platform.p8c_LAUNCH
 _start      sei
             jsr  $ff8a          ; RESTOR: the KERNAL's vectors
             jsr  $ff81          ; CINT: the screen
             lda  #$8f
             jsr  $ffd2          ; and PETSCII, not ISO
             cli
-            lda  p8b_nk_platform.p8c_LAUNCH_LENGTH
-            ldx  #<p8b_nk_platform.p8c_LAUNCH_NAME
-            ldy  #>p8b_nk_platform.p8c_LAUNCH_NAME
+            lda  p8b_speedstudio_platform.p8c_LAUNCH_LENGTH
+            ldx  #<p8b_speedstudio_platform.p8c_LAUNCH_NAME
+            ldy  #>p8b_speedstudio_platform.p8c_LAUNCH_NAME
             jsr  $ffbd          ; SETNAM
             lda  #1
-            ldx  p8b_nk_platform.p8c_LAUNCH_DEVICE
+            ldx  p8b_speedstudio_platform.p8c_LAUNCH_DEVICE
             ldy  #1             ; to the file's own address
             jsr  $ffba          ; SETLFS
             lda  #0
@@ -271,7 +271,7 @@ _fail
 _run        jmp  (_addr)
 _addr       .word 0
 _twice      .word 0
-_end        .cerror _end > p8b_nk_platform.p8c_LAUNCH_LENGTH, "the launch code is too long"
+_end        .cerror _end > p8b_speedstudio_platform.p8c_LAUNCH_LENGTH, "the launch code is too long"
             .here
         }}
     }

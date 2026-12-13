@@ -1,8 +1,9 @@
 name: build
 
-# Every push builds nk for the C64 and the Commander X16 and keeps the
-# programs as the run's artifact.  A tag v<version> also makes a release
-# with them in nk-<version>.zip, and the ZIP's SHA-256.
+# Every push builds SpeedStudio and nk for the C64 and the Commander X16
+# and keeps the programs as the run's artifact.  A tag v<version> also
+# makes a release with them in speedstudio-<version>.zip, and the ZIP's
+# SHA-256.
 on:
   push:
   pull_request:
@@ -11,7 +12,7 @@ permissions:
   contents: write
 
 env:
-  # the p8p8 release that builds nk (github.com/gillham/p8p8)
+  # the p8p8 release that builds them (github.com/gillham/p8p8)
   P8P8_VERSION: "0.12.0"
 
 jobs:
@@ -53,26 +54,26 @@ jobs:
           *) version=$(git rev-parse --short HEAD) ;;
           esac
           echo "VERSION=$version" >> "$GITHUB_ENV"
-          folder="dist/nk-$version"
+          folder="dist/speedstudio-$version"
           mkdir -p "$folder/c64" "$folder/x16-calypso" "$folder/x16-serial"
-          cp build/nkc64.prg build/nkc64.non build/nk.d81 "$folder/c64/"
-          cp build/nkcx16.prg build/nkcx16.non "$folder/x16-calypso/"
-          cp build/nkcx16zi.prg build/nkcx16zi.non "$folder/x16-serial/"
+          cp build/c64/speedstudio.prg build/c64/speedstudio.non build/c64/nk.prg build/speedstudio.d81 "$folder/c64/"
+          cp build/cx16/speedstudio.prg build/cx16/speedstudio.non build/cx16/nk.prg "$folder/x16-calypso/"
+          cp build/cx16zi/speedstudio.prg build/cx16zi/speedstudio.non build/cx16zi/nk.prg "$folder/x16-serial/"
           cp README.md "$folder/"
           [ ! -f LICENSE ] || cp LICENSE "$folder/"
           ls -lR "$folder"
       - uses: actions/upload-artifact@v7
         with:
-          name: nk-${{ env.VERSION }}
-          path: dist/nk-${{ env.VERSION }}
+          name: speedstudio-${{ env.VERSION }}
+          path: dist/speedstudio-${{ env.VERSION }}
       - name: The release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          zip -r "nk-$VERSION.zip" "nk-$VERSION"
-          sha256sum "nk-$VERSION.zip" > "nk-$VERSION.zip.sha256"
-          cat "nk-$VERSION.zip.sha256"
-          gh release create "$GITHUB_REF_NAME" --title "nk $VERSION" --generate-notes \
-            "nk-$VERSION.zip" "nk-$VERSION.zip.sha256"
+          zip -r "speedstudio-$VERSION.zip" "speedstudio-$VERSION"
+          sha256sum "speedstudio-$VERSION.zip" > "speedstudio-$VERSION.zip.sha256"
+          cat "speedstudio-$VERSION.zip.sha256"
+          gh release create "$GITHUB_REF_NAME" --title "SpeedStudio $VERSION" --generate-notes \
+            "speedstudio-$VERSION.zip" "speedstudio-$VERSION.zip.sha256"

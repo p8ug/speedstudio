@@ -1,4 +1,11 @@
-# nk: notes on how it is built
+# SpeedStudio: notes on how it is built
+
+(The editor was called nk until 2026-12-13, and "nk" in these notes
+means it; the name is now that of the command line program,
+`src/nk.p8`.  Its files were `build/nkc64.prg` with `nkc64.non`,
+`build/nkcx16.prg` and `build/nkcx16zi.prg`: they are
+`speedstudio.prg` and `speedstudio.non` in `build/c64`, `build/cx16`
+and `build/cx16zi` now.)
 
 How nk is put together, and what was learned building it.  The
 libraries' own documentation is not repeated here: `p8lib docs` lists
@@ -31,7 +38,7 @@ later one comes with `p8lib update`.
 - The C64 build keeps the text in the page store, in the REU:
   `src/c64/uilib_editstore.p8` is the one line `%import uilib_pagestore`.
   The region's name is `uilib_pagemem.region_name` ("nk_text", set in
-  `nk_platform.text_setup()` before `edit_init()`).
+  `speedstudio_platform.text_setup()` before `edit_init()`).
 - The X16 build has the page store with its pages in banked RAM, used
   where they are (up to 64 KB of text).
 - A module of this project in place of a library's (that file,
@@ -111,7 +118,7 @@ later one comes with `p8lib update`.
 - The colours are a set for each of nk's themes: dark (black), light
   (light grey) and blue, of the C64's sixteen colours, which are the
   first of the X16's palette.  The menu Options, Colors goes to the
-  next one (`nk_platform.theme_set()`: on the X16 it sets
+  next one (`speedstudio_platform.theme_set()`: on the X16 it sets
   `uilib.background`, on the C64 the VIC-II's background and border),
   and nk.conf keeps it (`theme=`).
 
@@ -121,10 +128,10 @@ later one comes with `p8lib update`.
 
 - **C64**: the main program ends at $a5ff ($abff in the agent's build,
   which is the most it may be), below the font at $b000; the pages
-  between are the text's cache.  Fourteen overlays of 4064 bytes (`src/c64/nk_platform.p8` has the
-  list and says what is in each), 47 KB in `nkc64.non`.
+  between are the text's cache.  Fourteen overlays of 4064 bytes (`src/c64/speedstudio_platform.p8` has the
+  list and says what is in each), 47 KB in `speedstudio.non`.
 - **X16**: six overlays (RAM banks 1 to 6, 8 KB each;
-  `src/cx16/nk_platform.p8`).  About 2.4 KB of main memory are left
+  `src/cx16/speedstudio_platform.p8`).  About 2.4 KB of main memory are left
   (1.7 KB in the agent's build): that is the room for the text's pages'
   bookkeeping, and under about 1 KB nk does not start.
 - Without overlays neither fits.  Besides uilib's widgets, the overlays
@@ -175,13 +182,13 @@ UCI on the C64 Ultimate, the Calypso on the X16.
   `socket_calypso_hw`, which chooses the RAM bank `net.bin` is loaded
   to, stays in main memory.  Left alone the library takes the top bank,
   which is where xmem puts kept regions, and nk uses xmem (the built
-  files): `nk_platform.net_setup()` reserves two banks of xmem's
+  files): `speedstudio_platform.net_setup()` reserves two banks of xmem's
   ("nk_net", a region for this run) and gives the first whole bank in
   them as `socket_calypso_hw.netbank`.  The overlays are in the banks
   from 1.
 - Four sockets on the X16: the build's and the control agent's work at
   once.
-- `nk_platform.p8` (C64) sets `diskio.drivenumber` from `$BA`, the
+- `speedstudio_platform.p8` (C64) sets `diskio.drivenumber` from `$BA`, the
   device the program was loaded from.  A program uploaded with the REST
   API's `run_prg` has `$BA` = 8.
 - The user saw a problem reading a file (a font) from the Ultimate's
@@ -253,7 +260,7 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
 
 ### What nk does
 
-- **The disk at 1 MHz** (`nk_platform.disk_hooks()`, C64): the KERNAL's
+- **The disk at 1 MHz** (`speedstudio_platform.disk_hooks()`, C64): the KERNAL's
   OPEN, CLOSE, LOAD and SAVE vectors go through a piece of code in main
   memory that writes 0 to `$d031` before each, and the speed that was
   there after a CLOSE, LOAD or SAVE that leaves no file open (the
@@ -268,7 +275,7 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   new one): on, nk sets `$d031` to 15 when it starts, since in that
   mode a program starts at 1 MHz; off, it leaves the speed as it found
   it.  When nk ends the speed is as it was.  The X16 has no such
-  setting (`nk_platform.TURBO`).
+  setting (`speedstudio_platform.TURBO`).
 - **The setting Syntax colors** (nk.conf: `highlight=1` or `0`): off,
   every text stays plain (`uilib_highlight.on`), for when the time is
   not worth it at 1 MHz.
@@ -310,7 +317,7 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   as found.  A program started over the network runs at 1 MHz for about
   2.4 s before turbo takes effect.  It is set to NTSC (60 Hz jiffies).
 - **Commander X16 with a Calypso** (192.168.70.81), reached with
-  `caly`: `caly run --hard build/nkcx16.prg` runs a program, `caly
+  `caly`: `caly run --hard build/cx16/speedstudio.prg` runs a program, `caly
   upload FILE` puts a file on the SD card (the program's `.non` file
   and `nk.conf` have to be there).  A newer caly (kept as `caly.new`
   here) stopped with an error of its own on `download` for every file
@@ -339,7 +346,7 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   the stick.  `OPEN15,11,15,"CD:NKSUB"` changes the directory, `"CD//"`
   goes back to the root; a reset leaves the drive where it is.  nk
   loaded from it uses it for nk.conf and the files
-  (`nk_platform.load_setup()`: `$ba` on the C64, `$0292` on the X16),
+  (`speedstudio_platform.load_setup()`: `$ba` on the C64, `$0292` on the X16),
   and the same test as on the X16 holds in `NKSUB`.  Reading the
   overlays (48 KB) from it takes 35 seconds, with "loading..." on the
   screen; a run with the same overlays in the REU already does not
@@ -354,7 +361,7 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
 
 The agent (`src/nk_agent.p8`; `make test-agent` in `AGENTS.md`) hands a
 key out at the KERNAL's GETIN vector, and on the C64
-`nk_platform.key_modifiers()` writes SHFLAG ($028d), from which uilib
+`speedstudio_platform.key_modifiers()` writes SHFLAG ($028d), from which uilib
 takes a buffered key's modifiers while the scanner runs (uilib's README,
 "Keys from a test (C64, VIC-20)"): `key c=-s shift-left` in a script of
 `nkctl.py`.  The key does not go through the KERNAL's buffer, so the
@@ -372,8 +379,8 @@ write it, as SHFLAG on the C64.  Not tried yet.
 
 nk first ran on an X16 on 2026-12-10.
 
-- **Two builds, one for each network device**: `build/nkcx16.prg` for
-  the Calypso and `build/nkcx16zi.prg` for the serial / WiFi card (an
+- **Two builds, one for each network device**: `build/cx16/speedstudio.prg` for
+  the Calypso and `build/cx16zi/speedstudio.prg` for the serial / WiFi card (an
   ESP32 with ZiModem behind a UART; the socket library's
   `docs/drivers.md`).  A program has one driver, chosen when it is
   compiled: `src/cx16zi`, which the Makefile puts before the other
@@ -401,7 +408,7 @@ nk first ran on an X16 on 2026-12-10.
   are ISO.
 - **Box lines in ISO**: the ISO font has none, and uilib's ISO themes
   are of `+`, `-` and `|`.  nk draws its own into the font in the video
-  memory (`nk_platform.screen_start()`: the codes $80 to $8a, which ISO
+  memory (`speedstudio_platform.screen_start()`: the codes $80 to $8a, which ISO
   leaves empty; 8 bytes a character at the layer's tile base, $1f000)
   and makes them its theme.  The control agent's screen has `+`, `-` and
   `|` for them.  Not copied from the ROM's PETSCII font: its place there

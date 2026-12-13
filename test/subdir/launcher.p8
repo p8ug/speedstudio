@@ -1,7 +1,7 @@
 ; For tools/subdirtest.sh (make test-subdir-x16): changes to the directory
-; nksub of the X16's SD card and starts the program nk from there, as
-; DOS"CD:NKSUB" and LOAD"NK" would.  The launch code is a copy of
-; nk_platform.launch() of src/cx16/nk_platform.p8, which says how it works.
+; nksub of the X16's SD card and starts SpeedStudio from there, as
+; DOS"CD:NKSUB" and LOAD"SPEEDSTUDIO" would.  The launch code is a copy of
+; speedstudio_platform.launch() of src/cx16/speedstudio_platform.p8, which says how it works.
 %import diskio
 %import textio
 main {
@@ -102,6 +102,6 @@ _end        .cerror _end > p8b_main.p8c_LAUNCH_LENGTH, "the launch code is too l
 
     sub start() {
         diskio.chdir("nksub")
-        launch("nk", 8)
+        launch("speedstudio", 8)
     }
 }

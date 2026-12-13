@@ -21,7 +21,7 @@
 %import conv
 %import uilib
 %import socket_platform
-%import nk_platform
+%import speedstudio_platform
 
 ; the part in main memory: the vector, the keys, and when to look
 agent_keys {
@@ -80,7 +80,7 @@ agent_keys {
         if next < count
             return take()
         if held {
-            nk_platform.key_modifiers(0)
+            speedstudio_platform.key_modifiers(0)
             held = false
         }
         ubyte now = lsb(cbm.RDTIM16())
@@ -97,7 +97,7 @@ agent_keys {
 
     ; the queue's next key, with the queue's modifiers held
     sub take() -> ubyte {
-        nk_platform.key_modifiers(mods)
+        speedstudio_platform.key_modifiers(mods)
         held = true
         next++
         return queue[next - 1]
@@ -128,7 +128,7 @@ agent {
         if main.host[0] == 0
             return
         if not build.net_ready {
-            nk_platform.net_setup()
+            speedstudio_platform.net_setup()
             if not socket.init()
                 return
             build.net_ready = true
@@ -143,7 +143,7 @@ agent {
             return
         }
         record[3] = VERSION
-        record[4] = nk_platform.CHARSET
+        record[4] = speedstudio_platform.CHARSET
         record[5] = uilib.screen_width
         record[6] = uilib.screen_height
         if send(REC_HELLO, 4) {
@@ -157,7 +157,7 @@ agent {
         agent_keys.active = false
         agent_keys.remove()
         if agent_keys.held
-            nk_platform.key_modifiers(0)
+            speedstudio_platform.key_modifiers(0)
     }
 
     ; closes the connection; nk goes on without the agent
@@ -243,7 +243,7 @@ agent {
                 ubyte row
                 for row in 0 to uilib.screen_height - 1 {
                     record[3] = row
-                    nk_platform.screen_row(row, &record + 4)
+                    speedstudio_platform.screen_row(row, &record + 4)
                     if not send(REC_SCREEN, uilib.screen_width + 1)
                         return
                 }

@@ -9,7 +9,7 @@
 # The card's root gets an nk.conf of another port and client, a file
 # with the overlays' name that is not the overlays, and subt.p8 and
 # subt.prg with other contents; the directory nksub gets the agent
-# build of nk as "nk", its overlays and the nk.conf that names this
+# build of SpeedStudio as "speedstudio", its overlays and the nk.conf that names this
 # machine.  build/subdirlauncher.prg (test/subdir/launcher.p8), run with
 # caly, changes to nksub and starts nk there; nkctl then runs
 # test/subdir/subdir.nkctl.  At the end the root's files have to be as
@@ -34,8 +34,8 @@ NK_PORT=${NK_PORT:-8056}
 TIMEOUT=${TIMEOUT:-60}
 CHARSET=${X16_CHARSET:-CHARSET_ASCII}
 OUT=build/subdir
-PROGRAM=build/nkagentcx16
-NON=nkagentcx16.non
+PROGRAM=build/cx16-agent/speedstudio
+NON=speedstudio.non
 
 [ -n "$X16_HOST" ] || { echo "set X16_HOST to the Calypso's address"; exit 1; }
 [ -n "$NK_HOST" ] || { echo "set NK_HOST to this machine's address"; exit 1; }
@@ -57,9 +57,9 @@ put("root/subt.p8", "the root's subt.p8\n")
 put("root/subt.prg", "the root's subt.prg\n")
 put("root/onlyroot.txt", "root\n")
 put("nksub/onlysub.txt", "sub\n")
-open(out + "/root/nkagentcx16.non", "wb").write(b"not the overlays\n")
+open(out + "/root/speedstudio.non", "wb").write(b"not the overlays\n")
 PY
-cp $PROGRAM.prg "$OUT/nksub/nk"
+cp $PROGRAM.prg "$OUT/nksub/speedstudio"
 cp $PROGRAM.non "$OUT/nksub/$NON"
 
 put() { curl -s -f -m 120 -o /dev/null -T "$1" "$X/$2" || { echo "could not put $2 on the card"; exit 1; }; }
@@ -85,7 +85,7 @@ trap restore EXIT INT TERM
 curl -s -m 20 -o /dev/null -X MKCOL "$X/nksub"
 for f in subt.p8 subt.prg; do curl -s -m 20 -o /dev/null -X DELETE "$X/nksub/$f"; done
 for f in nk.conf $NON subt.p8 subt.prg onlyroot.txt; do put "$OUT/root/$f" $f; done
-for f in nk $NON nk.conf onlysub.txt; do put "$OUT/nksub/$f" nksub/$f; done
+for f in speedstudio $NON nk.conf onlysub.txt; do put "$OUT/nksub/$f" nksub/$f; done
 
 python3 "$NKD_DIR/nkd.py" --host 0.0.0.0 --port "$NK_PORT" --work "$OUT/work" > "$OUT/nkd.log" 2>&1 &
 SRV=$!

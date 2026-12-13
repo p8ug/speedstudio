@@ -42,7 +42,7 @@
 ; files and Run's way out (which call
 ; each other: a call from one overlay into another costs 47 bytes of
 ; main memory for each subroutine that is called so)
-%overlay 12, help, files, config, project, nk_platform.turbo, nk_platform.disk_unhook, uilib.drive_choose, main.launch, nk_platform.launch
+%overlay 12, help, files, config, project, speedstudio_platform.turbo, speedstudio_platform.disk_unhook, uilib.drive_choose, main.launch, speedstudio_platform.launch
 ; reading and writing a text's file, with its line ends and character set
 %overlay 13, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first, uilib_charset, wire
 ; the highlighter (src/uilib_highlight.p8) and the editor's part of it:
@@ -50,8 +50,8 @@
 ; copies nothing as long as no other overlay comes between.  With it the
 ; editor's drawing of the window (the rows themselves are drawn in the
 ; main program), the colours' setting, and the saved screens
-%overlay 14, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, nk_platform.theme_set, uilib_highlight.use, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib.edit_hl_follow, uilib.edit_show, uilib.edit_draw, uilib.save_rect, uilib.save_rect_xmem, uilib.restore_rect, uilib.key_command, uilib.command_letter, uilib.statusline_command
-nk_platform {
+%overlay 14, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, speedstudio_platform.theme_set, uilib_highlight.use, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib.edit_hl_follow, uilib.edit_show, uilib.edit_draw, uilib.save_rect, uilib.save_rect_xmem, uilib.restore_rect, uilib.key_command, uilib.command_letter, uilib.statusline_command
+speedstudio_platform {
     %option ignore_unused
 
     ; the server's target for programs of this machine
@@ -267,23 +267,23 @@ _fast       php
         %asm {{
             ldx  #0
 -           lda  _code,x
-            sta  p8b_nk_platform.p8c_LAUNCH,x
+            sta  p8b_speedstudio_platform.p8c_LAUNCH,x
             inx
             cpx  #_end-_start
             bne  -
-            jmp  p8b_nk_platform.p8c_LAUNCH
-_code       .logical p8b_nk_platform.p8c_LAUNCH
+            jmp  p8b_speedstudio_platform.p8c_LAUNCH
+_code       .logical p8b_speedstudio_platform.p8c_LAUNCH
 _start      sei
             jsr  $ff8a          ; RESTOR: the KERNAL's vectors
             jsr  $ff84          ; IOINIT: the CIAs, as the KERNAL reads the keyboard
             jsr  $ff81          ; CINT: the screen
             cli
-            lda  p8b_nk_platform.p8c_LAUNCH_LENGTH
-            ldx  #<p8b_nk_platform.p8c_LAUNCH_NAME
-            ldy  #>p8b_nk_platform.p8c_LAUNCH_NAME
+            lda  p8b_speedstudio_platform.p8c_LAUNCH_LENGTH
+            ldx  #<p8b_speedstudio_platform.p8c_LAUNCH_NAME
+            ldy  #>p8b_speedstudio_platform.p8c_LAUNCH_NAME
             jsr  $ffbd          ; SETNAM
             lda  #1
-            ldx  p8b_nk_platform.p8c_LAUNCH_DEVICE
+            ldx  p8b_speedstudio_platform.p8c_LAUNCH_DEVICE
             ldy  #1             ; to the file's own address
             jsr  $ffba          ; SETLFS
             lda  #0
@@ -343,7 +343,7 @@ _fail
 _run        jmp  (_addr)
 _addr       .word 0
 _twice      .word 0
-_end        .cerror _end > p8b_nk_platform.p8c_LAUNCH_LENGTH, "the launch code is too long"
+_end        .cerror _end > p8b_speedstudio_platform.p8c_LAUNCH_LENGTH, "the launch code is too long"
             .here
         }}
     }
@@ -371,7 +371,7 @@ _end        .cerror _end > p8b_nk_platform.p8c_LAUNCH_LENGTH, "the launch code i
 ; screen at $c800.  With overlays $c000-$cfdf is their window, and the
 ; rest of bank 3 has no room for a screen, so both go to bank 2: the font
 ; at $b000 and the screen at $b800.  The program and the text's pages end
-; below CHARS then (nk_platform.text_top()).
+; below CHARS then (speedstudio_platform.text_top()).
 font {
     const bool BANK2 = p8c_build.OVERLAYS
     const uword SCREEN = if BANK2 $b800 else $c800

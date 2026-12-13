@@ -1,5 +1,10 @@
 {
   "libraries": {
+    "args": {
+      "commit": "82afe73b91dc96b6678dd4c74fb427d232930301",
+      "git": "https://github.com/p8ug/prog8args",
+      "requested": {}
+    },
     "socket": {
       "commit": "55daca4da9517e94247f9c454e00bffe34c5233a",
       "git": "https://github.com/p8ug/prog8socket",

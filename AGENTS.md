@@ -31,54 +31,64 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
 
 ## Prog8 project
 
-- This project is **SpeedStudio, the Network Kompiler** (`nk`: the
-  program, its files and `nk.conf` keep that name): an editor for the
-  C64 (C64 Ultimate / Ultimate 64) and the Commander X16 (Calypso, or
-  the serial card with ZiModem) that sends a project's source files to
-  a compile server on a modern machine and receives the built program
-  or the compiler's errors.  `README.md` is the users' guide;
-  `docs/NKCLI.md` is about the first, command line nk and its
-  `file.nk`.
+- This project is **SpeedStudio, the Network Kompiler**: an editor for
+  the C64 (C64 Ultimate / Ultimate 64) and the Commander X16 (Calypso,
+  or the serial card with ZiModem) that sends a project's source files
+  to a compile server on a modern machine and receives the built
+  program or the compiler's errors (`src/speedstudio.p8`); and **nk**,
+  Network Kompile from the command line, which does the same for the
+  files of a disk without an editor (`src/nk.p8`: one program, no
+  overlays, no uilib).  Both read `nk.conf`.  `README.md` is the users'
+  guide.  (Before 2026-12-13 the editor was called nk, and many names
+  still say so: `nk.conf`, `nk_features`, `nk_agent`, `nk_net`, the
+  tests' disks.)
 - The server is `nkd.py` in the separate `../prog8nkd` project (its own
   repository).  Its `PROTOCOL.md` is the protocol, version 2 (records
   with a type and a length; the server converts the character sets);
   `nkc/nkc.py` there is a client in Python and `test_nkd.py` its tests.
-  nk (`src/nk.p8`, the block `build`) speaks it.  `src/nkcli.p8` speaks
-  version 1, which is `nkd_v1.py` there.  `nkctl.py` there is the
-  control program of nk's agent (`PROTOCOL.md`, "The control agent").
-- nk has a user interface made with **uilib** (windows, menus, dialogs,
-  lists, text views, an editor).  `docs/NK.md` has the notes on how nk
-  is built: its keys, the text's store, the character set, the
-  highlighter, memory and what to watch.
+  SpeedStudio (the block `build`) and nk speak it, each with its own
+  code: they share too little for one module.  `nkctl.py` there is the
+  control program of SpeedStudio's agent (`PROTOCOL.md`, "The control
+  agent").
+- SpeedStudio has a user interface made with **uilib** (windows, menus,
+  dialogs, lists, text views, an editor).  `docs/SPEEDSTUDIO.md` has the
+  notes on how it is built: its keys, the text's store, the character
+  set, the highlighter, memory and what to watch.
 - Libraries come from **p8lib** (`p8lib.toml`, pinned in `p8lib.lock`):
   - `socket` (github.com/p8ug/prog8socket): the BSD socket style network
     library.  `p8lib docs socket` prints its documentation;
-    `docs/NK.md` here says how nk uses it.  The library's
+    `docs/SPEEDSTUDIO.md` here says how nk uses it.  The library's
     `docs/demos.md`, "Running on a C64 Ultimate", has the Ultimate's
     REST API, and `docs/drivers.md` its firmware's behaviour.
   - `uilib` (github.com/p8ug/prog8uilib): the text user interface
-    library.  `p8lib docs uilib` prints its README; `docs/NK.md` here
+    library.  `p8lib docs uilib` prints its README; `docs/SPEEDSTUDIO.md` here
     says how nk uses it.
+  - `args` (github.com/p8ug/prog8args): the arguments of the BASIC
+    line that started a program (`RUN:REM a:b`), for nk.
   - `p8lib srcdirs -target c64` prints the directories of the pinned
     clones (under `~/.local/share/p8lib/clones/`); each clone is the
     whole repository, so a library's `docs/` and `README.md` are next to
     its `src/`.  Read them there, never edit them: changes go to the
     library's own repository.
 - This project uses `make` with the `Makefile`:
-  - `make` builds nk, `build/nkc64.prg` and `build/nkcx16.prg`, each with
-    its overlays in a `.non` file beside it, and prints what they take of
-    memory (`-meminfo`); and `build/nkclic64.prg` and
-    `build/nkclicx16.prg`, the first, command line nk (`src/nkcli.p8`),
-    which speaks the first protocol.  `build/nkcx16zi.prg` is nk for an
-    X16 with the serial / WiFi card (ZiModem) in place of the Calypso:
-    `src/cx16zi` comes first in its `-srcdirs` (`docs/NK.md`, "The
-    Commander X16").
+  - `make` builds both programs for each machine, in a folder of its
+    own: `build/c64`, `build/cx16` (the X16 with a Calypso) and
+    `build/cx16zi` (the X16 with the serial / WiFi card: `src/cx16zi`
+    comes first in its `-srcdirs`; `docs/SPEEDSTUDIO.md`, "The Commander
+    X16").  Each has `speedstudio.prg` with its overlays in
+    `speedstudio.non` beside it, and `nk.prg`; `make` prints what they
+    take of memory (`-meminfo`).  The names are the same in every
+    folder: a program asks for its overlays by the name it was built
+    with, and `speedstudio.non` fits a Commodore disk's 16 characters.
+    The builds for tests are in `build/c64-agent`, `build/cx16-agent`,
+    `build/cx16zi-agent` and `build/c64-auto`.
   - The `-srcdirs` come from `p8lib srcdirs -target <t> -own` (this
     project's `src` and `src/<t>` first, then the libraries').  A module
     here replaces a library's of the same name where the library allows
     it (`src/c64/uilib_editstore.p8`).
-  - `make disk` writes `build/nk.d81` (the C64 program as `nk`, and
-    `nkc64.non`); `make emu-c64` runs it in VICE with an REU.  VICE has no
+  - `make disk` writes `build/speedstudio.d81` (`speedstudio`,
+    `speedstudio.non` and `nk`); `make emu-c64` runs it in VICE with an
+    REU.  VICE has no
     network: Build then says so in the log.
   - `make test` puts the new program and overlays into the test disk of
     the C64 Ultimate (`/USB0/nktest.d81`, fetched, changed and sent back,
@@ -129,8 +139,8 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
   - `.github/workflows/build.yml` builds nk on GitHub at every push
     (`make` and `make disk`, with the p8p8 release it names, p8lib and
     64tass) and keeps the programs as the run's artifact.  A tag
-    `v<version>` also makes a release with `nk-<version>.zip`: the C64's
-    program, overlays and disk, and the X16's two builds.  The
+    `v<version>` also makes a release with `speedstudio-<version>.zip`: the C64's
+    programs, overlays and disk, and the X16's two builds.  The
     machines' tests do not run there.
   - There is no `make check` yet.  For a quick check run `p8c -check` with
     the same `-target` and `-srcdirs` as the Makefile.
@@ -139,9 +149,9 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
 
 ## Repository rules
 
-- The program goes in `src/`: `src/nk.p8`, and target specific code in a
+- The programs go in `src/`: `src/speedstudio.p8` and `src/nk.p8`, and target specific code in a
   target directory, in a file named after the module with `_platform.p8`
-  appended (`src/c64/nk_platform.p8`, imported with `%import nk_platform`).
+  appended (`src/c64/speedstudio_platform.p8`, imported with `%import speedstudio_platform`).
   The platform file also has the target's list of overlays.
 - After a change to nk, look at `make`'s memory lines: the C64's main
   program has to end below $ac00 (the font is at $b000, and the text's
@@ -156,10 +166,10 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
   (`socket_calypso_hw`), loads to $a000 (`diskio`) or uses mapped memory
   stays in main memory, whatever `p8c -overlayinfo` says.  `socket` can
   be in an overlay.  The banks behind the overlays are xmem's: ask it
-  for memory there (`nk_platform.net_setup()` does for `net.bin`).  The
+  for memory there (`speedstudio_platform.net_setup()` does for `net.bin`).  The
   X16's main program has to end some kilobytes below $9f00: what is left
   is the room for the text.
-- Run (`build.run_program()`, `nk_platform.launch()`) ends nk: a piece
+- Run (`build.run_program()`, `speedstudio_platform.launch()`) ends nk: a piece
   of code in low memory ($0334 on the C64, $0400 on the X16) loads the
   built program and jumps to the address of the SYS in its BASIC line.
   A script of `nkctl.py` that uses it ends with "nk closed the agent's
@@ -251,5 +261,5 @@ Directories with some example code written in Prog8:
 
 ## Testing on hardware
 
-See `docs/NK.md`, "Testing on the machines".  Ask before changing
+See `docs/SPEEDSTUDIO.md`, "Testing on the machines".  Ask before changing
 any existing tests.

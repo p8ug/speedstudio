@@ -40,14 +40,14 @@ TIMEOUT=${TIMEOUT:-120}
 case "$MACHINE" in
 c64)
     OUT=build/agent
-    PROGRAM=build/nkagentc64
+    PROGRAM=build/c64-agent/speedstudio
     TARGET=c64p8c
     CHARSET=CHARSET_OSCII
     SCRIPTS=${SCRIPTS:-test/agent/build.nkctl test/agent/keys.nkctl}
     ;;
 x16)
     OUT=build/agent-x16
-    PROGRAM=build/nkagentcx16
+    PROGRAM=build/cx16-agent/speedstudio
     TARGET=cx16p8c
     # (nk there is built for ISO; CHARSET_PETSCII for one that is not:
     # the Makefile says which)
@@ -56,7 +56,7 @@ x16)
     ;;
 x16zi)
     OUT=build/agent-x16zi
-    PROGRAM=build/nkagentcx16zi
+    PROGRAM=build/cx16zi-agent/speedstudio
     TARGET=cx16p8c
     CHARSET=${X16_CHARSET:-CHARSET_ASCII}
     SCRIPTS=${SCRIPTS:-test/agent/build.nkctl}
@@ -89,7 +89,7 @@ sleep 1
 kill -0 $SRV 2>/dev/null || { echo "nkd did not start (is one running on port $NK_PORT?):"; cat "$LOG"; exit 1; }
 
 if [ "$MACHINE" = c64 ]; then
-    c1541 -format "nkagent,01" d81 "$DISK" -write $PROGRAM.prg nk -write $PROGRAM.non nkagentc64.non \
+    c1541 -format "nkagent,01" d81 "$DISK" -write $PROGRAM.prg speedstudio -write $PROGRAM.non speedstudio.non \
         -write "$OUT/nk.conf" "nk.conf,s" > /dev/null || exit 1
     c64u drives unmount a > /dev/null 2>&1
     c64u fs upload "$DISK" /USB0/nkagent.d81 > /dev/null || exit 1

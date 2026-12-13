@@ -31,9 +31,11 @@ over the network to a modern computer, runs the compiler or assembler
 there, and then saves the built program or shows the compiler's errors;
 and **Run**, which launches the program that came back.
 
-The program is called `nk` (Network Kompile), and so are its files
-and its settings file, `nk.conf`.  The server on the modern computer
-is [nkd](https://github.com/gillham/prog8nkd), a separate project.
+With it comes **nk** (Network Kompile), the same build from the
+command line: no editor, one small program that sends a project's
+files as they are on the disk.  Both use the settings file `nk.conf`.
+The server on the modern computer is
+[nkd](https://github.com/gillham/prog8nkd), a separate project.
 
 ```
   File  Edit  Project  Build  Options
@@ -68,12 +70,12 @@ with a 1541 Ultimate II+, a Commander X16 or an OtterX.
 - the Calypso network interface from [Joe's Retro Sto'](https://www.tindie.com/stores/wavicle/)
 - the Serial & ESP32 Network Card from [texELEC](https://texelec.com/product/commander-x16-serial-network-card/)
 
-Each X16 network interface has its own build of SpeedStudio:
+Each X16 network interface has its own build of the programs:
 
-| Device | Build |
+| Device | Folder of a release |
 |--------|-------|
-| Calypso (via its built-in `net.bin`) | `nkcx16` |
-| Serial & ESP32 Network Card (ZiModem) | `nkcx16zi` |
+| Calypso (via its built-in `net.bin`) | `x16-calypso` |
+| Serial & ESP32 Network Card (ZiModem) | `x16-serial` |
 
 **A modern computer**
 
@@ -92,23 +94,25 @@ with a folder for each machine:
 
 | Folder | Files |
 |--------|-------|
-| `c64` | `nk.d81`, a disk image with the program as `nk` and its overlays; and the same two files by themselves, `nkc64.prg` and `nkc64.non` |
-| `x16-calypso` | `nkcx16.prg`, `nkcx16.non` |
-| `x16-serial` | `nkcx16zi.prg`, `nkcx16zi.non` |
+| `c64` | `speedstudio.d81`, a disk image with `speedstudio`, its overlays and `nk`; and the same files by themselves: `speedstudio.prg`, `speedstudio.non`, `nk.prg` |
+| `x16-calypso` | `speedstudio.prg`, `speedstudio.non`, `nk.prg` |
+| `x16-serial` | the same three, for the serial card |
 
-The `.non` file holds the program's overlays (on the X16, nearly all
-of the program).  It has to keep its name and be beside the program,
-on the disk or in the directory the program is loaded from.  The
-`.prg` file may be renamed; the `.non` file may not, as the program
-asks for it by name.
+The files have the same names for every machine, so take them from
+your machine's folder.  `speedstudio.non` holds SpeedStudio's overlays
+(on the X16, nearly all of the program).  It has to keep its name and
+be beside the program, on the disk or in the directory the program is
+loaded from.  The `.prg` file may be renamed; the `.non` file may not,
+as the program asks for it by name.  `nk` is one file.
 
-- **C64:** mount `nk.d81`, then `LOAD"NK",8` and `RUN`.  The first
+- **C64:** mount `speedstudio.d81`, then `LOAD"SPEEDSTUDIO",8` and
+  `RUN`.  The first
   start after the machine was switched on reads the overlays from the
   disk into the REU, which takes a while ("loading...").  Later starts
   are quick as long as nothing else has used the REU (the Ultimate's
   menus can save and restore its contents).
-- **X16:** copy the two files for your network device to the SD card,
-  then `LOAD"NKCX16.PRG"` (or `NKCX16ZI.PRG`) and `RUN`.
+- **X16:** copy the files for your network device to the SD card,
+  then `LOAD"SPEEDSTUDIO.PRG"` and `RUN`.
 
 SpeedStudio uses the drive and directory it was loaded from for its settings
 and your files.
@@ -152,27 +156,43 @@ from one to another.
 | F2, F3, F5, F6, F7 | The project's files, Save, Build, Next error, the Log |
 | CTRL-Q, STOP | Quit (STOP asks first) |
 
+## nk, from the command line
+
+`nk` builds a project without the editor: it reads `nk.conf`, sends
+the main file and the project's other files as they are on the disk,
+prints the compiler's lines, and writes what comes back.
+
+    LOAD"NK",8
+    RUN
+    RUN:REM OTHER.CONF
+
+The second form names another settings file.  `nk.conf` is the one
+SpeedStudio writes; `nk` needs its `host=` and `main=` lines, and
+sends each `file=` line's file too.  With the line `charset=ascii` the
+files are taken as ASCII (or UTF-8) texts and sent untouched; without
+it they are texts in the machine's own character set.
+
 ## Building it
 
 SpeedStudio is written in [Prog8](https://github.com/irmen/prog8) and built
 with [p8p8](https://github.com/gillham/p8p8) (`p8c`), which has the
 overlays SpeedStudio needs.  You also need
-[p8lib](https://github.com/p8ug/p8lib) for its two libraries
-([prog8socket](https://github.com/p8ug/prog8socket) and
-[prog8uilib](https://github.com/p8ug/prog8uilib)), 64tass, and `c1541`
+[p8lib](https://github.com/p8ug/p8lib) for its libraries
+([prog8socket](https://github.com/p8ug/prog8socket),
+[prog8uilib](https://github.com/p8ug/prog8uilib) and
+[prog8args](https://github.com/p8ug/prog8args)), 64tass, and `c1541`
 of VICE for the disk image.
 
     p8lib install       # the libraries of p8lib.lock
-    make                # build/nkc64.prg, build/nkcx16.prg, build/nkcx16zi.prg, each with its .non
-    make disk           # build/nk.d81
+    make                # build/c64, build/cx16, build/cx16zi: speedstudio.prg, speedstudio.non, nk.prg
+    make disk           # build/speedstudio.d81
 
 `.github/workflows/build.yml` does the same at every push, and makes
 the release for a tag `v<version>`.
 
-`docs/NK.md` has the notes on how SpeedStudio is put together and how it is
-tested on the machines; `AGENTS.md` is the guide for coding agents.
-`docs/NKCLI.md` is about the first, command line nk (`file.nk`), which
-is still built.
+`docs/SPEEDSTUDIO.md` has the notes on how SpeedStudio is put together
+and how it is tested on the machines; `AGENTS.md` is the guide for
+coding agents.
 
 ## License
 
