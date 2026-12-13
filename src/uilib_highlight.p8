@@ -290,12 +290,13 @@ uilib_highlight {
         return state
     }
 
-    ; whether the text is one to colour: its name ends in ".p8"
+    ; whether the text is one to colour: its name ends in ".p8" or ".P8"
     sub wanted() -> bool {
         ubyte length = strings.length(main.name)
         if length < 3 or not on
             return false
-        return main.name[length - 3] == '.' and main.name[length - 2] == 'p' and main.name[length - 1] == '8'
+        ubyte letter = main.name[length - 2]
+        return main.name[length - 3] == '.' and (letter == 'p' or letter == 'P') and main.name[length - 1] == '8'
     }
 
     sub is_letter(ubyte c) -> bool {

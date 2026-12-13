@@ -306,7 +306,7 @@ main {
                     project.saved("colors changed")
                 }
                 CMD_HELP -> help.show()
-                CMD_ABOUT -> void uilib.msg_box("About", "network kompile\nedit here,\ncompile there", "&Ok", &&style)
+                CMD_ABOUT -> void uilib.msg_box("About", "   SpeedStudio v0.1.0\n  The Network Kompiler\n\nEdit here, compile there.", "&Ok", &&style)
                 CMD_QUIT -> {
                     if files.may_lose()
                         break
