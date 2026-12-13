@@ -1,0 +1,76 @@
+name: build
+
+# Every push builds nk for the C64 and the Commander X16 and keeps the
+# programs as the run's artifact.  A tag v<version> also makes a release
+# with them in nk-<version>.zip, and the ZIP's SHA-256.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write
+
+env:
+  # the p8p8 release that builds nk (github.com/gillham/p8p8)
+  P8P8_VERSION: "0.12.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 64tass, and c1541 for the C64's disk
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends 64tass vice
+          64tass --version
+      - name: p8p8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$P8P8_VERSION" -R gillham/p8p8 -p "p8p8-$P8P8_VERSION-linux-x86_64.tar.gz"
+          mkdir -p "$HOME/p8p8"
+          tar xzf "p8p8-$P8P8_VERSION-linux-x86_64.tar.gz" -C "$HOME/p8p8" --strip-components 1
+          rm "p8p8-$P8P8_VERSION-linux-x86_64.tar.gz"
+          echo "$HOME/p8p8/bin" >> "$GITHUB_PATH"
+          "$HOME/p8p8/bin/p8c" --version
+      - name: p8lib
+        run: |
+          pipx install git+https://github.com/p8ug/p8lib
+          p8lib --version
+      # (the build ends with an error when a program or an overlay is
+      # larger than its memory)
+      - name: Build
+        run: |
+          make
+          make disk
+      - name: The folder of the release
+        run: |
+          case "$GITHUB_REF" in
+          refs/tags/v*) version=${GITHUB_REF_NAME#v} ;;
+          *) version=$(git rev-parse --short HEAD) ;;
+          esac
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          folder="dist/nk-$version"
+          mkdir -p "$folder/c64" "$folder/x16-calypso" "$folder/x16-serial"
+          cp build/nkc64.prg build/nkc64.non build/nk.d81 "$folder/c64/"
+          cp build/nkcx16.prg build/nkcx16.non "$folder/x16-calypso/"
+          cp build/nkcx16zi.prg build/nkcx16zi.non "$folder/x16-serial/"
+          cp README.md "$folder/"
+          [ ! -f LICENSE ] || cp LICENSE "$folder/"
+          ls -lR "$folder"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nk-${{ env.VERSION }}
+          path: dist/nk-${{ env.VERSION }}
+      - name: The release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          zip -r "nk-$VERSION.zip" "nk-$VERSION"
+          sha256sum "nk-$VERSION.zip" > "nk-$VERSION.zip.sha256"
+          cat "nk-$VERSION.zip.sha256"
+          gh release create "$GITHUB_REF_NAME" --title "nk $VERSION" --generate-notes \
+            "nk-$VERSION.zip" "nk-$VERSION.zip.sha256"

@@ -123,6 +123,12 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     `/USB0/C64OS`), in its directory `NKSUB`.  It reboots the Ultimate,
     so that nk reads its overlays from the drive, and types the lines
     that change the directory and load nk into BASIC.
+  - `.github/workflows/build.yml` builds nk on GitHub at every push
+    (`make` and `make disk`, with the p8p8 release it names, p8lib and
+    64tass) and keeps the programs as the run's artifact.  A tag
+    `v<version>` also makes a release with `nk-<version>.zip`: the C64's
+    program, overlays and disk, and the X16's two builds.  The
+    machines' tests do not run there.
   - There is no `make check` yet.  For a quick check run `p8c -check` with
     the same `-target` and `-srcdirs` as the Makefile.
 - `prog8c` (the reference compiler) can be a second opinion on code that
