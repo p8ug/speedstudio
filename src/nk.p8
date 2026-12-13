@@ -96,7 +96,6 @@ main {
     sub start() {
         ; (first: the arguments are in BASIC's input buffer)
         void strings.copy("nk.conf", conf)
-        args.argc = 0
         if args.parse() and args.argc != 0 and @(args.argv[0]) != 0
             void strings.ncopy(args.argv[0], conf, len(conf))
         if ISO

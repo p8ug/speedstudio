@@ -303,6 +303,19 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   bank 2 (font at $b000, screen at $b800); the build stops if they are
   in the window.  The overlays are in a second file, `<name>.non`,
   which has to be on the disk the program is loaded from.
+- **Not used yet: the overlay file's name and where it is looked for**
+  (noted 2026-12-13, p8p8 after 0.12.0; `docs/OVERLAYS.md` of p8p8).
+  `-ovname FILE` gives the overlay file a name of its own, so the
+  program's name no longer decides it: `p8c -target cx16 -o
+  speedstudio-x16.prg -ovname speedstudio.non ...` would let the builds
+  have different program names in one folder.  `-ovpath DIR` (X16 only,
+  an error for the C64; up to eight) names directories of the machine
+  where the loader looks when the file is not in the current one, such
+  as `-ovpath //apps/speedstudio`.  Without either option an X16
+  program built with the newer p8p8 already looks in the root next and
+  then asks for the file's place.  The workflow builds with p8p8
+  0.12.0, which has none of this: raise `P8P8_VERSION` with the first
+  use.
 - A disk image uploaded to the Ultimate is mounted write protected:
   save to one mounted from USB (the tests use `/USB0/nktest.d81`).
 - The Open dialog's letter key goes to the next file with that first
