@@ -89,7 +89,7 @@ Each X16 network interface has its own build of the programs:
 
 ## Getting it
 
-A [release](https://github.com/gillham/prog8nk/releases) is a ZIP file
+A [release](https://github.com/p8ug/speedstudio/releases) is a ZIP file
 with a folder for each machine:
 
 | Folder | Files |
