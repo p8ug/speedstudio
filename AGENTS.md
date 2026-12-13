@@ -31,11 +31,14 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
 
 ## Prog8 project
 
-- This project is **Network Kompile** (`nk`): a tool for the C64 (C64
-  Ultimate / Ultimate 64) and the Commander X16 (Calypso) that sends a
-  project's source files, listed in `file.nk`, to a compile server on a
-  modern machine and receives the built program or the compiler's errors.
-  `README.md` describes `file.nk` and the protocol.
+- This project is **SpeedStudio, the Network Kompiler** (`nk`: the
+  program, its files and `nk.conf` keep that name): an editor for the
+  C64 (C64 Ultimate / Ultimate 64) and the Commander X16 (Calypso, or
+  the serial card with ZiModem) that sends a project's source files to
+  a compile server on a modern machine and receives the built program
+  or the compiler's errors.  `README.md` is the users' guide;
+  `docs/NKCLI.md` is about the first, command line nk and its
+  `file.nk`.
 - The server is `nkd.py` in the separate `../prog8nkd` project (its own
   repository).  Its `PROTOCOL.md` is the protocol, version 2 (records
   with a type and a length; the server converts the character sets);

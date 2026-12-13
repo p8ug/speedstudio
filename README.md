@@ -1,113 +1,179 @@
-# Network Kompile
+# SpeedStudio: The Network Kompiler
 
-This tool allows you to send source files from a retro computer to a modern computer to be compiled or assembled and download the resulting binary.  If the toolchain (compiler or assembler) generates an error it is sent to the retro computer and no binary is transferred.
+*Edit here, compile there.*
 
-This can be used to compile Prog8 programs edited on the Commander X16 by sending to your modern machine. 
+SpeedStudio is a small integrated development environment for the
+Commodore 64 (a C64 Ultimate or Ultimate 64) and the Commander X16.
 
+SpeedStudio combines:
 
-# Requirements
-You'll need:
- - Commander X16 or OtterX hardware. (until the emulator supports networking)
- - The most excellent Calypso board installed.
- - Latest Calypso ESP32 firmware, possibly compiled from the git repository.
- - The custom X16 rom and driver for the Calypso installed and configured.
- - `NET.BIN` driver which the Calypso should serve up automatically.
- - The server `nkd.py` currently requires macOS or Linux.  Windows will be supported soon.
+- An editor with standard menus
+    - The text is kept in expanded memory (the REU; the X16's banked
+      RAM, up to 64 KB of text)
+    - Selection, cut, copy, paste, undo, Find, Go to line
+    - Syntax highlighting for Prog8 (files that end in `.p8`)
+    - Three selectable color schemes
+    - An OSCII font on the C64, ISO on the X16
+- A simple project tool to manage multiple source files
+    - Each project has a main file (which also names the binary)
+    - Extra files are sent to the remote compiler with it
+- A network layer that connects to a remote compiler service
+    - The compiler's messages are returned
+    - The built program (and its overlay file, if it has one) is
+      written to disk
+- A build output viewer for the compiler's messages
+    - F6 jumps to each error's file, line and column
+- A log of build activity for the whole session
+- A program launcher that loads and runs what was built
 
-You can verify your Calypso is serving up the driver by running:
+The two main actions are **Build**, which sends the project's sources
+over the network to a modern computer, runs the compiler or assembler
+there, and then saves the built program or shows the compiler's errors;
+and **Run**, which launches the program that came back.
+
+The program is called `nk` (Network Kompile), and so are its files
+and its settings file, `nk.conf`.  The server on the modern computer
+is [nkd](https://github.com/gillham/prog8nkd), a separate project.
+
 ```
-LOAD"//:NET.BIN"
-```
-
-This file should load via the Calypso and is not required to be on the SD card.
-Note that you can only load it from the root directory hence the `//:` before the filename.
-
-
-# Usage
-
-On the retro computer you can put `nk` in the root directory or a sub-directory.
-The `nk` tool depends on a configuration file describing your build environment.
-
-A good setup is to have a sub-directory with your source code and the `file.nk` configuration for each of your projects.  The `nk` tool can be anywhere, you just need to run it while in the same directory as your `file.nk` and source code.
-
-Once you have everything setup to build your project you just run `nk`.
-```
-^//:nk
-```
-The above assumes `nk` is in the root of the SD.  You could put in a `/bin` directory
-and run it like this:
-```
-^//bin/:nk
-```
-
-You can be in any directory when you run `nk` as it just looks in the *current* directory
-for `file.nk` and source files.
-
-
-# Layout of file.nk
-
-Below is an example `file.nk` for a Hello World type of project.
-```
->HOST:192.168.1.10:8056
->PROJECT:hello.prg
->TARGET:cx16prog8
->FILES:2
->MAIN:hello.p8
->EXTRA:module.p8
+  File  Edit  Project  Build  Options
++-----------------------------------1:1+
+|%import textio                        |
+|main {                                |
+|    sub start() {                     |
+|        txt.print("hello")            |
+|    }                                 |
+|}                                     |
++--------------------------------------+
+built
+ F2 Files  F3 Save  F5 Build  F7 Log
 ```
 
-Running `nk` with `file.nk` and `hello.p8` in the current directory will send `hello.p8` to be compiled and should result in `hello.prg` in the current directory.
+## What you need
 
-Lets go over each line of the config file.
+You will need a Commodore 64 Ultimate (C64U), an Ultimate 64, a C64
+with a 1541 Ultimate II+, a Commander X16 or an OtterX.
 
-`>HOST:192.168.1.10:8056`
+**C64 Ultimate, Ultimate 64 or 1541 Ultimate II+**
 
-This defines the host and port for your modern computer running `nkd.py` the server program.
-This shows an ip address, but a fully qualified domain name (FQDN) like `mycomputer.domain.com` can also be used.  Just a hostname like `mycomputer` will cause a crash, don't do it.
+- Wired or Wi-Fi networking connected, and the Command Interface
+  enabled.
+- The REU enabled (512 KB or more): SpeedStudio keeps its code overlays
+  and the text there.
+- Optional: Turbo Control set to "C64U Turbo Registers", to speed up
+  the editor and the syntax highlighting.
 
-`>PROJECT:hello.prg`
+**Commander X16 or OtterX**, with one of
 
-This line identifies your project but really it should specify the filename that will be
-generated by the compiler or assembler that you expect to be sent back.  For Prog8 this
-should match the source file since a file called `main.p8` will be compiled as `main.prg` automatically.  So in this example the main source file must be `hello.p8` for this to work.
+- the Calypso network interface from [Joe's Retro Sto'](https://www.tindie.com/stores/wavicle/)
+- the Serial & ESP32 Network Card from [texELEC](https://texelec.com/product/commander-x16-serial-network-card/)
 
-`>TARGET:cx16prog8`
+Each X16 network interface has its own build of SpeedStudio:
 
-This tells the server what toolchain to use.  A list of supported toolchains are in the `targets.json` file with the server components and at the end of this document.
-In this example the target is the Commander X16 target (cx16) of prog8c.
+| Device | Build |
+|--------|-------|
+| Calypso (via its built-in `net.bin`) | `nkcx16` |
+| Serial & ESP32 Network Card (ZiModem) | `nkcx16zi` |
 
-`>FILES:2`
+**A modern computer**
 
-This line just specifies how many files we will be sending to the modern computer.
-It is possible to send several files and this parameter helps validate we have sent the correct number of files.
+- It has to be reachable by TCP, typically on the same network.
+- The [nkd](https://github.com/gillham/prog8nkd) compile server: a
+  Python 3 program, or its Windows release, which needs no Python.
+- The toolchains you want to use: the Prog8 compiler (`prog8c`), the
+  p8p8 compiler (`p8c`), cc65, 64tass.
+- Start nkd with `--host 0.0.0.0` so that the retro computer can reach
+  it.
 
-`>MAIN:hello.p8`
+## Getting it
 
-This is your main source file and for Prog8 especially this needs to match your project parameter above or you won't get your binary sent back.  This is the file that is passed to the toolchain and it is expected to include other files as needed.
-(In the future this process will be refined in the future to support toolchains where multiple files are provided and an output file is specified as well.)
+A [release](https://github.com/gillham/prog8nk/releases) is a ZIP file
+with a folder for each machine:
 
+| Folder | Files |
+|--------|-------|
+| `c64` | `nk.d81`, a disk image with the program as `nk` and its overlays; and the same two files by themselves, `nkc64.prg` and `nkc64.non` |
+| `x16-calypso` | `nkcx16.prg`, `nkcx16.non` |
+| `x16-serial` | `nkcx16zi.prg`, `nkcx16zi.non` |
 
-`>EXTRA:module.p8`
+The `.non` file holds the program's overlays (on the X16, nearly all
+of the program).  It has to keep its name and be beside the program,
+on the disk or in the directory the program is loaded from.  The
+`.prg` file may be renamed; the `.non` file may not, as the program
+asks for it by name.
 
-This is the only parameter that can be specified more than once.  Its primary purpose is to
-send any additional modules needed by the toolchain.  For Prog8 this would be any extra
-modules you create that are imported via the `%import` option or via `%asmbinary` or `%asminclude` keywords.
-With something like cc65 this could be additional C language files or headers with a `.h` extension.
+- **C64:** mount `nk.d81`, then `LOAD"NK",8` and `RUN`.  The first
+  start after the machine was switched on reads the overlays from the
+  disk into the REU, which takes a while ("loading...").  Later starts
+  are quick as long as nothing else has used the REU (the Ultimate's
+  menus can save and restore its contents).
+- **X16:** copy the two files for your network device to the SD card,
+  then `LOAD"NKCX16.PRG"` (or `NKCX16ZI.PRG`) and `RUN`.
 
+SpeedStudio uses the drive and directory it was loaded from for its settings
+and your files.
 
-# Running the nkd server
+## Using it
 
-Check the nkd directory in this repository for more information.
-Essentially the server is a Python script that listens for incoming TCP connections.
-You'll need the toolchains you want to support in your path.  Aliases may not work
-with Python.
+The first start says `no nk.conf: see options, settings`.  **Options,
+Settings** asks for:
 
+| Setting | |
+|---------|---|
+| Host, Port | The computer that runs nkd (an address or a full name) and its port, 8056 unless nkd was told another. |
+| Client | A name for this machine in nkd's log and build directories. |
+| Target | The compiler and machine to build for, by the name nkd has for it: `c64p8c`, `cx16p8c`, `c64prog8`, `cx16prog8`, `c64cl65`, ... (nkd's `targets.json`). |
+| Main | The project's main file, the one the compiler is given.  Empty: the text you are editing. |
+| ASCII files | Read and write texts in ASCII instead of the machine's own character set. |
+| Syntax colors | Color Prog8 texts. |
+| Turbo (C64) | Use the Ultimate's turbo mode, when its "Turbo Control" lets programs set the speed.  SpeedStudio drops to 1 MHz for the disk by itself. |
 
-## Future
+Ok writes them to `nk.conf`, where SpeedStudio also keeps the project's files,
+the text that was open and the set of colors.  **Build, Test
+connection** tries the host and port.
 
-The tool needs additional error checking to improve stability as well as the ability to send some toolchain arguments and potentially the ability to receive multiple files back from the server.
+Then type or open a text and press **F5**: SpeedStudio saves it, sends the
+project, shows the compiler's output, and writes the program.  With
+errors, **F6** goes from one to the next.  **Project, Add this file**
+makes the text one of the project's files; **F2** lists them to go
+from one to another.
 
-Additional networking devices besides the Calypso should be supported.  For the official "Serial & ESP32 Network" card a driver will need to be written to expose the ZiModem socket API, hopefully in a manner compatible with the Calypso API. It may be necessary to replace the ESP32 firmware (running ZiModem) with something more like Calypso or add a special mode.
+### Keys
 
-Additional systems supported by Prog8 should get supported as well.  C64 will get support first as it has several networking options that may be usable.  This includes UserPort ESP32 modems running ZiModem as well as devices like the WiC64 that function more like a NIC than a modem.
+| Key | |
+|-----|---|
+| C= (X16: Alt) with F, E, P, B, T | Opens a menu.  F8 opens the menus too. |
+| CTRL-O, CTRL-S | Open, Save |
+| CTRL-F, CTRL-G, CTRL-L | Find, Find next, Go to line |
+| CTRL-Z | Undo |
+| CTRL-B, CTRL-R | Build, Run |
+| C= (Alt) with cursor up or down | A page up or down (the X16's Page up and Page down too) |
+| F1 | The keys |
+| F2, F3, F5, F6, F7 | The project's files, Save, Build, Next error, the Log |
+| CTRL-Q, STOP | Quit (STOP asks first) |
 
+## Building it
+
+SpeedStudio is written in [Prog8](https://github.com/irmen/prog8) and built
+with [p8p8](https://github.com/gillham/p8p8) (`p8c`), which has the
+overlays SpeedStudio needs.  You also need
+[p8lib](https://github.com/p8ug/p8lib) for its two libraries
+([prog8socket](https://github.com/p8ug/prog8socket) and
+[prog8uilib](https://github.com/p8ug/prog8uilib)), 64tass, and `c1541`
+of VICE for the disk image.
+
+    p8lib install       # the libraries of p8lib.lock
+    make                # build/nkc64.prg, build/nkcx16.prg, build/nkcx16zi.prg, each with its .non
+    make disk           # build/nk.d81
+
+`.github/workflows/build.yml` does the same at every push, and makes
+the release for a tag `v<version>`.
+
+`docs/NK.md` has the notes on how SpeedStudio is put together and how it is
+tested on the machines; `AGENTS.md` is the guide for coding agents.
+`docs/NKCLI.md` is about the first, command line nk (`file.nk`), which
+is still built.
+
+## License
+
+MIT: see `LICENSE`.
