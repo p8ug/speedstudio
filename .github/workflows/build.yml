@@ -38,6 +38,8 @@ jobs:
         run: |
           pipx install git+https://github.com/p8ug/p8lib
           p8lib --version
+          # (the libraries of p8lib.lock)
+          p8lib install
       # (the build ends with an error when a program or an overlay is
       # larger than its memory)
       - name: Build
