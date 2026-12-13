@@ -46,7 +46,7 @@ PY
 c1541 -format "nkauto,01" d81 "$DISK" -write build/nkautoc64.prg nk -write build/nkautoc64.non nkautoc64.non \
     -write "$OUT/hello.seq" "hello.p8,s" -write "$OUT/nk.seq" "nk.conf,s" > /dev/null || exit 1
 
-python3 "$NKD_DIR/nkd.py" --port "$NK_PORT" --work "$OUT/work" > "$LOG" 2>&1 &
+python3 "$NKD_DIR/nkd.py" --host 0.0.0.0 --port "$NK_PORT" --work "$OUT/work" > "$LOG" 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null' EXIT INT TERM
 sleep 1

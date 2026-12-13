@@ -82,7 +82,7 @@ conf = f"host={sys.argv[3]}\nport={sys.argv[4]}\nclient={sys.argv[5][:-3]}\ntarg
 open(sys.argv[2] + "/nk.conf", "wb").write(nkproto.to_client(conf.encode(), getattr(nkproto, sys.argv[6])))
 PY
 
-python3 "$NKD_DIR/nkd.py" --port "$NK_PORT" --work "$OUT/work" > "$LOG" 2>&1 &
+python3 "$NKD_DIR/nkd.py" --host 0.0.0.0 --port "$NK_PORT" --work "$OUT/work" > "$LOG" 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null' EXIT INT TERM
 sleep 1

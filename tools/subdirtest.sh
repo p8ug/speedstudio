@@ -87,7 +87,7 @@ for f in subt.p8 subt.prg; do curl -s -m 20 -o /dev/null -X DELETE "$X/nksub/$f"
 for f in nk.conf $NON subt.p8 subt.prg onlyroot.txt; do put "$OUT/root/$f" $f; done
 for f in nk $NON nk.conf onlysub.txt; do put "$OUT/nksub/$f" nksub/$f; done
 
-python3 "$NKD_DIR/nkd.py" --port "$NK_PORT" --work "$OUT/work" > "$OUT/nkd.log" 2>&1 &
+python3 "$NKD_DIR/nkd.py" --host 0.0.0.0 --port "$NK_PORT" --work "$OUT/work" > "$OUT/nkd.log" 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null; restore' EXIT INT TERM
 sleep 1

@@ -100,7 +100,7 @@ except Exception: pass' | grep -i '^subt\.'); do drop "$SUB/$f"; done
 for f in $CONF $NON SUBT.P8.seq SUBT.PRG.prg ONLYROOT.TXT.seq; do drop "$IEC_ROOT/$f"; put "$OUT/root/$f" "$IEC_ROOT/$f"; done
 for f in NK.prg $NON $CONF ONLYSUB.TXT.seq; do drop "$SUB/$f"; put "$OUT/nksub/$f" "$SUB/$f"; done
 
-python3 "$NKD_DIR/nkd.py" --port "$NK_PORT" --work "$OUT/work" > "$OUT/nkd.log" 2>&1 &
+python3 "$NKD_DIR/nkd.py" --host 0.0.0.0 --port "$NK_PORT" --work "$OUT/work" > "$OUT/nkd.log" 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null; restore' EXIT INT TERM
 sleep 1
