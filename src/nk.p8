@@ -55,6 +55,17 @@ main {
     ; own font shows the lines that come back)
     const ubyte CHARSET = if ISO 0 else 1
 
+    ; The C64 Ultimate's turbo: the speed's step at $d031, 0 (1 MHz) to
+    ; 15, when its "Turbo Control" lets programs set it ($ff otherwise,
+    ; and then the speed is not nk's to change).  With turbo a file
+    ; written to the Ultimate's drive had a wrong first byte now and
+    ; then (docs/SPEEDSTUDIO.md, "Turbo and the disk"), and nk has
+    ; little to do but read and write the disk: it runs at 1 MHz and
+    ; puts the speed back when it ends.
+    const uword SPEED = $d031
+    const ubyte FASTEST = 15
+    ubyte speed_before
+
     ; where the KERNAL keeps the device the program was loaded from
     const uword LOAD_DEVICE = if sys.target == 16 $0292 else $ba
 
@@ -85,12 +96,20 @@ main {
     sub start() {
         ; (first: the arguments are in BASIC's input buffer)
         void strings.copy("nk.conf", conf)
+        args.argc = 0
         if args.parse() and args.argc != 0 and @(args.argv[0]) != 0
             void strings.ncopy(args.argv[0], conf, len(conf))
         if ISO
             txt.chrout($0f)     ; (the X16's code for the ISO character set)
         else
             txt.lowercase()
+        if sys.target == 64 {
+            speed_before = @(SPEED)
+            if speed_before != 0 and speed_before <= FASTEST {
+                @(SPEED) = 0
+                defer @(SPEED) = speed_before
+            }
+        }
         ; the drive nk was loaded from
         if @(LOAD_DEVICE) >= 8
             diskio.drivenumber = @(LOAD_DEVICE)
