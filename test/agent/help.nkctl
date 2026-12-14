@@ -1,0 +1,16 @@
+# SCRIPTS=test/agent/help.nkctl tools/agenttest.sh c64 (or x16): the Keys
+# window (F1) over a text, and the text back under it.  Nothing is built,
+# so the comparison at the end is with what an earlier run left, if any.
+wait agent connected
+line ; a line under the window
+line ; and another one
+key f1
+expect Keys
+expect opens a menu
+expect ctrl-o open
+expect a page
+screen
+key return
+absent opens a menu
+expect a line under the window
+screen

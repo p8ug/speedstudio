@@ -151,7 +151,7 @@ main {
     const uword LOG_SIZE = 1024
     const uword XLOG_SIZE = 16384
     uilib.TextBuffer log = [memory("nk_log", if uilib.XMEM 1 else LOG_SIZE, 1), LOG_SIZE, 0, 0]
-    uilib.TextView log_view = [&&log, "Log", 0, 1, 0, 0]
+    uilib.TextView log_view = [&&log, "Log", 0, 1, 0, 0, 0, 0, false]
 
     ; the settings, as nk.conf has them (config)
     str host = "?" * 39
@@ -506,18 +506,12 @@ help {
     sub show() {
         ubyte col = (uilib.screen_width - WIDTH) / 2
         row = (uilib.screen_height - HEIGHT) / 2
-        uilib.dialog_window.theme = main.style.theme
-        uilib.dialog_window.color = main.style.color
-        uilib.dialog_window.shadow = main.style.shadow
-        uilib.dialog_title.text = main.help_title
-        uilib.dialog_title.color = main.style.color
-        uilib.dialog_window.title = &&uilib.dialog_title
-        uilib.dialog_window.start_col = col
-        uilib.dialog_window.start_row = row
-        uilib.dialog_window.width = WIDTH
-        uilib.dialog_window.height = HEIGHT
-        bool saved = uilib.save_rect(col, row, WIDTH + 1, HEIGHT + 1)
-        uilib.window(&&uilib.dialog_window)
+        ; the window's frame, in main memory for uilib as the lines are
+        main.text[0] = col
+        main.text[1] = row
+        main.text[2] = WIDTH
+        main.text[3] = HEIGHT
+        bool saved = uilib.widget_open(&&main.style, main.help_title, &main.text, true)
 
         bool alt = sys.target == 16
         line(if alt menus_alt else menus_cbm)
@@ -547,7 +541,7 @@ help {
         }
         main.text[i] = 0
         row++
-        uilib.draw_text(uilib.dialog_window.start_col + 2, row, main.text, WIDTH - 4, main.style.color, false)
+        uilib.draw_text(uilib.widget_window.start_col + 2, row, main.text, WIDTH - 4, main.style.color, false)
     }
 }
 
@@ -1336,7 +1330,7 @@ project {
     uword[MAX] lines                ; the cursor's line in each; 0: not known
     ubyte[MAX] columns
     ubyte count
-    uilib.ListBox list = [uilib.NULL, 0, "Project", 0, 2, 20, 0]
+    uilib.ListBox list = [uilib.NULL, 0, "Project", 0, 2, 20, 0, 0, 0, false]
 
     sub clear() {
         count = 0

@@ -1,5 +1,5 @@
 ; nk's copy of uilib's switches, for both machines: as uilib's own (at
-; 5b2ac51; it has to have every constant of that file), with half the
+; c6e9bc6; it has to have every constant of that file), with half the
 ; file picker's buffer, for the room in main memory.
 %import xmem
 %import keyboard
@@ -63,6 +63,12 @@ uilib_features {
     ; (nk: the C64 has that font; the X16 is in ISO, where the other
     ; character set is a real PETSCII file's)
     const bool CHARSET_OSCII = sys.target == 64
+
+    ; getkey() calls the program's uilib.idle_routine while it waits
+    ; for a key (a program that reads the keys itself uses pollkey()):
+    ; about 60 bytes of code
+    ; (nk: off; it has no idle routine)
+    const bool USE_IDLE = false
 
     ; ---- buffer sizes ----
 

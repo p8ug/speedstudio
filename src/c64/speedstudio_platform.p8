@@ -13,20 +13,20 @@
 ; and inserting; it has to end below the font at $b000 with a page or more
 ; to spare for the text's cache (see `make` and its -meminfo).
 ; nk's own commands, the saved screens under windows, and the disk
-%overlay 1, xdev.say_needs, xpages.make, xrects, diskio, xmem.init, xmem.claim, agent.start, uilib.write_file_open, uilib_store.loaded
+%overlay 1, xdev.say_needs, xpages.make, xrects, diskio, xmem.init, xmem.claim, uilib.write_file_open, uilib_store.loaded
 ; the network: the Ultimate's command interface; and the font, which is
 ; put in place once
 %overlay 2, socket_uci_hw, font, uilib.init, xmem.require
 ; dialogs: drawing and running them
 %overlay 3, uilib.dialog_run, uilib.control_draw, uilib.dialog_next, uilib.control_focus, uilib.control_field, uilib.control_list, uilib.radio_count, uilib.control_focusable
 ; dialogs: keys, the message boxes, and drawing a window
-%overlay 4, uilib.control_key, uilib.dialog_hotkey, uilib.dialog_undo, uilib.dialog_default, uilib.msg_box, uilib.ask_save_changes, uilib.ask_replace, uilib.button_width, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear
+%overlay 4, uilib.control_key, uilib.dialog_hotkey, uilib.dialog_undo, uilib.dialog_default, uilib.msg_box, uilib.ask_save_changes, uilib.ask_replace, uilib.button_width, uilib.window, uilib.widget_open, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear
 ; input fields, lists and the file picker
-%overlay 5, uilib.input_key, uilib.input_draw, uilib.input_command, uilib.input_swap_undo, uilib.input_insert, uilib.clipboard_put, uilib.input_delete, uilib.input_start, uilib.input_delete_selection, uilib.input_changing, uilib.input_selection, uilib.input_run, uilib.list_run, uilib.list_key, uilib.list_draw, uilib.list_top, uilib.file_save, uilib.files_read, uilib.file_pick, uilib.save_files
+%overlay 5, uilib.input_key, uilib.input_draw, uilib.input_command, uilib.input_swap_undo, uilib.input_insert, uilib.clipboard_put, uilib.input_delete, uilib.input_start, uilib.input_delete_selection, uilib.input_changing, uilib.input_selection, uilib.input_run, uilib.input_step, uilib.list_run, uilib.list_open, uilib.list_step, uilib.list_close, uilib.list_key, uilib.list_draw, uilib.file_save, uilib.files_read, uilib.file_pick, uilib.save_files
 ; menus and the status line
 %overlay 6, uilib.menu_run, uilib.menu_draw_item, uilib.menubar_run, uilib.shortcut_text, uilib.menubar_title, uilib.menubar_draw, uilib.menu_width, uilib.menu_next, uilib.menubar_find, uilib.menu_item_selectable, uilib.menu_set_shortcuts, uilib.menu_popup, uilib.statusline_draw
 ; the log and its view
-%overlay 7, uilib.textbuf_drop, uilib.textview_run, uilib.textview_draw, uilib.textbuf_add, uilib.textbuf_append, uilib.text_byte, uilib.textbuf_open, uilib.text_write, uilib.text_line_next, uilib.text_line_prev, uilib.textview_down, uilib.textview_end, uilib.textview_up, uilib.textbuf_line, uilib.text_has_lines, uilib.text_cache_drop, uilib.textbuf_clear, uilib.text_use
+%overlay 7, uilib.textbuf_drop, uilib.textview_run, uilib.textview_open, uilib.textview_step, uilib.textview_close, uilib.text_view_use, uilib.text_view_keep, uilib.textview_draw, uilib.textbuf_add, uilib.textbuf_append, uilib.text_byte, uilib.textbuf_open, uilib.text_write, uilib.text_line_next, uilib.text_line_prev, uilib.textview_down, uilib.textview_end, uilib.textview_up, uilib.textbuf_line, uilib.text_has_lines, uilib.text_cache_drop, uilib.textbuf_clear, uilib.text_use
 ; building: the protocol
 %overlay 9, build
 ; the network's portable part (its hardware part is overlay 2), and the
@@ -45,6 +45,10 @@
 %overlay 12, help, files, config, project, speedstudio_platform.turbo, speedstudio_platform.disk_unhook, uilib.drive_choose, main.launch, speedstudio_platform.launch
 ; reading and writing a text's file, with its line ends and character set
 %overlay 13, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first, uilib_charset, wire
+; the control agent of the builds for tests (src/nk_agent.p8): its
+; connection and commands; agent_keys, which the editor asks for every
+; key, stays in main memory
+%overlay 13, agent
 ; the highlighter (src/uilib_highlight.p8) and the editor's part of it:
 ; called for every row that is drawn, from the main program, which
 ; copies nothing as long as no other overlay comes between.  With it the
