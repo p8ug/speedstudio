@@ -1,0 +1,10 @@
+# SCRIPTS=test/mega65/screenfirst.nkctl tools/m65agenttest.sh: the screen
+# asked for at once, and after each of two lines.  Each took 16 to 30
+# seconds while the agent looked at its connection every 6 seconds (the
+# MEGA65's RDTIM is the time of day); now well under a second.
+wait agent connected
+screen
+line %import textio
+screen
+line helper {
+screen

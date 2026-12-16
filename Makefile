@@ -96,7 +96,7 @@ build/cx16zi/nk.prg: src/nk.p8 $(SRCS_CX16ZI)
 # (GO64) unless nk.conf has target=.
 SRCS_MEGA65 = $(SRCS) $(wildcard src/mega65/*)
 
-.PHONY: mega65 test-nk-xemu test-xemu
+.PHONY: mega65 test-nk-xemu test-xemu test-agent-xemu
 mega65: build/mega65/nk.prg build/mega65/speedstudio.prg
 
 build/mega65/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65)
@@ -121,6 +121,14 @@ build/mega65-xemu/nk.prg: src/nk.p8 $(SRCS_MEGA65) build/mega65-xemu/socket_feat
 build/mega65-xemu/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) build/mega65-xemu/socket_features.p8
 	$(call build,mega65,,build/mega65-xemu:)
 
+# with the control agent (test/agent/nk_features.p8), which has a
+# connection of its own beside the build's: mega-ip has three
+build/mega65-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) test/agent/nk_features.p8
+	$(call build,mega65,,$(CURDIR)/test/agent:)
+
+build/mega65-xemu-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) test/agent/nk_features.p8 build/mega65-xemu/socket_features.p8
+	$(call build,mega65,,$(CURDIR)/test/agent:build/mega65-xemu:)
+
 # nk in Xemu's MEGA65 on the host XEMU_HOST (Linux: the Mac's Xemu has no
 # Ethernet), against nkd on this machine: tools/m65nktest.sh
 test-nk-xemu: build/mega65-xemu/nk.prg
@@ -130,6 +138,10 @@ test-nk-xemu: build/mega65-xemu/nk.prg
 # uictl (tools/m65sstest.sh; SCRIPT=test/mega65/build.uictl)
 test-xemu: build/mega65-xemu/speedstudio.prg
 	tools/m65sstest.sh
+
+# and with the control agent and nkctl (tools/m65agenttest.sh; SCRIPTS)
+test-agent-xemu: build/mega65-xemu-agent/speedstudio.prg
+	tools/m65agenttest.sh
 
 # the C64's disk
 disk: $(DISK)

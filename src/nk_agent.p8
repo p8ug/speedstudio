@@ -83,7 +83,10 @@ agent_keys {
             speedstudio_platform.key_modifiers(0)
             held = false
         }
-        ubyte now = lsb(cbm.RDTIM16())
+        ; (the MEGA65's RDTIM is the time of day, a second at a time: its
+        ; frame counter there.  Not socket.jiffies(), which is in the
+        ; socket's overlay, and this runs for every look at the keys)
+        ubyte now = if sys.target == 65 @($d7fa) else lsb(cbm.RDTIM16())
         if not ack_due and now - looked < PAUSE
             return 0
         looked = now

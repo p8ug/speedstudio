@@ -6,7 +6,7 @@
       "requested": {}
     },
     "socket": {
-      "commit": "23ee2e79fa11dff8ba715489ad5bfb61e581aac2",
+      "commit": "a13a5f5bf321b565724d3773a2741016a56a8362",
       "git": "https://github.com/p8ug/prog8socket",
       "requested": {}
     },

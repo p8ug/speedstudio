@@ -16,7 +16,7 @@
 ; calls that crossed in a first layout of sixteen: 1 the build, the disk
 ; and the files' texts; 2 main's own, xmem and what uilib has of small
 ; things; 3 dialogs and windows; 4 fields, lists, the highlighter and the
-; editor's drawing; 5 menus; 6 the log's text; 7 the page store (the
+; editor's drawing; 5 menus; 6 the log's text (and the control agent); 7 the page store (the
 ; block, with its private subroutines, which %overlay does not take by
 ; name); 8 the network; 9 Find and nk's dialogs; 10 the store's public
 ; subroutines that the editor calls from outside, and xpages' rest.
@@ -33,6 +33,8 @@
 %overlay 8, socket, xstream
 %overlay 9, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_find_backward, uilib.edit_match, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, help, files, config, project, uilib.drive_choose, main.launch
 %overlay 10, xpages.make, uilib_store.undo, uilib_store.read_room, uilib_store.read_done, uilib_store.init, uilib_store.clear, uilib_store.line_offset, uilib_store.line_number, uilib_store.loaded, uilib_store.delete_nchar, uilib_store.set
+; the control agent of the builds for tests (src/nk_agent.p8)
+%overlay 6, agent
 
 speedstudio_platform {
     %option ignore_unused

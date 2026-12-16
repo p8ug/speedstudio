@@ -463,9 +463,17 @@ Started 2026-12-14.  `make mega65` builds nk and SpeedStudio in
 - **`make test-xemu`** (`tools/m65sstest.sh`, `test/mega65/build.uictl`):
   in Xemu a program was typed, saved, built by nkd and written, and was
   the server's; the log opened.  The keys come from uilib's `uictl`
-  through Xemu's UART monitor, not from the control agent: mega-ip has
-  one connection, and the build needs it.  So the build with the agent
-  is of no use here, and is not made.
+  through Xemu's UART monitor, not from the control agent (mega-ip had
+  one connection then).
+- **The control agent** (socket a13a5f5: mega-ip has three connections):
+  `make test-agent-xemu` (`tools/m65agenttest.sh`) passed with
+  `build.nkctl`, and `search.nkctl` ran through; the build with the agent
+  ends at $9240.  `build.nkctl`, `search.nkctl`, `project.nkctl` and
+  `help.nkctl` run through there.  The agent's pause between two looks
+  at its connection reads the frame counter ($d7fa) on this machine:
+  `cbm.RDTIM16()` is the time of day here and changes once a second, so
+  the agent looked every 6 seconds and a screen took 16 to 30 seconds
+  (`test/mega65/screenfirst.nkctl`).
 - **Not done:** Run (it resets the machine: see `launch()` there); the
   Keys window says "c=" for the MEGA key; CTRL-S does not reach a
   program on this machine (F3 saves); Find, the project's list, the file
