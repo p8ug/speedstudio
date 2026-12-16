@@ -46,11 +46,11 @@
 ; the stream of banked RAM for the built files, xmem's regions (its
 ; copies are in xdev, in main memory), the control agent, and Find, Go
 ; to line and the build's errors (search; the store's part of them is in
-; main memory).  (Not conv:
+; main memory), and drawing a window.  (Not conv:
 ; the library's assembly, txt.print_uw, jumps into it.)
-%overlay 5, xstream, uilib.write_file_open, uilib.draw_text, xmem, agent, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib.edit_find_backward
-; drawing a window, and the editor's keys and drawing
-%overlay 6, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib_highlight.sync, uilib.edit_hl_follow
+%overlay 5, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, xstream, uilib.write_file_open, uilib.draw_text, xmem, agent, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib.edit_find_backward
+; the editor's keys and drawing
+%overlay 6, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib_highlight.sync, uilib.edit_hl_follow
 
 speedstudio_platform {
     %option ignore_unused

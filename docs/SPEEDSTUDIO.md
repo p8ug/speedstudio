@@ -426,3 +426,48 @@ nk first ran on an X16 on 2026-12-10.
   and makes them its theme.  The control agent's screen has `+`, `-` and
   `|` for them.  Not copied from the ROM's PETSCII font: its place there
   is not a fixed one, and the lines are easily made.
+
+## The MEGA65
+
+Started 2026-12-14.  `make mega65` builds nk and SpeedStudio in
+`build/mega65`.
+
+- **nk** builds unchanged (`make mega65`, `build/mega65/nk.prg`, about
+  10.5 KB) with the socket library's mega-ip driver.  `ETHML.BIN` of that
+  library has to be on the SD card, in capitals; nk.conf and the sources
+  are on the disk nk was loaded from.  Without `target=` in nk.conf it
+  asks the server for a C64 program (`c64p8c`, for GO64): nkd has no
+  MEGA65 target yet.
+- **Tested in Xemu only** (`make test-nk-xemu`, on a Linux host: the
+  socket library's `docs/mega65.md` says how Xemu gets its Ethernet): a
+  program built by nkd and written to the D81 was the server's.  Xemu
+  gets no address from DHCP, so that build has a static one, in a copy
+  of `src/socket_features.p8` (`M65_ADDRESS`, `M65_GATEWAY` of the
+  Makefile).  Not run on a real MEGA65 yet.
+- `RUN:REM name` for another nk.conf (the args library) is not tried
+  with nk on this machine.
+- **Not in `make` or the workflow:** the p8p8 release the workflow names
+  is older than the MEGA65 driver.
+- **nk on a real MEGA65** (2026-12-14): sent with etherload, with a D81
+  of the SD card mounted (`etherload -m NKM65.D81 -r build/mega65/nk.prg`;
+  `mega65_ftp -c 'put NKM65.D81' -c exit` puts it there, and resets the
+  machine, which went on answering etherload).  DHCP gave it an address,
+  and the program on the D81 was the server's.
+- **SpeedStudio** (`src/mega65/speedstudio_platform.p8`, 80 by 25,
+  PETSCII, the text in the attic RAM): built with everything that can
+  move in 16 overlays, the main program ends at $943f of $a000.  A third
+  of it are the stubs of the calls into overlays (372, about 29 bytes
+  each).  The page store's private subroutines cannot be named in
+  `%overlay`: the whole block is in one overlay and its public
+  subroutines in another.
+- **`make test-xemu`** (`tools/m65sstest.sh`, `test/mega65/build.uictl`):
+  in Xemu a program was typed, saved, built by nkd and written, and was
+  the server's; the log opened.  The keys come from uilib's `uictl`
+  through Xemu's UART monitor, not from the control agent: mega-ip has
+  one connection, and the build needs it.  So the build with the agent
+  is of no use here, and is not made.
+- **Not done:** Run (it resets the machine: see `launch()` there); the
+  Keys window says "c=" for the MEGA key; CTRL-S does not reach a
+  program on this machine (F3 saves); Find, the project's list, the file
+  picker, a large text and undo are not tried; nothing of SpeedStudio is
+  seen on a real MEGA65.

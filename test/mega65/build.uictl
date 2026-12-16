@@ -1,0 +1,26 @@
+# make test-xemu: a program typed into SpeedStudio on the MEGA65 (Xemu),
+# saved through Build's "Save as" and built.  tools/m65sstest.sh then
+# compares agent.prg on the disk with the server's.  (The control agent
+# is not used here: mega-ip has one connection, and the build needs it.)
+wait 1:1
+line %import textio
+line main {
+line sub start() {
+line txt.print("typed by uictl\n")
+line }
+line }
+expect typed by uictl\n
+# Build: the text has no name yet, so it asks for one
+key f5
+wait Save as
+type agent.p8
+key return
+wait press a key
+expect writing agent.prg
+screen
+key return
+absent not built
+# the log, and back
+key f7
+screen
+key stop

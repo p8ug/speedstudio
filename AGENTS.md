@@ -136,6 +136,13 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     `/USB0/C64OS`), in its directory `NKSUB`.  It reboots the Ultimate,
     so that nk reads its overlays from the drive, and types the lines
     that change the directory and load nk into BASIC.
+  - `make mega65` builds nk and SpeedStudio for the MEGA65 in
+    `build/mega65`; it is not part of `make`.  `XEMU_HOST=<a Linux host
+    with Xemu> make test-nk-xemu` (`tools/m65nktest.sh`) runs nk there,
+    with a static address, against nkd here and compares the program it
+    wrote; `make test-xemu` (`tools/m65sstest.sh`) does the same with
+    SpeedStudio, its keys typed by uilib's `uictl`
+    (`test/mega65/build.uictl`).  `docs/SPEEDSTUDIO.md`, "The MEGA65", has what is known.
   - `.github/workflows/build.yml` builds nk on GitHub at every push
     (`make` and `make disk`, with the p8p8 release it names, p8lib and
     64tass) and keeps the programs as the run's artifact.  A tag

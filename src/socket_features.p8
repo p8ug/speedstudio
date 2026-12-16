@@ -1,5 +1,5 @@
-; nk's copy of the socket library's switches (at 55daca4; it has to have
-; every constant of that file), for both machines: without UDP, which nk
+; nk's copy of the socket library's switches (at b94ea27; it has to have
+; every constant of that file), for every machine: without UDP, which nk
 ; does not use.  The others are the library's.
 socket_features {
     %option ignore_unused
@@ -40,4 +40,16 @@ socket_features {
     ; receive ring in main memory, so each one less saves 512 bytes.
     ; nk has one, and a second in the build with the control agent.
     const ubyte ZIMODEM_SOCKETS = 2
+
+    ; ZiModem: the UART's address; 0: the card's own (the library's)
+    const uword ZIMODEM_BASE = 0
+
+    ; mega-ip (MEGA65): the address from DHCP (0), names looked up by
+    ; DNS, and no listen(), which nk has no use for
+    const long MEGAIP_ADDRESS = 0
+    const long MEGAIP_GATEWAY = 0
+    const long MEGAIP_NETMASK = $ffffff00
+    const bool MEGAIP_DNS = true
+    const long MEGAIP_DNS_SERVER = 0
+    const bool MEGAIP_LISTEN = false
 }

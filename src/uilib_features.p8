@@ -1,5 +1,5 @@
 ; nk's copy of uilib's switches, for both machines: as uilib's own (at
-; c6e9bc6; it has to have every constant of that file), with half the
+; ace6320; it has to have every constant of that file), with half the
 ; file picker's buffer, for the room in main memory.
 %import xmem
 %import keyboard
@@ -76,4 +76,14 @@ uilib_features {
     ; (nk: half of uilib's)
     const uword FILES_BUFFER_SIZE = 1024
     const ubyte FILES_MAX = 64
+
+    ; the save stack in main memory, for the screen under menus and
+    ; dialogs; not used with USE_XMEM (uilib's: the machine's size)
+    const uword SAVE_SIZE = uilib.SAVE_SIZE
+
+    ; an input field's text as it was, for STOP and C=-Z (uilib's)
+    const uword INPUT_UNDO_SIZE = 256
+
+    ; a dialog's values as they were when it opened, for Cancel (uilib's)
+    const uword DIALOG_UNDO_SIZE = 256
 }

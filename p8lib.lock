@@ -1,17 +1,17 @@
 {
   "libraries": {
     "args": {
-      "commit": "b6935b586dbf0b6a40d5b70c7a3c47edb288ad10",
+      "commit": "1b4b03f53f40c2cb430fdb2ed855687b52d15813",
       "git": "https://github.com/p8ug/prog8args",
       "requested": {}
     },
     "socket": {
-      "commit": "a2092d4328c12c3f875f93d12986ca690d7f0515",
+      "commit": "23ee2e79fa11dff8ba715489ad5bfb61e581aac2",
       "git": "https://github.com/p8ug/prog8socket",
       "requested": {}
     },
     "uilib": {
-      "commit": "c6e9bc64bc871fe3ea9518e825db611dd39e32dc",
+      "commit": "f000121223271e3dd8654684ee4481de96212158",
       "git": "https://github.com/p8ug/prog8uilib",
       "requested": {}
     }

@@ -89,6 +89,48 @@ build/cx16/nk.prg: src/nk.p8 $(SRCS_CX16)
 build/cx16zi/nk.prg: src/nk.p8 $(SRCS_CX16ZI)
 	$(call build,cx16,$(X16_ENCODING),src/cx16zi:)
 
+# The MEGA65 (its Ethernet, with mega-ip: the socket library's ETHML.BIN
+# has to be on the SD card), with "make mega65", not with
+# "make", as the p8p8 release that the workflow names is older than the
+# socket library's MEGA65 driver.  It asks the server for C64 programs
+# (GO64) unless nk.conf has target=.
+SRCS_MEGA65 = $(SRCS) $(wildcard src/mega65/*)
+
+.PHONY: mega65 test-nk-xemu test-xemu
+mega65: build/mega65/nk.prg build/mega65/speedstudio.prg
+
+build/mega65/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65)
+	$(call build,mega65,,)
+
+build/mega65/nk.prg: src/nk.p8 $(SRCS_MEGA65)
+	$(call build,mega65,,)
+
+# nk for Xemu, whose Ethernet gets no address from DHCP: the same with a
+# static address (M65_ADDRESS, M65_GATEWAY; as hexadecimal longs) in a
+# copy of the socket library's switches
+M65_ADDRESS = c0a84641
+M65_GATEWAY = c0a84601
+build/mega65-xemu/socket_features.p8: src/socket_features.p8 FORCE
+	@$(MD) $(dir $@)
+	@sed -e 's/MEGAIP_ADDRESS = 0/MEGAIP_ADDRESS = $$$(M65_ADDRESS)/' -e 's/MEGAIP_GATEWAY = 0/MEGAIP_GATEWAY = $$$(M65_GATEWAY)/' $< | cmp -s - $@ || \
+	    sed -e 's/MEGAIP_ADDRESS = 0/MEGAIP_ADDRESS = $$$(M65_ADDRESS)/' -e 's/MEGAIP_GATEWAY = 0/MEGAIP_GATEWAY = $$$(M65_GATEWAY)/' $< > $@
+
+build/mega65-xemu/nk.prg: src/nk.p8 $(SRCS_MEGA65) build/mega65-xemu/socket_features.p8
+	$(call build,mega65,,build/mega65-xemu:)
+
+build/mega65-xemu/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) build/mega65-xemu/socket_features.p8
+	$(call build,mega65,,build/mega65-xemu:)
+
+# nk in Xemu's MEGA65 on the host XEMU_HOST (Linux: the Mac's Xemu has no
+# Ethernet), against nkd on this machine: tools/m65nktest.sh
+test-nk-xemu: build/mega65-xemu/nk.prg
+	tools/m65nktest.sh
+
+# SpeedStudio there, its keys typed through Xemu's UART monitor by uilib's
+# uictl (tools/m65sstest.sh; SCRIPT=test/mega65/build.uictl)
+test-xemu: build/mega65-xemu/speedstudio.prg
+	tools/m65sstest.sh
+
 # the C64's disk
 disk: $(DISK)
 
