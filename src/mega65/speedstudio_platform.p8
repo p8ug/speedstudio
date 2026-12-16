@@ -31,7 +31,7 @@
 %overlay 6, uilib.textbuf_drop, uilib.textview_run, uilib.textview_open, uilib.textview_step, uilib.text_view_use, uilib.textview_draw, uilib.textbuf_add, uilib.textbuf_append, uilib.text_byte, uilib.textbuf_open, uilib.text_write, uilib.text_line_next, uilib.text_line_prev, uilib.textview_down, uilib.textview_end, uilib.textview_up, uilib.textbuf_line
 %overlay 7, uilib_highlight.sync, uilib.edit_undo, uilib_store
 %overlay 8, socket, xstream
-%overlay 9, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_find_backward, uilib.edit_match, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, help, files, config, project, uilib.drive_choose, main.launch
+%overlay 9, search, uilib.edit_find, uilib.edit_find_set, uilib.edit_find_on, uilib.edit_replace, uilib.edit_find_forward, uilib.edit_find_backward, uilib.edit_match, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, help, files, config, project, uilib.drive_choose, main.launch
 %overlay 10, xpages.make, uilib_store.undo, uilib_store.read_room, uilib_store.read_done, uilib_store.init, uilib_store.clear, uilib_store.line_offset, uilib_store.line_number, uilib_store.loaded, uilib_store.delete_nchar, uilib_store.set
 ; the control agent of the builds for tests (src/nk_agent.p8)
 %overlay 6, agent

@@ -456,6 +456,69 @@ to $0334 and ran over that record.
   library does not set the screen back (SpeedStudio is in ISO with box
   characters of its own), and the library has no MEGA65 target.
 
+## Other languages
+
+Nothing in SpeedStudio is Prog8's but the default target: the target
+names what the server runs, and the main file can be any source.  `make
+test-lang-c64` (`tools/langtest.sh`, `test/lang`; 2026-12-16, on the C64
+Ultimate) does Build, Run and a build with an error, whose line the
+cursor goes to, for each of:
+
+| | Target | The program |
+|---|---|---|
+| C, cl65 | `c64cl65` | `chello`, 2824 bytes |
+| C, oscar64 | `c64oscar` | `chello.prg`, 4822 bytes |
+| 64tass | `c64tass` | `ahello.prg` |
+| tmpx | `c64tmpx` | `ahello` |
+| acme | `c64acme` | `acme.prg` |
+
+- The program is written under the name the target gives it: without an
+  ending for cl65 and tmpx (`-o {{output}}` in nkd's targets).
+- Run starts them with the restart library's loader, as RUN does.
+- A string in an assembler source is translated by the assembler, each
+  in its way (the same `.text` printed as letters from 64tass and as
+  graphics from tmpx): the test's sources have their text as bytes.
+- **The target by the file's ending:** lines of nk.conf such as
+  `.c=c64cl65` and `.asm=c64tass` (three of them, an ending of up to
+  three characters, written as the name has it).  A main file with such
+  an ending is built for that target, any other for `target=`
+  (`config.target_of()`).  They are typed into nk.conf with the editor;
+  Settings and Run write them back.  The test's last case builds
+  `chello.c` with `target=c64p8c` and `.c=c64cl65`.
+- **Colours** (`src/uilib_highlight.p8`): by the name's ending, `.p8`
+  Prog8, `.c` and `.h` C, `.asm`, `.s` and `.a` assembler; any other
+  text is plain.  C has `//` comments and no `;` ones, `#include` and
+  its kind as directives, its own keywords and types.  Assembler has the
+  6502's and 65C02's instructions as keywords in either case, `.byte`
+  and `!byte` as directives, `$` and `%` numbers.  `make test-hl-c64`
+  (`tools/hltest.sh`) reads the colour RAM for rows of the two test
+  sources.
+- Any target of nkd can be asked for from any machine: nkd has one for
+  each of p8c's targets (`mega65p8c`, `c128p8c`, `hostp8c`, ...).  Only
+  the C64's own were tried.
+- Not tried: the X16 and the MEGA65 with these languages, a project of
+  several C files, cc65's own target (`c64cc65`, the compiler alone).
+
+## Find and replace
+
+Edit, Replace (CTRL-E; `search.replace()`) asks for the text to find and
+the one to put in its place, and goes from the cursor to the text's end:
+at each place y replaces, n leaves it, a replaces it and all that
+follow, and any other key ends.  Small and capital letters are the same,
+as for Find.  One Undo takes all of it back.  An empty second text takes
+the places out.  When the text is full it ends, and the place is as it
+was.
+
+It is uilib's (530412c): `edit_find_set()` takes the pattern in,
+`edit_find_on(here)` finds the next place from the cursor and
+`edit_replace(with)` replaces the one at the cursor; SpeedStudio has the
+questions and the keys.  On the X16 the build with the agent has about
+1.2 KB of main memory left with the socket library of 343fb4d
+(`uilib.list_files_far` went into overlay 5 for it): look at it after an
+update.  `test/agent/replace.nkctl` runs on
+the three machines (through the menu: the agent has no CTRL on the X16
+and the MEGA65).
+
 ## The MEGA65
 
 Started 2026-12-14.  `make mega65` builds nk and SpeedStudio in

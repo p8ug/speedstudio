@@ -96,7 +96,7 @@ build/cx16zi/nk.prg: src/nk.p8 $(SRCS_CX16ZI)
 # (GO64) unless nk.conf has target=.
 SRCS_MEGA65 = $(SRCS) $(wildcard src/mega65/*)
 
-.PHONY: mega65 test-nk-xemu test-xemu test-agent-xemu
+.PHONY: mega65 test test-nk-xemu test-xemu test-agent-xemu
 mega65: build/mega65/nk.prg build/mega65/speedstudio.prg
 
 build/mega65/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65)
@@ -230,6 +230,14 @@ test-subdir-x16: build build/cx16-agent/speedstudio.prg build/subdirlauncher.prg
 # is /USB0/C64OS.  It reboots the Ultimate.
 test-subdir-c64: build build/c64-agent/speedstudio.prg
 	tools/subdirtest64.sh
+
+# C and assembler sources through SpeedStudio and nkd (tools/langtest.sh)
+test-lang-c64: build build/c64-agent/speedstudio.prg
+	tools/langtest.sh
+
+# the colours of C and assembler sources (tools/hltest.sh)
+test-hl-c64: build build/c64-agent/speedstudio.prg
+	tools/hltest.sh
 
 # Run, and the way back by the restart record (tools/restarttest.sh)
 test-restart-c64: build build/c64-agent/speedstudio.prg

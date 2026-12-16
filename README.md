@@ -10,8 +10,9 @@ SpeedStudio combines:
 - An editor with standard menus
     - The text is kept in expanded memory (the REU; the X16's banked
       RAM, up to 64 KB of text)
-    - Selection, cut, copy, paste, undo, Find, Go to line
-    - Syntax highlighting for Prog8 (files that end in `.p8`)
+    - Selection, cut, copy, paste, undo, Find, Replace, Go to line
+    - Syntax highlighting for Prog8 (`.p8`), C (`.c`, `.h`) and
+      assembler (`.asm`, `.s`, `.a`)
     - Three selectable color schemes
     - An OSCII font on the C64, ISO on the X16
 - A simple project tool to manage multiple source files
@@ -129,7 +130,7 @@ Settings** asks for:
 | Target | The compiler and machine to build for, by the name nkd has for it: `c64p8c`, `cx16p8c`, `c64prog8`, `cx16prog8`, `c64cl65`, ... (nkd's `targets.json`). |
 | Main | The project's main file, the one the compiler is given.  Empty: the text you are editing. |
 | ASCII files | Read and write texts in ASCII instead of the machine's own character set. |
-| Syntax colors | Color Prog8 texts. |
+| Syntax colors | Color Prog8, C and assembler texts (by the name's ending). |
 | Turbo (C64) | Use the Ultimate's turbo mode, when its "Turbo Control" lets programs set the speed.  SpeedStudio drops to 1 MHz for the disk by itself. |
 
 Ok writes them to `nk.conf`, where SpeedStudio also keeps the project's files,
@@ -142,6 +143,22 @@ errors, **F6** goes from one to the next.  **Project, Add this file**
 makes the text one of the project's files; **F2** lists them to go
 from one to another.
 
+The source can be in any language nkd has a target for: C (`c64cl65`,
+`c64oscar`), assembler (`c64tass`, `c64tmpx`, `c64acme`), Prog8 for any
+of p8c's machines (`mega65p8c`, `c128p8c`, ...).  To keep sources of
+several kinds on one disk, add lines to `nk.conf` (open it in the
+editor) that give a target by the main file's ending, up to three:
+
+    .c=c64cl65
+    .asm=c64tass
+
+A file with another ending is built for the Target of the settings.
+
+**Edit, Replace** asks for a text and what to put in its place, and
+goes from the cursor to the end of the text: at each place `y` replaces
+it, `n` leaves it, `a` replaces it and all that follow, any other key
+stops.  Undo takes all of it back.
+
 ### Keys
 
 | Key | |
@@ -149,6 +166,7 @@ from one to another.
 | C= (X16: Alt) with F, E, P, B, T | Opens a menu.  F8 opens the menus too. |
 | CTRL-O, CTRL-S | Open, Save |
 | CTRL-F, CTRL-G, CTRL-L | Find, Find next, Go to line |
+| CTRL-E | Replace |
 | CTRL-Z | Undo |
 | CTRL-B, CTRL-R | Build, Run |
 | C= (Alt) with cursor up or down | A page up or down (the X16's Page up and Page down too) |

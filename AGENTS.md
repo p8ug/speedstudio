@@ -149,6 +149,11 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     wrote; `make test-xemu` (`tools/m65sstest.sh`) does the same with
     SpeedStudio, its keys typed by uilib's `uictl`
     (`test/mega65/build.uictl`).  `docs/SPEEDSTUDIO.md`, "The MEGA65", has what is known.
+  - `make test-lang-c64` (`tools/langtest.sh`) builds and runs C and
+    assembler sources through SpeedStudio on the C64 Ultimate, with the
+    toolchains nkd finds (cl65, oscar64, 64tass, tmpx, acme), and
+    `make test-hl-c64` (`tools/hltest.sh`) reads their colours from the
+    colour RAM.  `docs/IDEAS.md` has what could be added.
   - `.github/workflows/build.yml` builds nk on GitHub at every push
     (`make` and `make disk`, with the p8p8 release it names, p8lib and
     64tass) and keeps the programs as the run's artifact.  A tag

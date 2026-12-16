@@ -1,6 +1,7 @@
 ;
 ; nk's syntax highlighter for the editor (uilib's README, "Syntax
-; highlighting"): Prog8, for both machines.
+; highlighting"): Prog8, C and assembler, for every machine.  The text's
+; name says which (wanted()): .p8; .c and .h; .asm, .s and .a.
 ;
 ; What gets a colour:
 ;   ; ...            a comment to the end of the line
@@ -15,8 +16,13 @@
 ; The colours are a set for each of nk's themes (speedstudio_platform.theme_set()
 ; calls use()): comments are the quiet ones.
 ;
-; Only a text whose name ends in ".p8" is coloured (main.name): nk.conf
-; and other texts stay plain, and every text when the setting is off (on).
+; In C a comment is // to the end of the line (and /* */), not ";";
+; #include and its kind are directives; $ and % begin no number.  In
+; assembler .byte and !byte (acme) are directives, the instructions the
+; keywords (in either case), and a, x, y after a comma stay plain.
+;
+; Only a text whose name ends so is coloured (main.name): nk.conf and
+; other texts stay plain, and every text when the setting is off (on).
 ;
 ; The editor gives a line in pieces (left of the window, in it, right of
 ; it).  A word or a number that a piece cuts in two stays plain in its
@@ -56,6 +62,13 @@ uilib_highlight {
         TYPE = types_[theme]
         DIRECTIVE = directives[theme]
     }
+
+    ; the text's language, from its name (wanted())
+    const ubyte PLAIN = 0
+    const ubyte PROG8 = 1
+    const ubyte C = 2
+    const ubyte ASM = 3
+    ubyte language
 
     ; the state.  Only IN_BLOCK lasts past the end of a line.
     const ubyte IN_BLOCK = $01      ; in a /* comment
@@ -135,8 +148,18 @@ uilib_highlight {
             j = i + 1
             when c {
                 ';' -> {
-                    state |= IN_LINE
-                    continue
+                    if language != C {
+                        state |= IN_LINE
+                        continue
+                    }
+                }
+                '#', '.', '!' -> {
+                    ; C's #include, the assemblers' .byte and !byte
+                    if j < n and is_letter(text[j]) and ((c == '#' and language == C) or (c != '#' and language == ASM)) {
+                        colour = DIRECTIVE
+                        while j < n and is_word(text[j])
+                            j++
+                    }
                 }
                 '"' -> {
                     state |= IN_STRING
@@ -154,22 +177,25 @@ uilib_highlight {
                         state |= IN_BLOCK
                         colour = COMMENT
                         j++
+                    } else if text[j] == '/' and language == C {
+                        state |= IN_LINE
+                        continue
                     }
                 }
                 '$' -> {
-                    if j < n and is_hex(text[j]) {
+                    if language != C and j < n and is_hex(text[j]) {
                         colour = NUMBER
                         while j < n and (is_hex(text[j]) or text[j] == UNDERSCORE)
                             j++
                     }
                 }
                 '%', '@' -> {
-                    if j < n {
+                    if j < n and language != C {
                         if c == '%' and (text[j] == '0' or text[j] == '1') {
                             colour = NUMBER
                             while j < n and (text[j] == '0' or text[j] == '1' or text[j] == UNDERSCORE)
                                 j++
-                        } else if is_letter(text[j]) {
+                        } else if is_letter(text[j]) and language == PROG8 {
                             colour = DIRECTIVE
                             while j < n and is_word(text[j])
                                 j++
@@ -265,7 +291,14 @@ uilib_highlight {
                     c = 0
                 } else if state == 0 {
                     when c {
-                        ';' -> state = IN_LINE
+                        ';' -> {
+                            if language != C
+                                state = IN_LINE
+                        }
+                        '/' -> {
+                            if before == '/' and language == C
+                                state = IN_LINE
+                        }
                         '"' -> state = IN_STRING
                         '\'' -> state = IN_STRING | IN_CHAR
                         '*' -> {
@@ -290,13 +323,36 @@ uilib_highlight {
         return state
     }
 
-    ; whether the text is one to colour: its name ends in ".p8" or ".P8"
+    ; whether the text is one to colour, and its language: by the ending
+    ; of its name, in either case
     sub wanted() -> bool {
-        ubyte length = strings.length(main.name)
-        if length < 3 or not on
+        language = PLAIN
+        if not on
             return false
-        ubyte letter = main.name[length - 2]
-        return main.name[length - 3] == '.' and (letter == 'p' or letter == 'P') and main.name[length - 1] == '8'
+        ubyte length = strings.length(main.name)
+        ubyte dot = length
+        while dot != 0 and main.name[dot - 1] != '.'
+            dot--
+        if dot == 0
+            return false
+        ubyte a = uilib.fold_case(main.name[dot])
+        when length - dot {
+            1 -> {
+                if a == 'c' or a == 'h'
+                    language = C
+                else if a == 's' or a == 'a'
+                    language = ASM
+            }
+            2 -> {
+                if a == 'p' and main.name[dot + 1] == '8'
+                    language = PROG8
+            }
+            3 -> {
+                if a == 'a' and uilib.fold_case(main.name[dot + 1]) == 's' and uilib.fold_case(main.name[dot + 2]) == 'm'
+                    language = ASM
+            }
+        }
+        return language != PLAIN
     }
 
     sub is_letter(ubyte c) -> bool {
@@ -321,15 +377,41 @@ highlight_words {
     ; each word ends with a space
     str keywords = "sub asmsub extsub inline if else when for in to downto step while do until repeat unroll break continue return goto defer and or not xor as void alias struct true false "
     str types = "ubyte byte uword word long float bool str pointer const "
-    const ubyte LONGEST = 8         ; (continue)
+    str c_keywords = "if else for while do switch case default break continue return goto sizeof typedef struct union enum static extern register "
+    str c_types = "void char short int long unsigned signed float double const volatile "
+    ; the 6502's instructions, and the 65C02's
+    str instructions = "adc and asl bcc bcs beq bit bmi bne bpl brk bvc bvs clc cld cli clv cmp cpx cpy dec dex dey eor inc inx iny jmp jsr lda ldx ldy lsr nop ora pha php pla plp rol ror rti rts sbc sec sed sei sta stx sty tax tay tsx txa txs tya "
+    str instructions_c02 = "bra phx phy plx ply stz trb tsb "
+    const ubyte LONGEST = 8         ; (continue, unsigned, volatile, register)
 
     ; the colour of a word: a keyword's, a type's, or plain
+    ubyte[LONGEST] folded
     sub colour(pointer name, ubyte length) -> ubyte {
-        if length <= LONGEST {
-            if listed(keywords, name, length)
-                return uilib_highlight.KEYWORD
-            if listed(types, name, length)
-                return uilib_highlight.TYPE
+        if length > LONGEST
+            return uilib.edit_plain
+        when uilib_highlight.language {
+            uilib_highlight.C -> {
+                if listed(c_keywords, name, length)
+                    return uilib_highlight.KEYWORD
+                if listed(c_types, name, length)
+                    return uilib_highlight.TYPE
+            }
+            uilib_highlight.ASM -> {
+                ; in either case
+                if length == 3 {
+                    folded[0] = uilib.fold_case(name[0])
+                    folded[1] = uilib.fold_case(name[1])
+                    folded[2] = uilib.fold_case(name[2])
+                    if listed(instructions, &folded, 3) or listed(instructions_c02, &folded, 3)
+                        return uilib_highlight.KEYWORD
+                }
+            }
+            else -> {
+                if listed(keywords, name, length)
+                    return uilib_highlight.KEYWORD
+                if listed(types, name, length)
+                    return uilib_highlight.TYPE
+            }
         }
         return uilib.edit_plain
     }

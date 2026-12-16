@@ -65,6 +65,7 @@ main {
     const ubyte CMD_PROJECT_REMOVE = 21
     const ubyte CMD_HELP = 22
     const ubyte CMD_THEME = 23
+    const ubyte CMD_REPLACE = 24
 
     uilib.MenuItem[9] file_items = [
         ["&New", CMD_NEW, 0],
@@ -77,11 +78,12 @@ main {
         ["A&bout", CMD_ABOUT, 0],
         ["&Quit", CMD_QUIT, 0]
     ]
-    uilib.MenuItem[5] edit_items = [
+    uilib.MenuItem[6] edit_items = [
         ["&Undo", CMD_UNDO, 0],
         [uilib.NULL, 0, 0],
         ["&Find...", CMD_FIND, 0],
         ["Find &next", CMD_FIND_NEXT, 0],
+        ["&Replace...", CMD_REPLACE, 0],
         ["&Go to line...", CMD_GOTO, 0]
     ]
     uilib.MenuItem[3] project_items = [
@@ -130,13 +132,14 @@ main {
 
     ; the commands' keys: CTRL and a letter.  (C= and a letter is a menu:
     ; the two do not share a modifier, so they may share a letter.)
-    uilib.KeyCommand[9] key_commands = [
+    uilib.KeyCommand[10] key_commands = [
         ['o', uilib.MOD_CTRL, CMD_OPEN],
         ['s', uilib.MOD_CTRL, CMD_SAVE],
         ['q', uilib.MOD_CTRL, CMD_QUIT],
         ['z', uilib.MOD_CTRL, CMD_UNDO],
         ['f', uilib.MOD_CTRL, CMD_FIND],
         ['g', uilib.MOD_CTRL, CMD_FIND_NEXT],
+        ['e', uilib.MOD_CTRL, CMD_REPLACE],
         ['l', uilib.MOD_CTRL, CMD_GOTO],
         ['b', uilib.MOD_CTRL, CMD_BUILD],
         ['r', uilib.MOD_CTRL, CMD_RUN]
@@ -290,6 +293,7 @@ main {
                 }
                 CMD_FIND -> search.find_ask()
                 CMD_FIND_NEXT -> search.find()
+                CMD_REPLACE -> search.replace()
                 CMD_GOTO -> search.go_to()
                 CMD_NEXT_ERROR -> search.next_error()
                 CMD_PROJECT -> project.choose()
@@ -492,14 +496,14 @@ files {
 help {
     %option overlay_data
     const ubyte WIDTH = 36
-    const ubyte LINES = 10
+    const ubyte LINES = 11
     const ubyte HEIGHT = LINES + 2
 
     str menus_cbm = "c= f e p b t   opens a menu"
     str menus_alt = "alt f e p b t  opens a menu"
     str page_cbm = "c= up, c= down      a page"
     str page_alt = "alt up, alt down    a page"
-    str keys = "ctrl-o open       ctrl-s save\nctrl-f find       ctrl-g next\nctrl-l go to line ctrl-z undo\nctrl-b build      ctrl-r run\nctrl-q quit       stop asks\n\nf2 files  f3 save  f5 build\nf6 next error      f7 log"
+    str keys = "ctrl-o open       ctrl-s save\nctrl-f find       ctrl-g next\nctrl-l go to line ctrl-z undo\nctrl-e replace\nctrl-b build      ctrl-r run\nctrl-q quit       stop asks\n\nf2 files  f3 save  f5 build\nf6 next error      f7 log"
 
     ubyte row
 
@@ -594,6 +598,7 @@ config {
         void strings.copy("1", main.turbo_text)
         void strings.copy(if speedstudio_platform.CHARSET == 0 "ascii" else "petscii", main.charset)
         project.clear()
+        kinds_count = 0
     }
 
     ; reads nk.conf from the current drive; false when it is not there
@@ -618,6 +623,30 @@ config {
         return true
     }
 
+    ; The target by the main file's ending: lines of nk.conf such as
+    ; ".c=c64cl65" and ".asm=c64tass" (up to KINDS of them, an ending of
+    ; up to three characters, as the name has it).  A file without such a
+    ; line is built for target=, the one of the settings.  They are
+    ; written with an editor: the settings' dialog has no place for them.
+    const ubyte KINDS = 3
+    const ubyte KIND = 20           ; an ending and its 0 (4), a target and its 0 (16)
+    uword kinds = memory("nk_kinds", KINDS * KIND, 1)
+    ubyte kinds_count
+
+    sub target_of(str name) -> uword {
+        ubyte dot
+        bool found
+        dot, found = strings.rfind(name, '.')
+        if found and kinds_count != 0 {
+            ubyte i
+            for i in 0 to kinds_count - 1 {
+                if strings.compare(name + dot + 1, kinds + i * KIND) == 0
+                    return kinds + i * KIND + 4
+            }
+        }
+        return main.target
+    }
+
     ; one line of nk.conf: key=value.  Other lines are left out.
     sub set(uword line) {
         ubyte equals
@@ -626,6 +655,15 @@ config {
         if not found
             return
         line[equals] = 0
+        if line[0] == '.' {
+            if kinds_count < KINDS and equals >= 2 and equals <= 4 {
+                uword kind = kinds + kinds_count * KIND
+                void strings.copy(line + 1, kind)
+                void strings.ncopy(line + equals + 1, kind + 4, 15)
+                kinds_count++
+            }
+            return
+        }
         ubyte i
         for i in 0 to len(keys) - 1 {
             if strings.compare(line, keys[i]) == 0
@@ -651,6 +689,15 @@ config {
             for i in 0 to project.count - 1 {
                 put("file=")
                 put(project.name_of(i))
+                put("\n")
+            }
+        }
+        if kinds_count != 0 {
+            for i in 0 to kinds_count - 1 {
+                put(".")
+                put(kinds + i * KIND)
+                put("=")
+                put(kinds + i * KIND + 4)
                 put("\n")
             }
         }
@@ -901,6 +948,7 @@ build {
         ; the project (the main file's name without its ending), a 0, the
         ; target
         void strings.copy(if main.main_file[0] != 0 main.main_file else main.name, project_name)
+        uword target = config.target_of(project_name)
         ubyte dot
         bool found
         dot, found = strings.rfind(project_name, '.')
@@ -908,7 +956,7 @@ build {
             project_name[dot] = 0
         ubyte length = strings.copy(project_name, payload)
         length++
-        length += strings.copy(main.target, payload + length)
+        length += strings.copy(target, payload + length)
         if not send(REC_PROJECT, length)
             return false
 
@@ -1260,6 +1308,55 @@ search {
     sub find_ask() {
         if ask("find: ", &&find_text, len(find_text) + 1) and find_text[0] != 0
             find()
+    }
+
+    ; Replace: asks for the two texts and goes from the cursor to the
+    ; text's end.  At each place it asks: y replaces it, n leaves it, a
+    ; replaces it and all that follow, any other key ends.  Small and
+    ; capital letters are the same, as for Find.  Undo takes all of it
+    ; back at once.
+    str replace_text = "\x00" + "?" * (uilib.EDIT_FIND_MAX - 1)
+    sub replace() {
+        if not ask("find: ", &&find_text, len(find_text) + 1) or find_text[0] == 0
+            return
+        if not ask("with: ", &&replace_text, len(replace_text) + 1)
+            return
+        uword count = 0
+        bool all = false
+        bool here = true
+        bool seen = false
+        if uilib.edit_find_set(find_text, true) {
+            while uilib.edit_find_on(here) {
+                seen = true
+                here = false
+                if not all {
+                    uilib.edit_show(&&main.view)
+                    uilib.edit_draw(&&main.view, &&main.style)
+                    main.message("replace? y/n, a: all")
+                    ubyte key = uilib.fold_case(uilib.getkey())
+                    if key == 'n'
+                        continue
+                    if key == 'a'
+                        all = true
+                    else if key != 'y'
+                        break
+                }
+                if not uilib.edit_replace(replace_text)
+                    break                   ; the text is full
+                count++
+                here = true
+            }
+        }
+        if not seen {
+            main.message("not found")
+            return
+        }
+        ; (the next Replace is another change for Undo)
+        uilib.edit_doing = uilib.EDIT_MOVED
+        uilib.edit_full = true
+        void strings.copy(conv.str_uw(count), main.text)
+        void strings.append(main.text, " replaced")
+        main.message(main.text)
     }
 
     ; a page up or down: the cursor goes as many lines as the window

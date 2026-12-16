@@ -1,0 +1,51 @@
+# Edit, Replace: from the cursor to the end, asked at each place, and
+# Undo takes all of it back.  Nothing is built.
+#   SCRIPTS=test/agent/replace.nkctl tools/agenttest.sh c64   (or x16)
+wait agent connected
+line one two one
+line two one two
+line One
+# from the text's start
+key clr
+# (through the menu: the agent has no CTRL on the X16 and the MEGA65)
+key f8 right r
+wait find:
+type one
+key return
+wait with:
+type three
+key return
+# the first: yes; the second: no; the third, and all that follow
+wait replace?
+key y
+wait replace?
+key n
+wait replace?
+key a
+expect 3 replaced
+screen
+expect three two one
+expect two three two
+absent One
+# Undo: as it was
+key f8 right u
+expect one two one
+expect two one two
+expect One
+absent three
+# with nothing: the places are taken out
+key clr
+key f8 right r
+wait find:
+key return
+wait with:
+# (the field has the last text, the cursor at its end)
+key del del del del del
+key return
+wait replace?
+key a
+expect 4 replaced
+screen
+absent one
+absent three
+expect two  two

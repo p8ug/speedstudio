@@ -38,19 +38,27 @@
 
 ; nk's own commands, menus and the status line
 %overlay 1, speedstudio_platform, nk_net, files, config, project, uilib.menu_run, uilib.menu_draw_item, uilib.menubar_run, uilib.shortcut_text, uilib.menubar_title, uilib.menubar_draw, uilib.menu_width, uilib.menu_next, uilib.menubar_find, uilib.menu_item_selectable, uilib.menu_set_shortcuts, uilib.menu_popup, uilib.statusline_draw, uilib.init, uilib.init_platform, uilib_pagemem.init, xpages.make
-; dialogs and message boxes
-%overlay 2, help, uilib.dialog_run, uilib.control_draw, uilib.dialog_next, uilib.control_focus, uilib.control_field, uilib.control_list, uilib.radio_count, uilib.control_focusable, uilib.control_key, uilib.dialog_hotkey, uilib.dialog_undo, uilib.dialog_default, uilib.msg_box, uilib.ask_save_changes, uilib.ask_replace, uilib.button_width
+; dialogs and message boxes (and the control agent of the builds for tests)
+%overlay 2, agent, help, uilib.dialog_run, uilib.control_draw, uilib.dialog_next, uilib.control_focus, uilib.control_field, uilib.control_list, uilib.radio_count, uilib.control_focusable, uilib.control_key, uilib.dialog_hotkey, uilib.dialog_undo, uilib.dialog_default, uilib.msg_box, uilib.ask_save_changes, uilib.ask_replace, uilib.button_width
 ; input fields, lists, the file picker, the log and its view
 %overlay 3, uilib.input_key, uilib.input_draw, uilib.input_command, uilib.input_swap_undo, uilib.input_insert, uilib.clipboard_put, uilib.input_delete, uilib.input_start, uilib.input_delete_selection, uilib.input_changing, uilib.input_selection, uilib.input_run, uilib.input_step, uilib.widget_open, uilib.list_run, uilib.list_open, uilib.list_step, uilib.list_close, uilib.list_key, uilib.list_draw, uilib.drive_choose, uilib.file_save, uilib.files_read, uilib.file_pick, uilib.save_files, uilib.textbuf_drop, uilib.textview_run, uilib.textview_open, uilib.textview_step, uilib.textview_close, uilib.text_view_use, uilib.text_view_keep, uilib.textview_draw, uilib.textbuf_add, uilib.textbuf_append, uilib.text_byte, uilib.textbuf_open, uilib.text_write, uilib.text_line_next, uilib.text_line_prev, uilib.textview_down, uilib.textview_end, uilib.textview_up, uilib.textbuf_line, uilib.text_has_lines, uilib.text_cache_drop, uilib.textbuf_clear, uilib.text_use; building: the protocol (and the network's driver: nk_net.p8 says where)
 %overlay 4, build, wire
 ; the stream of banked RAM for the built files, xmem's regions (its
-; copies are in xdev, in main memory), the control agent, and Find, Go
+; copies are in xdev, in main memory), and Find, Go
 ; to line and the build's errors (search; the store's part of them is in
 ; main memory), and drawing a window.  (Not conv:
 ; the library's assembly, txt.print_uw, jumps into it.)
-%overlay 5, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, xstream, uilib.write_file_open, uilib.draw_text, xmem, agent, search, uilib.edit_find, uilib.edit_find_forward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib.edit_find_backward
+%overlay 5, uilib.window, uilib.window_title, uilib.window_outline, uilib.window_shadow, uilib.window_clear, xstream, uilib.list_files_far, uilib.write_file_open, uilib.draw_text, xmem, search, uilib.edit_find, uilib.edit_find_set, uilib.edit_find_on, uilib.edit_replace, uilib.edit_find_forward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib.edit_find_backward
 ; the editor's keys and drawing
 %overlay 6, uilib.edit_run, uilib.edit_key, uilib.edit_show, uilib.edit_draw, uilib.edit_draw_row, uilib.save_rect, uilib.restore_rect, uilib.edit_init, uilib.edit_undo, uilib.statusline_command, uilib.key_command, uilib.draw_label, uilib.write_file_close, uilib.save_rect_copy, uilib.restore_rect_copy, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib_highlight.sync, uilib.edit_hl_follow
+; main's own subroutines that are not called all the time (from
+; "p8analyze overlays --suggest".  What it would move of the page store,
+; of diskio and of the files' reading is left in main memory, see above;
+; with xdev's and the keyboard's start in overlay 1 as well nk did not
+; start)
+%overlay 1, main.colours
+%overlay 3, main.log_line, main.show_log
+%overlay 5, main.message, main.reopen
 
 speedstudio_platform {
     %option ignore_unused
