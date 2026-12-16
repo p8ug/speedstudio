@@ -231,6 +231,10 @@ test-subdir-x16: build build/cx16-agent/speedstudio.prg build/subdirlauncher.prg
 test-subdir-c64: build build/c64-agent/speedstudio.prg
 	tools/subdirtest64.sh
 
+# Run, and the way back by the restart record (tools/restarttest.sh)
+test-restart-c64: build build/c64-agent/speedstudio.prg
+	tools/restarttest.sh
+
 test-fresh: $(DISK)
 	-$(C64U) drives unmount a
 	$(C64U) fs upload $(DISK) $(TEST_DISK)

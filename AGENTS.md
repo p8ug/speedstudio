@@ -63,6 +63,12 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
   - `uilib` (github.com/p8ug/prog8uilib): the text user interface
     library.  `p8lib docs uilib` prints its README; `docs/SPEEDSTUDIO.md` here
     says how nk uses it.
+  - `restart` (github.com/p8ug/prog8restart): the restart record, a
+    loader that a launcher leaves in memory.  SpeedStudio's Run on the
+    C64 starts the built program with it, and a program that ends with
+    `restart.go()` has SpeedStudio loaded again (`make test-restart-c64`,
+    `tools/restarttest.sh`).  The X16 and the MEGA65 have their own
+    launch code still.
   - `args` (github.com/p8ug/prog8args): the arguments of the BASIC
     line that started a program (`RUN:REM a:b`), for nk.
   - `p8lib srcdirs -target c64` prints the directories of the pinned

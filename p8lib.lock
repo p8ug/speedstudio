@@ -5,6 +5,11 @@
       "git": "https://github.com/p8ug/prog8args",
       "requested": {}
     },
+    "restart": {
+      "commit": "9c0c31cf36347146ed9c06a33f7437e39506eef5",
+      "git": "https://github.com/p8ug/prog8restart",
+      "requested": {}
+    },
     "socket": {
       "commit": "a13a5f5bf321b565724d3773a2741016a56a8362",
       "git": "https://github.com/p8ug/prog8socket",

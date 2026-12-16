@@ -1,0 +1,6 @@
+# make test-restart-c64, second part: the program went back by the
+# restart record, and SpeedStudio is here again with the text it had.
+wait back in a moment
+expect back in a moment
+info
+screen

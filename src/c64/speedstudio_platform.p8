@@ -5,6 +5,7 @@
 ;
 %import textio
 %import uilib
+%import restart
 %import p8c_build
 
 ; What is where.  An overlay is 4 KB ($c000-$cfdf); what follows each other
@@ -44,7 +45,7 @@
 ; main memory for each subroutine that is called so)
 %overlay 12, help, files, config, project, speedstudio_platform.turbo, speedstudio_platform.disk_unhook, uilib.drive_choose, main.launch, speedstudio_platform.launch
 ; reading and writing a text's file, with its line ends and character set
-%overlay 13, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first, uilib_charset, wire
+%overlay 13, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first, uilib_charset, wire, restart, restart_platform
 ; the control agent of the builds for tests (src/nk_agent.p8): its
 ; connection and commands; agent_keys, which the editor asks for every
 ; key, stays in main memory
@@ -243,6 +244,8 @@ _fast       php
 
     ; the font, the screen moved for it, and uilib's theme and marks of it
     sub screen_start() {
+        ; (the restart record of a program that did not come back by it)
+        restart.clear()
         disk_hooks(true)
         font.start()
         uilib.SCREEN_RAM = font.SCREEN
@@ -256,100 +259,20 @@ _fast       php
     }
 
     ; Run: leaves nk and starts a program of the disk, as LOAD and RUN
-    ; would.  A piece of code at LAUNCH, where the program does not come
-    ; to lie, puts the machine's screen and vectors back, loads the file
-    ; to its own address and jumps to the number of the SYS in its BASIC
-    ; line.  The machine is reset when there is no such line, when the
-    ; file cannot be loaded, and when the program returns.
-    const uword LAUNCH = $0334
-    const uword LAUNCH_LENGTH = LAUNCH + $b0
-    const uword LAUNCH_DEVICE = LAUNCH + $b1
-    const uword LAUNCH_NAME = LAUNCH + $b2      ; 17 bytes
+    ; would, with the restart library's loader (p8lib: restart; its
+    ; docs/RESTART.md).  The loader stays in the cassette buffer, behind
+    ; the socket library's record of open sockets, as the restart record:
+    ; a program that ends with restart.go() has SpeedStudio loaded and run
+    ; again, which opens the text where it was (nk.conf: open=).  The
+    ; record names one device for both, the program's: SpeedStudio comes
+    ; back only when it was loaded from that drive too.
+    ; A program that ends otherwise ends as it would after LOAD and RUN.
+    str own_name = "speedstudio"
     sub launch(str name, ubyte device) {
-        @(LAUNCH_LENGTH) = strings.copy(name, LAUNCH_NAME)
-        @(LAUNCH_DEVICE) = device
-        %asm {{
-            ldx  #0
--           lda  _code,x
-            sta  p8b_speedstudio_platform.p8c_LAUNCH,x
-            inx
-            cpx  #_end-_start
-            bne  -
-            jmp  p8b_speedstudio_platform.p8c_LAUNCH
-_code       .logical p8b_speedstudio_platform.p8c_LAUNCH
-_start      sei
-            jsr  $ff8a          ; RESTOR: the KERNAL's vectors
-            jsr  $ff84          ; IOINIT: the CIAs, as the KERNAL reads the keyboard
-            jsr  $ff81          ; CINT: the screen
-            cli
-            lda  p8b_speedstudio_platform.p8c_LAUNCH_LENGTH
-            ldx  #<p8b_speedstudio_platform.p8c_LAUNCH_NAME
-            ldy  #>p8b_speedstudio_platform.p8c_LAUNCH_NAME
-            jsr  $ffbd          ; SETNAM
-            lda  #1
-            ldx  p8b_speedstudio_platform.p8c_LAUNCH_DEVICE
-            ldy  #1             ; to the file's own address
-            jsr  $ffba          ; SETLFS
-            lda  #0
-            jsr  $ffd5          ; LOAD
-            bcs  _fail
-
-            ; the BASIC line of the program: SYS and its number
-            lda  $0805
-            cmp  #$9e
-            bne  _fail
-            lda  #0
-            sta  _addr
-            sta  _addr+1
-            tax
-_space      inx
-            lda  $0805,x
-            cmp  #$20
-            beq  _space
-_digit      sec
-            sbc  #$30
-            cmp  #10
-            bcs  _go
-            pha
-            ; ten times what there is, and the digit
-            asl  _addr
-            rol  _addr+1
-            lda  _addr
-            sta  _twice
-            lda  _addr+1
-            sta  _twice+1
-            asl  _addr
-            rol  _addr+1
-            asl  _addr
-            rol  _addr+1
-            clc
-            lda  _addr
-            adc  _twice
-            sta  _addr
-            lda  _addr+1
-            adc  _twice+1
-            sta  _addr+1
-            pla
-            clc
-            adc  _addr
-            sta  _addr
-            bcc  +
-            inc  _addr+1
-+           inx
-            lda  $0805,x
-            jmp  _digit
-_go         lda  _addr
-            ora  _addr+1
-            beq  _fail
-            jsr  _run
-_fail
-            jmp  ($fffc)
-_run        jmp  (_addr)
-_addr       .word 0
-_twice      .word 0
-_end        .cerror _end > p8b_speedstudio_platform.p8c_LAUNCH_LENGTH, "the launch code is too long"
-            .here
-        }}
+        if restart.install(own_name, device)
+            void restart.launch(name)
+        ; (a name too long for the loader: there is no such file)
+        sys.reset_system()
     }
 
     ; a row of the screen, as screen codes (for the control agent)

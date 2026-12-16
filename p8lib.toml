@@ -7,3 +7,4 @@ mega65   = ["src/mega65"]
 socket = "p8ug/prog8socket"
 uilib = "p8ug/prog8uilib"
 args = "p8ug/prog8args"
+restart = "p8ug/prog8restart"

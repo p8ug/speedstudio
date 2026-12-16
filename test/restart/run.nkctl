@@ -1,0 +1,6 @@
+# make test-restart-c64, first part: back.p8 is open (nk.conf: open=);
+# Run builds it and starts it, which ends SpeedStudio and this script
+# ("nk closed the agent's connection").
+wait back in a moment
+expect back in a moment
+key ctrl-r

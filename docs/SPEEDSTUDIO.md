@@ -427,6 +427,35 @@ nk first ran on an X16 on 2026-12-10.
   `|` for them.  Not copied from the ROM's PETSCII font: its place there
   is not a fixed one, and the lines are easily made.
 
+## Run and the restart record
+
+On the C64 (2026-12-15) Run starts the built program with the restart
+library's loader (`speedstudio_platform.launch()`: `restart.install()`
+with SpeedStudio's own name, then `restart.launch()`).  The loader is in
+the cassette buffer from $0349, behind the socket library's record of
+open sockets ($033c, 13 bytes); nk's own launch code before it was copied
+to $0334 and ran over that record.
+
+- A program that ends with `restart.go()` (about 270 bytes) has
+  SpeedStudio loaded and run again, which opens the text at the line it
+  had (nk.conf: `open=`, `line=`, written before Run).  `make
+  test-restart-c64` does that on the C64 Ultimate: `test/restart/back.p8`
+  marks a byte, waits and goes back, and the agent of the second
+  SpeedStudio shows the text.
+- A program that ends otherwise ends as after LOAD and RUN (tried with a
+  `basicsafe` one: its text and READY.).  The record is still there
+  then, valid, until a reset or the next SpeedStudio, which clears it at
+  its start (`screen_start()`): a later program that calls
+  `restart.go()` would load SpeedStudio.
+- The loader runs the program as RUN does, so a BASIC program starts
+  too; nk's own code jumped to the SYS of the first line and reset the
+  machine when the program came back.
+- The record has one device, for the program and for SpeedStudio: it
+  comes back only when it was loaded from the drive the program is on.
+- The X16 and the MEGA65 are not changed: the X16's loader of the
+  library does not set the screen back (SpeedStudio is in ISO with box
+  characters of its own), and the library has no MEGA65 target.
+
 ## The MEGA65
 
 Started 2026-12-14.  `make mega65` builds nk and SpeedStudio in
