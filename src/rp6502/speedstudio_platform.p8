@@ -20,13 +20,16 @@
 ; docs/OVERLAYS.md): diskio stays in main memory.
 ;
 ; The files that come back from a build, and the build's errors, are in
-; XRAM, behind uilib's screen (src/rp6502/xmem.p8).
+; XRAM, in regions of the compiler's xmem, as uilib's screen is.  xmem's
+; catalog (init, reserve and what they call) is used at the start only
+; and is with uilib.init in overlay 2; its copies (stash, fetch, xdev)
+; are in main memory, for the build, the errors and uilib.
 ;
 %import uilib
 %import rp6502_process
 
-%overlay 1, build, wire, socket, xstream, xmem, main.log_line, uilib.textbuf_add, uilib.textbuf_append, uilib.text_write, uilib.textbuf_line
-%overlay 2, uilib.init, main.reopen, uilib.edit_init, uilib.edit_new, uilib.write_file_close, uilib.file_save, uilib.files_read, uilib.file_pick, uilib.save_files, speedstudio_platform.theme_set, uilib.write_file_open, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first
+%overlay 1, build, wire, socket, xstream, main.log_line, uilib.textbuf_add, uilib.textbuf_append, uilib.text_write, uilib.textbuf_line
+%overlay 2, uilib.init, xmem.present, xdev.alternative, xdev.detect, xdev.first, xdev.forced, xdev.pages, xdev.prefers_alternative, xdev.reserved, xmem.init, xmem.reserve, xmem.claim, xmem.pages_of, xmem.long_of, xmem.want, xmem.signed, xmem.read_header, xmem.write_header, xmem.ensure, xmem.load_entry, xmem.store_entry, xmem.lookup, xmem.new_entry, xmem.entry_page, xmem.region_values, xmem.drop_scratch, main.reopen, uilib.edit_init, uilib.edit_new, uilib.write_file_close, uilib.file_save, uilib.files_read, uilib.file_pick, uilib.save_files, speedstudio_platform.theme_set, uilib.write_file_open, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first
 %overlay 3, uilib.dialog_run, uilib.control_draw, uilib.dialog_next, uilib.control_focus, uilib.control_field, uilib.control_list, uilib.radio_count, uilib.control_key, uilib.dialog_hotkey, uilib.dialog_undo, uilib.dialog_default, uilib.msg_box, uilib.ask_save_changes, uilib.ask_replace, uilib.input_revert, uilib.input_key, uilib.input_draw, uilib.input_command, uilib.input_swap_undo, uilib.input_insert, uilib.clipboard_put, uilib.input_delete, uilib.input_start, uilib.input_delete_selection, uilib.input_changing, uilib.input_selection, uilib.input_run, uilib.input_step, uilib.list_run, uilib.list_open, uilib.list_step, uilib.list_key, uilib.list_draw
 %overlay 4, uilib.edit_page, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_hex, highlight_words, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib.edit_hl_follow, uilib.edit_show, uilib.edit_draw, uilib.statusline_command, uilib.edit_column, uilib.edit_draw_row, uilib.edit_key, uilib.edit_note_move, uilib.edit_run, uilib_highlight.sync, uilib.edit_undo
 %overlay 5, uilib.menu_run, uilib.menu_draw_item, uilib.menubar_run, uilib.shortcut_text, uilib.menubar_title, uilib.menubar_draw, uilib.menu_width, uilib.menu_next, uilib.menubar_find, uilib.menu_popup, uilib.statusline_draw
@@ -39,7 +42,8 @@ speedstudio_platform {
     %option ignore_unused
 
     ; the room for the files that come back from a build (build.setup()):
-    ; of XRAM's 64 KB, less uilib's screen and the build's errors
+    ; of XRAM's 64 KB, less xmem's catalog (512 bytes), uilib's screen
+    ; and its config (in pieces of 256 bytes) and the build's errors
     const long OUT_SIZE = 56320
 
     ; the server's target

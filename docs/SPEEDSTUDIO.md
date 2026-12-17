@@ -598,12 +598,16 @@ Started 2026-12-16.  `make rp6502` builds nk and SpeedStudio in
   overlay into another" should have no loop in it), and windows, the
   saved screen, `text_byte`, `read_file_bytes` and the character sets
   are in main memory.
-- **The build's files and errors are in XRAM**: `src/rp6502/xmem.p8` is
-  an xmem of SpeedStudio's own on XRAM ($1400-$feff, behind uilib's
-  screen; regions are only handed out), found before the compiler's,
-  which has none for this machine.  `speedstudio_platform.OUT_SIZE` is
-  the room for the files that come back: 55 KB here, 256 KB elsewhere.
-  It belongs in the compiler's library.
+- **The build's files and errors are in XRAM**, in regions of the
+  compiler's `xmem` (p8p8 0.13.1 on: its catalog of 512 bytes is at XRAM
+  $0000), as uilib's screen is (`screen`, `screen.conf`).  The catalog's
+  code (`xmem.init`, `reserve` and what they call) runs at the start
+  only and is in overlay 2 with `uilib.init`; the copies (`xmem.stash`,
+  `fetch`, `xdev`) are in main memory.  `speedstudio_platform.OUT_SIZE`
+  is the room for the files that come back: 55 KB here, 256 KB
+  elsewhere.  uilib's `USE_XMEM` is off here (`src/uilib_features.p8`):
+  the screen under menus, the log and the file picker's names stay in
+  main memory, and XRAM is left to the built files.
 - **Run** is `rp6502_process.exec()` of the built ROM.  Nothing brings
   SpeedStudio back when the program ends (the restart library has no
   rp6502 target).

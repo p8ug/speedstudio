@@ -4,6 +4,9 @@
 ;
 ; the driver beside the protocol
 %overlay 4, socket
+; (reading NET.CFG switches no bank and loads nothing to $a000: it can be
+; in an overlay, where the rest of socket_calypso_hw cannot)
+%overlay 4, socket_calypso_hw.chosen_file, socket_calypso_hw.hex_word
 
 nk_net {
     %option ignore_unused

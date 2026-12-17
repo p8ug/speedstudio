@@ -856,8 +856,10 @@ build {
     ; at the program's start, before xmem.require(): room for the files
     sub setup() {
         payload = main.io + 3
-        ; (uilib.init() has set up extended memory where it uses it)
-        if not uilib.XMEM
+        ; (uilib.init() has set up extended memory where it uses it: the
+        ; Picocomputer's screen is there in every build, and a second
+        ; init() would drop its regions)
+        if not xmem.present()
             void xmem.init()
         out_ready = xstream.open(&out, "nk_out", OUT_SIZE)
         error_region = xmem.reserve("nk_errors", ERROR_MAX as uword * ERROR_SIZE)
