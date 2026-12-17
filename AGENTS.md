@@ -145,7 +145,7 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     so that nk reads its overlays from the drive, and types the lines
     that change the directory and load nk into BASIC.
   - `make mega65` builds nk and SpeedStudio for the MEGA65 in
-    `build/mega65`; it is not part of `make`.  `XEMU_HOST=<a Linux host
+    `build/mega65` (`make` does too).  `XEMU_HOST=<a Linux host
     with Xemu> make test-nk-xemu` (`tools/m65nktest.sh`) runs nk there,
     with a static address, against nkd here and compares the program it
     wrote; `make test-xemu` (`tools/m65sstest.sh`) does the same with
@@ -170,7 +170,8 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     (`make` and `make disk`, with the p8p8 release it names, p8lib and
     64tass) and keeps the programs as the run's artifact.  A tag
     `v<version>` also makes a release with `speedstudio-<version>.zip`: the C64's
-    programs, overlays and disk, and the X16's two builds.  The
+    programs, overlays and disk, the X16's two builds, the MEGA65's and
+    the Picocomputer's.  The
     machines' tests do not run there.
   - There is no `make check` yet.  For a quick check run `p8c -check` with
     the same `-target` and `-srcdirs` as the Makefile.

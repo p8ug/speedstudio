@@ -314,8 +314,7 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   as `-ovpath //apps/speedstudio`.  Without either option an X16
   program built with the newer p8p8 already looks in the root next and
   then asks for the file's place.  The workflow builds with p8p8
-  0.12.0, which has none of this: raise `P8P8_VERSION` with the first
-  use.
+  0.13.0 since 2026-12-17.
 - A disk image uploaded to the Ultimate is mounted write protected:
   save to one mounted from USB (the tests use `/USB0/nktest.d81`).
 - The Open dialog's letter key goes to the next file with that first
@@ -538,8 +537,8 @@ Started 2026-12-14.  `make mega65` builds nk and SpeedStudio in
   Makefile).  Not run on a real MEGA65 yet.
 - `RUN:REM name` for another nk.conf (the args library) is not tried
   with nk on this machine.
-- **Not in `make` or the workflow:** the p8p8 release the workflow names
-  is older than the MEGA65 driver.
+- **In `make` and the workflow** since p8p8 0.13.0 (2026-12-17), as the
+  Picocomputer's builds are.
 - **nk on a real MEGA65** (2026-12-14): sent with etherload, with a D81
   of the SD card mounted (`etherload -m NKM65.D81 -r build/mega65/nk.prg`;
   `mega65_ftp -c 'put NKM65.D81' -c exit` puts it there, and resets the

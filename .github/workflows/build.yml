@@ -1,7 +1,8 @@
 name: build
 
-# Every push builds SpeedStudio and nk for the C64 and the Commander X16
-# and keeps the programs as the run's artifact.  A tag v<version> also
+# Every push builds SpeedStudio and nk for the C64, the Commander X16,
+# the MEGA65 and the Picocomputer 6502 and keeps the programs as the
+# run's artifact.  A tag v<version> also
 # makes a release with them in speedstudio-<version>.zip, and the ZIP's
 # SHA-256.
 on:
@@ -13,7 +14,7 @@ permissions:
 
 env:
   # the p8p8 release that builds them (github.com/gillham/p8p8)
-  P8P8_VERSION: "0.12.0"
+  P8P8_VERSION: "0.13.0"
 
 jobs:
   build:
@@ -55,10 +56,12 @@ jobs:
           esac
           echo "VERSION=$version" >> "$GITHUB_ENV"
           folder="dist/speedstudio-$version"
-          mkdir -p "$folder/c64" "$folder/x16-calypso" "$folder/x16-serial"
+          mkdir -p "$folder/c64" "$folder/x16-calypso" "$folder/x16-serial" "$folder/mega65" "$folder/rp6502"
           cp build/c64/speedstudio.prg build/c64/speedstudio.non build/c64/nk.prg build/speedstudio.d81 "$folder/c64/"
           cp build/cx16/speedstudio.prg build/cx16/speedstudio.non build/cx16/nk.prg "$folder/x16-calypso/"
           cp build/cx16zi/speedstudio.prg build/cx16zi/speedstudio.non build/cx16zi/nk.prg "$folder/x16-serial/"
+          cp build/mega65/speedstudio.prg build/mega65/speedstudio.non build/mega65/nk.prg "$folder/mega65/"
+          cp build/rp6502/speedstudio.rp6502 build/rp6502/nk.rp6502 "$folder/rp6502/"
           cp README.md "$folder/"
           [ ! -f LICENSE ] || cp LICENSE "$folder/"
           ls -lR "$folder"

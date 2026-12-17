@@ -57,7 +57,7 @@ define build
 	$(PCC) $(PCCARGS) -meminfo -target $(1) $(2) -srcdirs "$(3)$$dirs" -o $@ $<
 endef
 
-all: build $(PROGS)
+all: build $(PROGS) mega65 rp6502
 
 build:
 	$(MD) build
@@ -90,10 +90,8 @@ build/cx16zi/nk.prg: src/nk.p8 $(SRCS_CX16ZI)
 	$(call build,cx16,$(X16_ENCODING),src/cx16zi:)
 
 # The MEGA65 (its Ethernet, with mega-ip: the socket library's ETHML.BIN
-# has to be on the SD card), with "make mega65", not with
-# "make", as the p8p8 release that the workflow names is older than the
-# socket library's MEGA65 driver.  It asks the server for C64 programs
-# (GO64) unless nk.conf has target=.
+# has to be on the SD card): "make mega65", and part of "make".  It asks
+# the server for C64 programs (GO64) unless nk.conf has target=.
 SRCS_MEGA65 = $(SRCS) $(wildcard src/mega65/*)
 
 .PHONY: mega65 test test-nk-xemu test-xemu test-agent-xemu
@@ -130,8 +128,8 @@ build/mega65-xemu-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) test/
 	$(call build,mega65,,$(CURDIR)/test/agent:build/mega65-xemu:)
 
 # The Picocomputer 6502 (a RIA W: Wi-Fi, the socket library's modems):
-# nk and SpeedStudio, with "make rp6502" (as the MEGA65: not with
-# "make").  They ask the server for rp6502p8c.  SpeedStudio's overlays
+# nk and SpeedStudio: "make rp6502", and part of "make".  They ask the
+# server for rp6502p8c.  SpeedStudio's overlays
 # are files inside its ROM file.
 SRCS_RP6502 = $(SRCS) $(wildcard src/rp6502/*)
 
