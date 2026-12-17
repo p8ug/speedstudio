@@ -706,3 +706,92 @@ and the X16 had:
 The agent's keys do not reach the selection on the C64 (it is the
 scanner's left shift), so no script checks it there.
 
+
+## The built-in assembler (a test build)
+
+Started 2026-12-17: `make rp6502-asm` builds
+`build/rp6502-asm/speedstudio.rp6502`, SpeedStudio for the Picocomputer
+6502 with the p8asm library (a 6502 and 65C02 assembler for 64tass's
+syntax) in it.  Build (and Run) of a source whose target is `local` assembles
+it on the machine, with no server: `target=local` in nk.conf (the
+settings' Target) for every build, or a line for an ending,
+`.asm=local`, which leaves the other sources to nkd (the lines that
+choose a target by the main file's ending).  A build without the
+assembler sends such a target to the server, which does not know it.  The ordinary builds have none of it:
+`src/nk_asm.p8` is an empty module there, and the test build's
+directory `test/asm` comes first in its `-srcdirs`, with the module
+itself and p8asm's two replaceable ones.
+
+- **`nk_asm`** (`test/asm/nk_asm.p8`): `wants()` says whether the build
+  is the assembler's (the main file's name, or the text's), `session()`
+  runs it in place of `build.session()`, and `write_rom()` writes the
+  program as a ROM file of the source's name (`hello.asm` gives
+  `hello.rp6502`): chunks of 512 bytes, each behind its line `$address
+  $length $crc`, and the reset vector, which is the program's first
+  address.  The 65C02's instructions are on from the start.
+- **`p8asm_io`**: the file that is open in the editor is read from the
+  editor's store (`uilib_store.chunk_read()`: Build has saved it, so it
+  is the disk's), any other (an included file, the main file when it
+  is not the text) from the disk.  An error is a line of the log
+  (`name:line: message`) and one of the build's errors, so the first is
+  on the message row with the cursor in its line, and the others come
+  with the key for the next error.
+- **`p8asm_out`**: the bytes go to the build's stream in XRAM
+  (`nk_out`, 14 KB: the largest program), written to the region itself
+  from main memory.
+- **Memory**: the assembler is 21 KB of code in three overlays (8, 9,
+  10) with its texts (p8asm f2e4fd5: its blocks have `%option
+  overlay_data`, which took 2.3 KB of messages and directives' names
+  out of main memory; a message travels as a copy in `p8asm_line`,
+  which stays in main memory), and in main memory its variables
+  (1.8 KB), the instructions' table, the names' table and what all
+  overlays call (7 KB), and the heap for the names (`nk_asm.HEAP`, 3328
+  bytes: about 145 names of eight characters; "no memory left for
+  names" beyond).  For that the test build has uilib's saved screens
+  and the log in XRAM (`test/asm/uilib_features.p8`: `USE_XMEM`), nine
+  pages fewer for the text (31 of 1 KB, `nk_asm.XRAM_PAGES`), a log of
+  2 KB, and more of SpeedStudio in overlays (the list is in
+  `nk_asm.p8`).  3.2 KB of main memory are left: three page slots for
+  the editor, where the ordinary build has four.
+- **Overlays and speed**: a call into another overlay reads it from the
+  ROM file, and reads the caller's again afterwards: 12 ms each here.
+  The pass's loop over the lines is in the overlay with the statement,
+  the operand, the expressions, the directives' choice and `.byte`,
+  `.word`, `.text`: called from main memory with `assemble`'s overlay
+  waiting above it, every line read both (24 ms a line and pass).  As
+  it is, 500 lines of code or data take 1.7 to 2 seconds for their two
+  passes (in the emulator: 1.7 ms a line and pass); a line with `.if`,
+  a macro, a block, `.include` or `.fill` reads two overlays.
+- **What must not be in an overlay** (found 2026-12-17, with a cursor
+  key that took 0.2 s and more the further down the text): the store's
+  `find_next`, which looks like Find's and is the scanner for line
+  ends, called for every line by `line_offset` and `line_number` in
+  main memory while the editor's overlay waits.  `p8analyze overlays
+  build/rp6502-asm/speedstudio.asm` (the build writes the map) lists
+  the calls that cross and what only one overlay calls; its "free
+  moves" are where the room came from instead.  A script that times
+  keys in frames in the emulator showed it at once; uictl's waits hide
+  it.  Since then `uilib.edit_place` is in the editor's overlay in both
+  builds (a key with shift read two overlays for it).  A page of text
+  is drawn in 12 frames (9 without the colours), and a window that
+  closes takes 20: that is drawing, not overlays.
+- **Tests**: `make test-rp6502-asm` (`tools/rpasmtest.sh`,
+  `tools/rpasmtest.py`, which fills the emulator's directory before
+  uictl starts it and times a wait in frames): `test/asm/src` and three
+  generated sources of 500 lines are built with F5 in `rp6502-emu`, the
+  programs must be 64tass's (`--mw65c02`), `hello.rp6502` must print
+  its line, and `wrong.asm` must give its errors.  `tools/rpasmtest.sh
+  hw` (with `RP6502_HOST`, `RP6502_KEY`, `RP6502_PY`) does hello on a
+  machine, in the directory `nkasm`: assembled and run there
+  2026-12-17.
+- **XRAM and the other build**: the test build's text region is
+  smaller than the ordinary build's, and a kept region keeps its size.
+  So SpeedStudio on this machine gives back an `nk_text` of another
+  size at its start (`speedstudio_platform.load_setup()`), in both
+  builds.
+- **What would help**: names in extended memory (the library's next
+  step) would take the heap's limit away, and make the Commander X16
+  the natural machine for it (its overlays cost nothing to call, but
+  2 KB of main memory are free there).  Not done: the program's
+  addresses or a list of labels in the log, `.binary` tried, an option
+  for the 6502 alone, a Commodore's `.prg` as output.

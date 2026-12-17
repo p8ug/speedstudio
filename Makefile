@@ -139,6 +139,18 @@ rp6502: build/rp6502/nk.rp6502 build/rp6502/speedstudio.rp6502
 build/rp6502/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502)
 	$(call build,rp6502,,)
 
+# a test build with an assembler of its own (the p8asm library;
+# test/asm/nk_asm.p8): "make rp6502-asm".  Build assembles a source whose
+# name ends in .asm or .s on the machine, without the server.
+# "make test-rp6502-asm" (tools/rpasmtest.sh) builds sources with it in
+# rp6502-emu and compares the programs with 64tass's.
+.PHONY: rp6502-asm test-rp6502-asm
+rp6502-asm: build/rp6502-asm/speedstudio.rp6502
+test-rp6502-asm: build/rp6502-asm/speedstudio.rp6502
+	@tools/rpasmtest.sh
+build/rp6502-asm/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502) $(wildcard test/asm/*.p8)
+	$(call build,rp6502,-map,$(CURDIR)/test/asm:)
+
 # SpeedStudio in the emulator, typed into by uilib's uictl
 # (tools/rpsstest.sh; SCRIPT=test/rp6502/edit.uictl), and on a machine,
 # a build against nkd here (tools/rpsstest.sh hw; RP6502_HOST ...)

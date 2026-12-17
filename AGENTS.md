@@ -73,6 +73,8 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     launch code still.
   - `args` (github.com/p8ug/prog8args): the arguments of the BASIC
     line that started a program (`RUN:REM a:b`), for nk.
+  - `p8asm` (github.com/p8ug/p8asm): a 6502 and 65C02 assembler as a
+    module, in the test build with the built-in assembler only.
   - `p8lib srcdirs -target c64` prints the directories of the pinned
     clones (under `~/.local/share/p8lib/clones/`); each clone is the
     whole repository, so a library's `docs/` and `README.md` are next to
@@ -161,6 +163,14 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     make test-nk-rp6502` / `make test-rp6502` (`tools/rpnktest.sh`,
     `tools/rpsstest.sh hw`) on a machine against nkd here.
     `docs/SPEEDSTUDIO.md`, "The Picocomputer 6502".
+  - `make rp6502-asm` builds a test version of SpeedStudio for the
+    Picocomputer with an assembler of its own (the p8asm library;
+    `test/asm`, `build/rp6502-asm`): Build assembles a source whose target
+    is `local` (nk.conf: `target=local`, or `.asm=local`) on the
+    machine, without the server.  `make
+    test-rp6502-asm` (`tools/rpasmtest.sh`; `hw` for a machine) builds
+    sources in the emulator and compares the programs with 64tass's.
+    `docs/SPEEDSTUDIO.md`, "The built-in assembler".
   - `make test-lang-c64` (`tools/langtest.sh`) builds and runs C and
     assembler sources through SpeedStudio on the C64 Ultimate, with the
     toolchains nkd finds (cl65, oscar64, 64tass, tmpx, acme), and

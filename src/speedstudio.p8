@@ -39,6 +39,7 @@
 %import xstream
 %import nk_features
 %import nk_agent
+%import nk_asm
 %import speedstudio_platform
 
 main {
@@ -148,7 +149,8 @@ main {
 
     ; the build log: in extended memory where the build has it
     const uword LOG_SIZE = 1024
-    const uword XLOG_SIZE = 16384
+    ; (a build with the assembler on the Picocomputer has XRAM for less)
+    const uword XLOG_SIZE = if nk_asm.AVAILABLE 2048 else 16384
     uilib.TextBuffer log = [memory("nk_log", if uilib.XMEM 1 else LOG_SIZE, 1), LOG_SIZE, 0, 0]
     uilib.TextView log_view = [&&log, "Log", 0, 1, 0, 0, 0, 0, false]
 
@@ -882,12 +884,17 @@ build {
         status = STATUS_NONE
         xstream.clear(&out)
 
-        bool done = session()
+        ; (a test build has an assembler of its own for .asm: src/nk_asm.p8)
+        bool done
+        if nk_asm.AVAILABLE and nk_asm.wants()
+            done = nk_asm.session()
+        else
+            done = session()
         if connected {
             void socket.close(fd)
             connected = false
         }
-        if done and status == STATUS_OK {
+        if done and status == STATUS_OK and not (nk_asm.AVAILABLE and nk_asm.local) {
             ubyte i
             for i in 0 to out_count - 1 {
                 if out_count != 0 and not write_output(i)

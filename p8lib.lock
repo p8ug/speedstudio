@@ -5,13 +5,18 @@
       "git": "https://github.com/p8ug/prog8args",
       "requested": {}
     },
+    "p8asm": {
+      "commit": "f2e4fd55fb44b95937ca1c58f0a23e4946f3ed55",
+      "git": "https://github.com/p8ug/p8asm",
+      "requested": {}
+    },
     "restart": {
       "commit": "9c0c31cf36347146ed9c06a33f7437e39506eef5",
       "git": "https://github.com/p8ug/prog8restart",
       "requested": {}
     },
     "socket": {
-      "commit": "cfe7b34b5f4c4e09c61538f445c5544b3c321f8f",
+      "commit": "944277ba9db7a284484007e7dd357da34e9d55f1",
       "git": "https://github.com/p8ug/prog8socket",
       "requested": {}
     },
