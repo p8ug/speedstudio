@@ -569,8 +569,16 @@ Started 2026-12-14.  `make mega65` builds nk and SpeedStudio in
 - **Not done:** Run (it resets the machine: see `launch()` there); the
   Keys window says "c=" for the MEGA key; CTRL-S does not reach a
   program on this machine (F3 saves); Find, the project's list, the file
-  picker, a large text and undo are not tried; nothing of SpeedStudio is
-  seen on a real MEGA65.
+  picker, a large text and undo are not tried.
+- **On a real MEGA65 with mega-ip's three connections** (2026-12-16;
+  `ETHML.BIN` on the SD card): nk built against nkd (`etherload -m
+  NKM65.D81 -r build/mega65/nk.prg`), and SpeedStudio's build with the
+  agent (`build/mega65-agent`, its `speedstudio.non` and `nk.conf` in
+  `SSM65.D81`, put there with `mega65_ftp`) ran `build.nkctl`,
+  `search.nkctl`, `replace.nkctl`, `project.nkctl` and `help.nkctl`
+  through `nkctl.py`.  etherload resets the machine as it loads, as
+  `mega65_ftp ... -c exit` does.  The files written to the D81 were not
+  fetched and compared.
 
 ## The Picocomputer 6502
 
