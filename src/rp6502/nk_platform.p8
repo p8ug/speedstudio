@@ -3,7 +3,7 @@
 ; (load nk other.conf), the console is ASCII as it is, and the files are
 ; those of the current directory.
 ;
-%import rp6502_process
+%import args
 
 nk_platform {
     %option ignore_unused
@@ -15,8 +15,8 @@ nk_platform {
 
     ; the settings file named behind the program, 0: none
     sub conf_arg() -> uword {
-        if rp6502_process.args() > 1
-            return rp6502_process.arg(1)
+        if args.parse() and args.argc != 0 and @(args.argv[0]) != 0
+            return args.argv[0]
         return 0
     }
 

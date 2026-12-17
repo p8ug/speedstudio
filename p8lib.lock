@@ -1,7 +1,7 @@
 {
   "libraries": {
     "args": {
-      "commit": "1b4b03f53f40c2cb430fdb2ed855687b52d15813",
+      "commit": "8132b61c08f76ae1290434baaf0e5e1f057d0755",
       "git": "https://github.com/p8ug/prog8args",
       "requested": {}
     },
