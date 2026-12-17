@@ -1,5 +1,5 @@
 ; nk's copy of uilib's switches, for both machines: as uilib's own (at
-; ace6320; it has to have every constant of that file), with half the
+; b79b75d; it has to have every constant of that file), with half the
 ; file picker's buffer, for the room in main memory.
 %import xmem
 %import keyboard
@@ -63,6 +63,18 @@ uilib_features {
     ; (nk: the C64 has that font; the X16 is in ISO, where the other
     ; character set is a real PETSCII file's)
     const bool CHARSET_OSCII = sys.target == 64
+
+    ; the editor's Tab inserts spaces to the next stop, every this many
+    ; columns, and shift-Tab deletes them back to the stop before
+    ; (uilib_edit); 0 leaves Tab to the program (edit_run() returns it)
+    const ubyte EDIT_TAB_WIDTH = 4
+
+    ; the editor's selection: shift with the cursor keys selects (where
+    ; the platform's SHIFT_SELECTS: on the C64 with USE_KEYBOARD, left
+    ; shift), typing or DEL replaces it, and the program has
+    ; edit_selection(), edit_select(), edit_delete_selection() and
+    ; edit_insert() for its clipboard (uilib_edit)
+    const bool USE_EDIT_SELECT = sys.target != 20 and sys.target != 32
 
     ; getkey() calls the program's uilib.idle_routine while it waits
     ; for a key (a program that reads the keys itself uses pollkey()):

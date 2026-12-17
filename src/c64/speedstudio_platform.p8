@@ -56,6 +56,13 @@
 ; editor's drawing of the window (the rows themselves are drawn in the
 ; main program), the colours' setting, and the saved screens
 %overlay 14, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, speedstudio_platform.theme_set, uilib_highlight.use, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib.edit_hl_follow, uilib.edit_show, uilib.edit_draw, uilib.key_command, uilib.command_letter, uilib.statusline_command
+; the editor's selection (shift with the cursor keys, uilib b79b75d):
+; asked for every key, so each key costs this overlay's copy and the
+; highlighter's after it; the main program has no room for it.  With it
+; what is called now and then and found no room elsewhere: the file
+; picker's reading of the directory, a widget's window, the editor's
+; start.
+%overlay 15, uilib.edit_select_key, uilib.edit_cut_selection, uilib.list_files_far, uilib.widget_window_open, uilib.edit_new, uilib.edit_init, uilib.write_file_close, uilib_store.count_lines, uilib_store.set_text_max, strings.pattern_match
 speedstudio_platform {
     %option ignore_unused
 
@@ -259,6 +266,9 @@ _fast       php
     sub screen_stop() {
         disk_unhook()
         font.stop()
+        ; (the screen that comes back is the one from before the font's:
+        ; it still says "loading...")
+        txt.clear_screen()
     }
 
     ; Run: leaves nk and starts a program of the disk, as LOAD and RUN

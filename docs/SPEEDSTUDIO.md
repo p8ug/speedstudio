@@ -128,7 +128,7 @@ later one comes with `p8lib update`.
 
 - **C64**: the main program ends at $a5ff ($abff in the agent's build,
   which is the most it may be), below the font at $b000; the pages
-  between are the text's cache.  Fourteen overlays of 4064 bytes (`src/c64/speedstudio_platform.p8` has the
+  between are the text's cache.  Fifteen overlays of 4064 bytes (`src/c64/speedstudio_platform.p8` has the
   list and says what is in each), 47 KB in `speedstudio.non`.
 - **X16**: six overlays (RAM banks 1 to 6, 8 KB each;
   `src/cx16/speedstudio_platform.p8`).  About 2.4 KB of main memory are left
@@ -661,3 +661,32 @@ its own code for the X16's keys is gone.  `test/agent/page.nkctl` (C64,
 X16).  The update put the C64's build with the agent at $abff and left
 the X16's 702 bytes, with which it does not start; with `edit_page` in
 the overlays of `search` they are as before ($aaff, 1214).
+
+## Selection and Tab in the editor
+
+uilib b79b75d has both in the editor itself (`uilib_features.p8` here:
+`USE_EDIT_SELECT`, `EDIT_TAB_WIDTH` 4).  Shift with the cursor keys,
+Home, End and the page keys selects (on the C64 the left shift, with the
+keyboard's scanner), typing or DEL replaces the selection, Tab goes to
+the next stop of four columns and shift-Tab back.  SpeedStudio has no
+clipboard for the text yet: uilib's `edit_selection()`, `edit_select()`,
+`edit_delete_selection()` and `edit_insert()` are there for one.
+
+It took about 1 KB of main memory on every machine, more than the C64
+and the X16 had:
+
+- **C64**: a new overlay 15 has `edit_select_key` and
+  `edit_cut_selection` (asked for every key: the key costs that
+  overlay's copy from the REU and the highlighter's after it), and what
+  is called now and then: the file picker's reading of the directory, a
+  widget's window, the editor's start.  (Not xmem's catalog: the
+  overlays' loader needs it, and the program stays at "loading...".)
+  Main ends at $a8ff, $abff with the agent.
+- **X16**: the two are in overlay 2 with `widget_window_open`, and
+  `list_far` in overlay 3: 2048 bytes are left, 1214 with the agent.
+- **MEGA65** and the **Picocomputer** keep it in main memory (2751 and
+  18915 bytes left).
+
+The agent's keys do not reach the selection on the C64 (it is the
+scanner's left shift), so no script checks it there.
+
