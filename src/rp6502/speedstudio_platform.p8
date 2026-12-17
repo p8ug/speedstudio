@@ -44,7 +44,9 @@ speedstudio_platform {
     ; the room for the files that come back from a build (build.setup()):
     ; of XRAM's 64 KB, less xmem's catalog (512 bytes), uilib's screen
     ; and its config (in pieces of 256 bytes) and the build's errors
-    const long OUT_SIZE = 56320
+    const long OUT_SIZE = 14336
+    ; the text's pages of 1 KB in XRAM (the page store: text, undo, yank)
+    const ubyte TEXT_PAGES = 40
 
     ; the server's target
     const uword TARGET = "rp6502p8c"
@@ -52,11 +54,16 @@ speedstudio_platform {
     const ubyte CHARSET = 0
 
     ; first thing in start(): nothing (the files are the current
-    ; directory's)
+    ; directory's).  XRAM is not cleared between programs, and what
+    ; another program kept there (xmem.keep()) is left alone: SpeedStudio
+    ; finds its own text region again ("nk_text"), and says that there
+    ; is no memory when others have left too little.
     sub load_setup() {
     }
 
     sub text_setup() {
+        uilib_pagemem.region_name = "nk_text"
+        uilib_pagemem.pages_wanted = TEXT_PAGES
     }
 
     ; where the memory for the text ends: the overlays' window

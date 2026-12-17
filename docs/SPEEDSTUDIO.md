@@ -598,16 +598,32 @@ Started 2026-12-16.  `make rp6502` builds nk and SpeedStudio in
   overlay into another" should have no loop in it), and windows, the
   saved screen, `text_byte`, `read_file_bytes` and the character sets
   are in main memory.
-- **The build's files and errors are in XRAM**, in regions of the
-  compiler's `xmem` (p8p8 0.13.1 on: its catalog of 512 bytes is at XRAM
-  $0000), as uilib's screen is (`screen`, `screen.conf`).  The catalog's
-  code (`xmem.init`, `reserve` and what they call) runs at the start
-  only and is in overlay 2 with `uilib.init`; the copies (`xmem.stash`,
-  `fetch`, `xdev`) are in main memory.  `speedstudio_platform.OUT_SIZE`
-  is the room for the files that come back: 55 KB here, 256 KB
-  elsewhere.  uilib's `USE_XMEM` is off here (`src/uilib_features.p8`):
-  the screen under menus, the log and the file picker's names stay in
-  main memory, and XRAM is left to the built files.
+- **The text is in XRAM**: uilib's page store
+  (`src/rp6502/uilib_editstore.p8`), 40 pages of 1 KB in xmem's region
+  `nk_text` (`speedstudio_platform.TEXT_PAGES`: the text, the undo log
+  and the yank buffer share them), with four pages of main memory for
+  the ones in use.  A text of 29 KB opens in half a second and Go to
+  line 900 takes as long; `tools/rpbench.sh` (and `hw`) times the store
+  against the gap buffer: 200 keys in the middle of 36 KB take 16 frames,
+  the same in the emulator and on the machine.  `tools/rpsamples.py`
+  writes larger sources and a project of three files to try it with.
+- **The build's files and errors are in XRAM** too, in regions of the
+  compiler's `xmem` (p8p8 0.13.1 on), as uilib's screen is (`screen`,
+  `screen.conf`).  `speedstudio_platform.OUT_SIZE` is the room for the
+  files that come back: 14 KB here (256 KB elsewhere), which a larger
+  program does not fit in; writing them to the disk as they come would
+  take the limit away.  The catalog's code (`xmem.init`, `reserve` and
+  what they call) runs at the start only and is in overlay 2 with
+  `uilib.init`; the copies are in main memory.  uilib's `USE_XMEM` is
+  off (`src/uilib_features.p8`): the screen under menus, the log and the
+  file picker's names stay in main memory.
+- **XRAM is not cleared between programs**, and SpeedStudio leaves
+  what others keep there alone (a tool it starts could find the text):
+  it finds its own `nk_text` again, and says "no memory for the text"
+  when another program's kept regions leave too little.  The text is
+  not recovered after a crash yet: the page store has p8vi's recovery
+  (`sync()`, `recover()`, `clean()`, two header slots), which uilib's
+  `uilib_pagemem` turns off (`persistent` false).
 - **Run** is `rp6502_process.exec()` of the built ROM.  Nothing brings
   SpeedStudio back when the program ends (the restart library has no
   rp6502 target).
