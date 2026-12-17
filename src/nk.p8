@@ -7,6 +7,7 @@
 ;   LOAD"NK",8
 ;   RUN                     nk.conf of the drive nk was loaded from
 ;   RUN:REM other.conf      another settings file
+;   load nk.rp6502 other.conf     the same on the Picocomputer 6502
 ;
 ; nk.conf is SpeedStudio's: host=, port=, client=, target=, main= (the
 ; main file, which has to be named) and a line file=name for each other
@@ -19,7 +20,8 @@
 ; screen to ISO and leaves it so.
 ;
 ; One program without overlays, uilib or extended memory, for the C64
-; (C64 Ultimate) and the Commander X16.  The protocol's code is a copy
+; (C64 Ultimate), the Commander X16, the MEGA65 and the Picocomputer
+; 6502 (nk_platform has what is the machine's own).  The protocol's code is a copy
 ; of the block build of speedstudio.p8: the two share too little to be
 ; worth one module.  What comes back is written to the disk as it
 ; comes, with the connection open.
@@ -29,7 +31,7 @@
 %import strings
 %import conv
 %import diskio
-%import args
+%import nk_platform
 %import socket_platform
 
 main {
@@ -49,8 +51,9 @@ main {
     const uword PIECE = 512         ; the most bytes of a record's payload
     const ubyte STATUS_OK = 0
     ; the program is ISO: built with -encoding iso, on the X16, as
-    ; SpeedStudio is there, whose nk.conf is ISO then
-    const bool ISO = sys.target == 16 and 'a' == $61
+    ; SpeedStudio is there, whose nk.conf is ISO then (and on the
+    ; Picocomputer 6502, which has nothing else)
+    const bool ISO = 'a' == $61
     ; the character set, for the server: ISO, or PETSCII (the machine's
     ; own font shows the lines that come back)
     const ubyte CHARSET = if ISO 0 else 1
@@ -65,9 +68,6 @@ main {
     const uword SPEED = $d031
     const ubyte FASTEST = 15
     ubyte speed_before
-
-    ; where the KERNAL keeps the device the program was loaded from
-    const uword LOAD_DEVICE = if sys.target == 16 $0292 else $ba
 
     const ubyte FILES_MAX = 8
     const ubyte NAME = 17           ; a file's name and its 0
@@ -96,12 +96,9 @@ main {
     sub start() {
         ; (first: the arguments are in BASIC's input buffer)
         void strings.copy("nk.conf", conf)
-        if args.parse() and args.argc != 0 and @(args.argv[0]) != 0
-            void strings.ncopy(args.argv[0], conf, len(conf))
-        if ISO
-            txt.chrout($0f)     ; (the X16's code for the ISO character set)
-        else
-            txt.lowercase()
+        uword named = nk_platform.conf_arg()
+        if named != 0
+            void strings.ncopy(named, conf, len(conf))
         if sys.target == 64 {
             speed_before = @(SPEED)
             if speed_before != 0 and speed_before <= FASTEST {
@@ -109,9 +106,8 @@ main {
                 defer @(SPEED) = speed_before
             }
         }
-        ; the drive nk was loaded from
-        if @(LOAD_DEVICE) >= 8
-            diskio.drivenumber = @(LOAD_DEVICE)
+        ; the screen's character set, the drive nk was loaded from
+        nk_platform.setup(ISO)
         payload = io + 3
         ; (a second RUN finds the variables as the first left them)
         files_count = 0
@@ -125,7 +121,7 @@ main {
         void strings.copy("8056", port)
         void strings.copy("nk", client)
         ; (the server's target for programs of this machine)
-        void strings.copy(if sys.target == 16 "cx16p8c" else "c64p8c", target)
+        void strings.copy(nk_platform.target(), target)
         host[0] = 0
         main_file[0] = 0
         if not load_conf() {

@@ -129,6 +129,39 @@ build/mega65-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) test/agent
 build/mega65-xemu-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) test/agent/nk_features.p8 build/mega65-xemu/socket_features.p8
 	$(call build,mega65,,$(CURDIR)/test/agent:build/mega65-xemu:)
 
+# The Picocomputer 6502 (a RIA W: Wi-Fi, the socket library's modems):
+# nk and SpeedStudio, with "make rp6502" (as the MEGA65: not with
+# "make").  They ask the server for rp6502p8c.  SpeedStudio's overlays
+# are files inside its ROM file.
+SRCS_RP6502 = $(SRCS) $(wildcard src/rp6502/*)
+
+.PHONY: rp6502 test-nk-rp6502-emu test-nk-rp6502 test-rp6502-emu test-rp6502
+rp6502: build/rp6502/nk.rp6502 build/rp6502/speedstudio.rp6502
+
+build/rp6502/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502)
+	$(call build,rp6502,,)
+
+# SpeedStudio in the emulator, typed into by uilib's uictl
+# (tools/rpsstest.sh; SCRIPT=test/rp6502/edit.uictl), and on a machine,
+# a build against nkd here (tools/rpsstest.sh hw; RP6502_HOST ...)
+test-rp6502-emu: build/rp6502/speedstudio.rp6502
+	tools/rpsstest.sh
+
+test-rp6502: build/rp6502/speedstudio.rp6502
+	tools/rpsstest.sh hw
+
+build/rp6502/nk.rp6502: src/nk.p8 $(SRCS_RP6502)
+	$(call build,rp6502,,)
+
+# nk in the emulator, which has no network: its settings file, by name
+# too, up to "no network device"; and on a machine (RP6502_HOST its
+# address, RP6502_KEY its passkey), against nkd here (tools/rpnktest.sh)
+test-nk-rp6502-emu: build/rp6502/nk.rp6502
+	tools/rpnktest.sh emu
+
+test-nk-rp6502: build/rp6502/nk.rp6502
+	tools/rpnktest.sh
+
 # nk in Xemu's MEGA65 on the host XEMU_HOST (Linux: the Mac's Xemu has no
 # Ethernet), against nkd on this machine: tools/m65nktest.sh
 test-nk-xemu: build/mega65-xemu/nk.prg

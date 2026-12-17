@@ -571,3 +571,82 @@ Started 2026-12-14.  `make mega65` builds nk and SpeedStudio in
   program on this machine (F3 saves); Find, the project's list, the file
   picker, a large text and undo are not tried; nothing of SpeedStudio is
   seen on a real MEGA65.
+
+## The Picocomputer 6502
+
+Started 2026-12-16.  `make rp6502` builds nk and SpeedStudio in
+`build/rp6502`; both ran on a machine (a RIA W) that day.
+
+- **SpeedStudio** (`build/rp6502/speedstudio.rp6502`, one file of 58 KB
+  with its seven overlays in it): `src/rp6502/speedstudio_platform.p8`.
+  uilib's screen of 80 by 30, the keys of the console (Alt for C=, F1
+  to F8, End, Page Up and Page Down), ISO.  Main memory ends at $90b5
+  and the overlays' window starts at $df00: 20 KB for the text, in
+  uilib's gap buffer (there is no page store on XRAM yet).
+- **Overlays are read from the ROM file** at each call into another
+  one, 5 ms and more.  With the MEGA65's lists a row of the editor was
+  drawn across two overlays (draw_row in one, the highlighter in the
+  other): a second for the window, and keys that waited.  The lists are
+  grouped by who calls whom (`p8analyze overlays`: "calls from one
+  overlay into another" should have no loop in it), and windows, the
+  saved screen, `text_byte`, `read_file_bytes` and the character sets
+  are in main memory.
+- **The build's files and errors are in XRAM**: `src/rp6502/xmem.p8` is
+  an xmem of SpeedStudio's own on XRAM ($1400-$feff, behind uilib's
+  screen; regions are only handed out), found before the compiler's,
+  which has none for this machine.  `speedstudio_platform.OUT_SIZE` is
+  the room for the files that come back: 55 KB here, 256 KB elsewhere.
+  It belongs in the compiler's library.
+- **Run** is `rp6502_process.exec()` of the built ROM.  Nothing brings
+  SpeedStudio back when the program ends (the restart library has no
+  rp6502 target).
+- **The control agent** has no way to the keys here (uilib reads the
+  console itself): `agent_platform` (`src/<target>/nk_agent_platform.p8`,
+  the Commodores' in `src/nk_agent_platform_cbm.p8`) has the KERNAL's
+  vector for the others and nothing for this machine.  Its tests are
+  `make test-rp6502-emu` (`tools/rpsstest.sh`: uilib's uictl types into
+  the emulator's console and reads the screen from XRAM;
+  `test/rp6502/edit.uictl`: a text typed, saved, replaced in, Build up
+  to "no host", the help, a menu) and `RP6502_HOST=... make test-rp6502`
+  on a machine: the keys go blind through telnet (CTRL-O and the name,
+  F5, CTRL-R), and nkd's two builds, the file's length and the
+  program's line on the console from Run say yes.
+- Not done: the screen on a machine was not looked at (only the
+  emulator's); Save as has no drives; a text over 20 KB; the colours'
+  menu on a machine.  SpeedStudio prints a few bytes to the console as
+  it starts (seen through telnet).
+- **nk** (`make rp6502`, `build/rp6502/nk.rp6502`, about 9 KB at $0200):
+  p8c's target `rp6502`, the socket library's driver for the RIA W's
+  modems.  The program is ISO (`nk.ISO` is the encoding alone now), so
+  the files go as they are.  It asks the server for `rp6502p8c`, and
+  what comes back is `name.rp6502`, written to the current directory.
+- What is the machine's own is in `nk_platform`: the settings file
+  named behind the program (`load nk.rp6502 other.conf`:
+  `rp6502_process`, where the others have the args library, which has
+  no rp6502 target), the screen's character set and the drive (nothing
+  here), the server's target.  The Commodores, the X16 and the MEGA65
+  share `src/nk_platform_cbm.p8`, which each one's
+  `src/<target>/nk_platform.p8` imports.
+- `make test-nk-rp6502-emu`: in `rp6502-emu`, which has no network, nk
+  reads its settings file and ends with "no network device".
+- `RP6502_HOST=<address> RP6502_KEY=<passkey> RP6502_PY=<the SDK's
+  rp6502.py> make test-nk-rp6502` (`tools/rpnktest.sh`): on a machine,
+  against nkd here.  The files go with `rp6502.py upload` into the
+  directory `nk` of the drive (`-w` of a directory that is not there
+  writes to the current one: the script makes it first), the monitor's
+  lines with `tools/rpterm.py`, which runs rp6502.py's terminal on a
+  pty.  No file can be fetched: the length of `hello.rp6502` in `dir`
+  and the line it prints say yes.  Run on a machine 2026-12-16.
+- The machine's telnet takes one connection: a terminal that was killed
+  left the next one with "Broken pipe" for some seconds.  `rpterm.py`
+  ends with the terminal's own CTRL-A X.
+
+## Page Up and Page Down
+
+uilib 42c6ca7 has `edit_page()` and the X16's (and the Picocomputer's)
+End, Page Up and Page Down keys in the editor itself (`PC_KEYS`).
+SpeedStudio's C= with cursor up and down call it (`search.page()`), and
+its own code for the X16's keys is gone.  `test/agent/page.nkctl` (C64,
+X16).  The update put the C64's build with the agent at $abff and left
+the X16's 702 bytes, with which it does not start; with `edit_page` in
+the overlays of `search` they are as before ($aaff, 1214).

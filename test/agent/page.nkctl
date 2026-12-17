@@ -1,0 +1,79 @@
+# A page down and up: C= with cursor down and up, and the Page Down and
+# Page Up keys where the machine has them (the X16: $02 and $82, which do
+# nothing on the others).  Nothing is built.
+#   SCRIPTS=test/agent/page.nkctl tools/agenttest.sh c64   (or x16; not the
+# MEGA65, where the agent has no C= and the machine no such keys)
+wait agent connected
+line row1
+line row2
+line row3
+line row4
+line row5
+line row6
+line row7
+line row8
+line row9
+line row10
+line row11
+line row12
+line row13
+line row14
+line row15
+line row16
+line row17
+line row18
+line row19
+line row20
+line row21
+line row22
+line row23
+line row24
+line row25
+line row26
+line row27
+line row28
+line row29
+line row30
+line row31
+line row32
+line row33
+line row34
+line row35
+line row36
+line row37
+line row38
+line row39
+line row40
+line row41
+line row42
+line row43
+line row44
+line row45
+line row46
+line row47
+line row48
+line row49
+line row50
+line row51
+line row52
+line row53
+line row54
+line row55
+line row56
+line row57
+line row58
+line row59
+line row60
+key clr
+expect 1:1
+key c=-down
+key $02
+screen
+absent 1:1
+absent row1 
+# the window went with the cursor: its line is the window's first
+key c=-up
+key $82
+screen
+expect 1:1
+expect row1 

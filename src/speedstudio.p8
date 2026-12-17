@@ -124,10 +124,6 @@ main {
     ]
     uilib.StatusLine status_line = [&&status_items[0], len(status_items), 0, &&style]
 
-    ; the X16's keys for a page (the KERNAL's codes)
-    const ubyte KEY_PAGE_UP = $82
-    const ubyte KEY_PAGE_DOWN = $02
-
     str help_title = "Keys"         ; (in main memory: uilib draws it)
 
     ; the commands' keys: CTRL and a letter.  (C= and a letter is a menu:
@@ -252,23 +248,14 @@ main {
             if key == uilib.KEY_F8
                 command = CMD_MENU
             ; C= (Alt) with cursor up or down: a page.  (Not CTRL: with
-            ; it, cursor down is the code of CTRL-Q.)  And the X16's
-            ; Page up and Page down keys.
+            ; it, cursor down is the code of CTRL-Q.)  The Page Up and
+            ; Page Down keys of a machine that has them are the editor's.
             if uilib.key_mods & uilib.MOD_COMMAND == uilib.MOD_CBM {
                 if key == uilib.KEY_UP {
                     search.page(false)
                     continue
                 }
                 if key == uilib.KEY_DOWN {
-                    search.page(true)
-                    continue
-                }
-            } else if not uilib.is_command_key() {
-                if key == KEY_PAGE_UP {
-                    search.page(false)
-                    continue
-                }
-                if key == KEY_PAGE_DOWN {
                     search.page(true)
                     continue
                 }
@@ -517,7 +504,7 @@ help {
         main.text[3] = HEIGHT
         bool saved = uilib.widget_open(&&main.style, main.help_title, &main.text, true)
 
-        bool alt = sys.target == 16
+        bool alt = uilib.PC_KEYS        ; (the X16 and the Picocomputer)
         line(if alt menus_alt else menus_cbm)
         ; the others: one after the other, to each "\n"
         uword at = &keys
@@ -832,7 +819,7 @@ build {
 
     ; the files that came back: in one stream of extended memory, one
     ; after the other
-    const long OUT_SIZE = 262144
+    const long OUT_SIZE = speedstudio_platform.OUT_SIZE
     const ubyte OUT_MAX = 4
     const ubyte OUT_NAME = 17
     ubyte[xstream.STATE] out
@@ -1359,18 +1346,10 @@ search {
         main.message(main.text)
     }
 
-    ; a page up or down: the cursor goes as many lines as the window
-    ; shows, less one, and keeps its column where the line has it
+    ; a page up or down, as the editor's Page Up and Page Down keys
     sub page(bool down) {
-        uword step = main.view.height - 3
-        uword line = uilib.edit_line()
-        if down
-            line += step
-        else if line > step
-            line -= step
-        else
-            line = 1
-        void uilib.edit_goto(line, uilib.edit_col())
+        uilib.edit_doing_now(uilib.EDIT_MOVED)
+        uilib.edit_page(uilib_store.line_start(uilib_store.get_mark(uilib.EDIT_CURSOR)), down)
     }
 
     sub go_to() {

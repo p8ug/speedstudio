@@ -1,0 +1,51 @@
+# make test-rp6502-emu: SpeedStudio in the Picocomputer's emulator
+# (tools/rpsstest.sh; uilib's uictl types into the console and reads the
+# screen from XRAM).  The emulator has no network: a text is typed,
+# saved, found in, replaced in and read again, and Build says that there
+# is no network.
+wait 1:1
+line %import textio
+line main {
+line sub start() {
+line txt.print("typed by uictl\n")
+line }
+line }
+expect typed by uictl\n
+# Save: the text has no name yet, so it asks for one
+key f3
+wait Save as
+type hello.p8
+key return
+wait hello.p8
+screen
+# Edit, Replace, through the menu
+key clr
+key f8 right r
+wait find:
+type uictl
+key return
+wait with:
+type hand
+key return
+wait replace?
+key a
+expect 1 replaced
+expect typed by hand
+# a page down and up (the keys of a PC keyboard)
+pc key pgdn
+pc key pgup
+# Build: it saves the text; no network in the emulator
+key f5
+wait press a key
+expect no host
+screen
+key return
+# the help
+key f1
+wait Keys
+screen
+key stop
+# the light colours, and back to the dark ones
+key f8 right right right right
+screen
+key stop

@@ -22,6 +22,7 @@
 %import uilib
 %import socket_platform
 %import speedstudio_platform
+%import nk_agent_platform
 
 ; the part in main memory: the vector, the keys, and when to look
 agent_keys {
@@ -41,15 +42,13 @@ agent_keys {
     uword @shared old_getin
 
     sub install() {
-        if old_getin == 0 {
-            old_getin = cbm.IGETIN
-            cbm.IGETIN = &hook
-        }
+        if old_getin == 0
+            old_getin = agent_platform.install(&hook)
     }
 
     sub remove() {
         if old_getin != 0 {
-            cbm.IGETIN = old_getin
+            agent_platform.remove(old_getin)
             old_getin = 0
         }
     }
@@ -83,10 +82,7 @@ agent_keys {
             speedstudio_platform.key_modifiers(0)
             held = false
         }
-        ; (the MEGA65's RDTIM is the time of day, a second at a time: its
-        ; frame counter there.  Not socket.jiffies(), which is in the
-        ; socket's overlay, and this runs for every look at the keys)
-        ubyte now = if sys.target == 65 @($d7fa) else lsb(cbm.RDTIM16())
+        ubyte now = agent_platform.jiffy()
         if not ack_due and now - looked < PAUSE
             return 0
         looked = now

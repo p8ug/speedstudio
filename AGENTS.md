@@ -38,7 +38,9 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
   program or the compiler's errors (`src/speedstudio.p8`); and **nk**,
   Network Kompile from the command line, which does the same for the
   files of a disk without an editor (`src/nk.p8`: one program, no
-  overlays, no uilib).  Both read `nk.conf`.  `README.md` is the users'
+  overlays, no uilib).  Its machine's own code is `nk_platform`
+  (`src/<target>/nk_platform.p8`; the Commodores share
+  `src/nk_platform_cbm.p8`).  Both read `nk.conf`.  `README.md` is the users'
   guide.  (Before 2026-12-13 the editor was called nk, and many names
   still say so: `nk.conf`, `nk_features`, `nk_agent`, `nk_net`, the
   tests' disks.)
@@ -149,6 +151,16 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     wrote; `make test-xemu` (`tools/m65sstest.sh`) does the same with
     SpeedStudio, its keys typed by uilib's `uictl`
     (`test/mega65/build.uictl`).  `docs/SPEEDSTUDIO.md`, "The MEGA65", has what is known.
+  - `make rp6502` builds nk and SpeedStudio for the Picocomputer 6502
+    (`build/rp6502/nk.rp6502`, `speedstudio.rp6502`: the overlays are
+    files inside the ROM, read at each call into another one, so its
+    lists are grouped by who calls whom).  `make test-nk-rp6502-emu` and
+    `make test-rp6502-emu` run them in `rp6502-emu` (no network there;
+    SpeedStudio's keys by uilib's uictl, `test/rp6502/edit.uictl`), and
+    `RP6502_HOST=<address> RP6502_KEY=<passkey> RP6502_PY=<rp6502.py>
+    make test-nk-rp6502` / `make test-rp6502` (`tools/rpnktest.sh`,
+    `tools/rpsstest.sh hw`) on a machine against nkd here.
+    `docs/SPEEDSTUDIO.md`, "The Picocomputer 6502".
   - `make test-lang-c64` (`tools/langtest.sh`) builds and runs C and
     assembler sources through SpeedStudio on the C64 Ultimate, with the
     toolchains nkd finds (cl65, oscar64, 64tass, tmpx, acme), and

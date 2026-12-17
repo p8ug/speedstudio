@@ -38,7 +38,7 @@
 %overlay 8, uilib_store.undo, uilib_store.read_room, uilib_store.read_done, uilib_store.init, uilib_store.copy_out, uilib_pagemem, uilib_highlight.sync, uilib_store.clear, uilib.edit_undo
 ; Find, Go to line, the build's errors and the cursor's position, with
 ; the editor's and the store's subroutines that only they use
-%overlay 11, search, uilib.edit_find, uilib.edit_find_set, uilib.edit_find_on, uilib.edit_replace, uilib.edit_find_forward, uilib.edit_find_backward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib_store.line_offset, uilib_store.line_number, uilib_store.prev_line
+%overlay 11, search, uilib.edit_find, uilib.edit_find_set, uilib.edit_find_on, uilib.edit_replace, uilib.edit_page, uilib.edit_find_forward, uilib.edit_find_backward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib_store.line_offset, uilib_store.line_number, uilib_store.prev_line
 ; the file commands with the drive's dialog, the settings, the project's
 ; files and Run's way out (which call
 ; each other: a call from one overlay into another costs 47 bytes of
@@ -49,7 +49,7 @@
 ; the control agent of the builds for tests (src/nk_agent.p8): its
 ; connection and commands; agent_keys, which the editor asks for every
 ; key, stays in main memory
-%overlay 13, agent
+%overlay 13, agent, agent_platform.install, agent_platform.remove, agent_keys.install, agent_keys.remove
 ; the highlighter (src/uilib_highlight.p8) and the editor's part of it:
 ; called for every row that is drawn, from the main program, which
 ; copies nothing as long as no other overlay comes between.  With it the
@@ -58,6 +58,9 @@
 %overlay 14, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_letter, uilib_highlight.is_word, uilib_highlight.is_hex, highlight_words, speedstudio_platform.theme_set, uilib_highlight.use, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib.edit_hl_follow, uilib.edit_show, uilib.edit_draw, uilib.key_command, uilib.command_letter, uilib.statusline_command
 speedstudio_platform {
     %option ignore_unused
+
+    ; the room for the files that come back from a build (build.setup())
+    const long OUT_SIZE = 262144
 
     ; the server's target for programs of this machine
     const uword TARGET = "c64p8c"
