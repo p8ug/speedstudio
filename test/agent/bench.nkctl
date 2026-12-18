@@ -1,0 +1,95 @@
+# Timing of what reads and writes extended memory: the screens saved
+# under menus, the log's view, the file picker's list.  Run it through a
+# program that stamps the lines (each part ends with "info").
+#   SCRIPTS=test/agent/bench.nkctl tools/agenttest.sh x16
+wait agent connected
+line ; line 0 of a text that the windows cover and uncover again
+line ; line 1 of a text that the windows cover and uncover again
+line ; line 2 of a text that the windows cover and uncover again
+line ; line 3 of a text that the windows cover and uncover again
+line ; line 4 of a text that the windows cover and uncover again
+line ; line 5 of a text that the windows cover and uncover again
+line ; line 6 of a text that the windows cover and uncover again
+line ; line 7 of a text that the windows cover and uncover again
+line ; line 8 of a text that the windows cover and uncover again
+line ; line 9 of a text that the windows cover and uncover again
+line ; line 10 of a text that the windows cover and uncover again
+line ; line 11 of a text that the windows cover and uncover again
+info
+# menus: each one saves the screen under it and puts it back
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+key f8 right right right right left left left left stop
+info
+# the log's view
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+key f7 stop
+info
+# the file picker
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+key f8 o
+wait Open
+key stop
+info
+screen

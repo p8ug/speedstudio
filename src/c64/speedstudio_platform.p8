@@ -35,7 +35,7 @@
 %overlay 10, socket, xstream
 ; the text store: undo, and reading and writing a file; and the
 ; highlighter's sync(), which reads the text with copy_out()
-%overlay 8, uilib_store.undo, uilib_store.read_room, uilib_store.read_done, uilib_store.init, uilib_store.copy_out, uilib_pagemem, uilib_highlight.sync, uilib_store.clear, uilib.edit_undo
+%overlay 8, uilib_store.undo, uilib_store.read_room, uilib_store.read_done, uilib_store.init, uilib_store.copy_out, uilib_pagemem.init, uilib_highlight.sync, uilib_store.clear, uilib.edit_undo
 ; Find, Go to line, the build's errors and the cursor's position, with
 ; the editor's and the store's subroutines that only they use
 %overlay 11, search, uilib.edit_find, uilib.edit_find_set, uilib.edit_find_on, uilib.edit_replace, uilib.edit_page, uilib.edit_find_forward, uilib.edit_find_backward, uilib.edit_match, uilib.edit_fold, uilib.edit_goto, uilib.edit_place, uilib.edit_line, uilib.edit_col, uilib.edit_count_lines, uilib_store.line_offset, uilib_store.line_number, uilib_store.prev_line
