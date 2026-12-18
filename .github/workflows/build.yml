@@ -14,7 +14,7 @@ permissions:
 
 env:
   # the p8p8 release that builds them (github.com/gillham/p8p8)
-  P8P8_VERSION: "0.13.0"
+  P8P8_VERSION: "0.13.1"
 
 jobs:
   build:
