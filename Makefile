@@ -148,8 +148,29 @@ build/rp6502/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502)
 rp6502-asm: build/rp6502-asm/speedstudio.rp6502
 test-rp6502-asm: build/rp6502-asm/speedstudio.rp6502
 	@tools/rpasmtest.sh
-build/rp6502-asm/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502) $(wildcard test/asm/*.p8)
-	$(call build,rp6502,-map,$(CURDIR)/test/asm:)
+build/rp6502-asm/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502) $(wildcard test/asm/*.p8 test/asm/rp6502/*.p8)
+	$(call build,rp6502,-map,$(CURDIR)/test/asm/rp6502:$(CURDIR)/test/asm:)
+
+# The same for the Commander X16 (a Calypso): "make cx16-asm"
+# (build/cx16-asm, and build/cx16-asm-agent with the control agent for
+# "make test-cx16-asm", tools/x16asmtest.sh).  Its pages of extended
+# memory are copied, not used in place, so that the text's store can be
+# in overlays (test/asm/cx16/nk_asm_platform.p8): the compiler's
+# xmem_device.p8 with MAPPED false, made here from the installed one.
+P8P8_LIB ?= $(HOME)/.local/lib/p8p8
+SRCS_X16_ASM = $(wildcard test/asm/*.p8 test/asm/cx16/*.p8) build/cx16-asm-src/xmem_device.p8
+.PHONY: cx16-asm test-cx16-asm
+cx16-asm: build/cx16-asm/speedstudio.prg build/cx16-asm-agent/speedstudio.prg
+test-cx16-asm: build/cx16-asm-agent/speedstudio.prg
+	@tools/x16asmtest.sh
+build/cx16-asm-src/xmem_device.p8: $(P8P8_LIB)/targets/cx16/xmem_device.p8
+	$(MD) $(dir $@)
+	sed 's/const bool MAPPED = true /const bool MAPPED = false/' $< > $@
+	grep -q 'const bool MAPPED = false' $@
+build/cx16-asm/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_ASM)
+	$(call build,cx16,$(X16_ENCODING) -map,$(CURDIR)/test/asm/cx16:$(CURDIR)/build/cx16-asm-src:$(CURDIR)/test/asm:)
+build/cx16-asm-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_ASM) $(wildcard test/agent/*.p8)
+	$(call build,cx16,$(X16_ENCODING) -map,$(CURDIR)/test/asm/cx16:$(CURDIR)/build/cx16-asm-src:$(CURDIR)/test/asm:$(CURDIR)/test/agent:)
 
 # SpeedStudio in the emulator, typed into by uilib's uictl
 # (tools/rpsstest.sh; SCRIPT=test/rp6502/edit.uictl), and on a machine,

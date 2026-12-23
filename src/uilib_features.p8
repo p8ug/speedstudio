@@ -85,9 +85,10 @@ uilib_features {
     ; ---- buffer sizes ----
 
     ; the file picker's names (each with a 0), and how many it shows
-    ; (nk: half of uilib's)
-    const uword FILES_BUFFER_SIZE = 1024
-    const ubyte FILES_MAX = 64
+    ; (nk: half of uilib's; the X16's SD card has many more files in a
+    ; directory than a disk has, and its names are in extended memory)
+    const uword FILES_BUFFER_SIZE = if sys.target == 16 4096 else 1024
+    const ubyte FILES_MAX = if sys.target == 16 240 else 64
 
     ; the save stack in main memory, for the screen under menus and
     ; dialogs; not used with USE_XMEM (uilib's: the machine's size)

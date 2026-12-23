@@ -10,6 +10,9 @@ nk_asm {
     bool local                      ; the last build was the assembler's
     const ubyte XRAM_PAGES = 0      ; pages of the text's that such a build takes
 
+    sub setup() {
+    }
+
     sub wants() -> bool {
         return false
     }

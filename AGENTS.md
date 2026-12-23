@@ -171,6 +171,15 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     test-rp6502-asm` (`tools/rpasmtest.sh`; `hw` for a machine) builds
     sources in the emulator and compares the programs with 64tass's.
     `docs/SPEEDSTUDIO.md`, "The built-in assembler".
+  - `make cx16-asm` is that test version for the Commander X16
+    (`test/asm/cx16`, `build/cx16-asm` and `build/cx16-asm-agent`): the
+    text's store is in overlays there and its pages are copied into
+    slots of main memory (a copy of the compiler's `xmem_device.p8`
+    with `MAPPED` false, which the Makefile makes), the assembler's
+    names are in extended memory, and the file written is a `.prg`.
+    `CALY=<address> make test-cx16-asm` (`tools/x16asmtest.sh`) builds
+    sources on the machine through the agent and compares the programs
+    with 64tass's.
   - `make test-lang-c64` (`tools/langtest.sh`) builds and runs C and
     assembler sources through SpeedStudio on the C64 Ultimate, with the
     toolchains nkd finds (cl65, oscar64, 64tass, tmpx, acme), and
@@ -217,6 +226,9 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
   connection": look at the machine (the C64's screen; on the X16 let the
   program write a file and fetch it with `caly download`).
 - Try to keep code portable between the C64 and the X16; ask when unsure.
+- Change the `Makefile` with edits of the lines concerned, never by
+  writing the whole file: its `clean` target has `rm` of `build/*`,
+  and a command that carries that text triggers the safety check.
 - Commit only when the user asks.
 
 # Agent context

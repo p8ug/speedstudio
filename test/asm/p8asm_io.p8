@@ -45,6 +45,7 @@ p8asm_io {
             return true
         }
         disk_open = diskio.f_open(name)
+        nk_asm_platform.disk_opened()
         return disk_open
     }
 
@@ -80,10 +81,12 @@ p8asm_io {
         if stored[depth]
             return
         disk_open = diskio.f_open(current())
+        nk_asm_platform.disk_opened()
         ended = not disk_open
         uword skip = lines[depth]
         while skip != 0 and not ended {
-            void diskio.f_readline(p8asm_line.text)
+            if not nk_asm_platform.disk_line()
+                ended = true
             skip--
         }
     }
@@ -138,7 +141,7 @@ p8asm_io {
                     continue
                 }
             } else {
-                if diskio.f_readline(p8asm_line.text) == 0 and diskio.f_eof() {
+                if not nk_asm_platform.disk_line() {
                     ended = true
                     continue
                 }

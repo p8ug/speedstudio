@@ -719,12 +719,17 @@ settings' Target) for every build, or a line for an ending,
 choose a target by the main file's ending).  A build without the
 assembler sends such a target to the server, which does not know it.  The ordinary builds have none of it:
 `src/nk_asm.p8` is an empty module there, and the test build's
-directory `test/asm` comes first in its `-srcdirs`, with the module
-itself and p8asm's two replaceable ones.
+directories `test/asm/<target>` and `test/asm` come first in its
+`-srcdirs`: the module itself and p8asm's two replaceable ones in
+`test/asm`, and what a machine has of its own in `nk_asm_platform`
+(the overlays, where the names are kept, the file that is written).
+There is one for the Picocomputer and, since 2026-12-22, one for the
+Commander X16 (below).
 
 - **`nk_asm`** (`test/asm/nk_asm.p8`): `wants()` says whether the build
   is the assembler's (the main file's name, or the text's), `session()`
-  runs it in place of `build.session()`, and `write_rom()` writes the
+  runs it in place of `build.session()`, and the Picocomputer's
+  `nk_asm_platform.write()` writes the
   program as a ROM file of the source's name (`hello.asm` gives
   `hello.rp6502`): chunks of 512 bytes, each behind its line `$address
   $length $crc`, and the reset vector, which is the program's first
@@ -745,13 +750,13 @@ itself and p8asm's two replaceable ones.
   out of main memory; a message travels as a copy in `p8asm_line`,
   which stays in main memory), and in main memory its variables
   (1.8 KB), the instructions' table, the names' table and what all
-  overlays call (7 KB), and the heap for the names (`nk_asm.HEAP`, 3328
+  overlays call (7 KB), and the heap for the names (`nk_asm_platform.HEAP`, 3328
   bytes: about 145 names of eight characters; "no memory left for
   names" beyond).  For that the test build has uilib's saved screens
-  and the log in XRAM (`test/asm/uilib_features.p8`: `USE_XMEM`), nine
+  and the log in XRAM (`test/asm/rp6502/uilib_features.p8`: `USE_XMEM`), nine
   pages fewer for the text (31 of 1 KB, `nk_asm.XRAM_PAGES`), a log of
   2 KB, and more of SpeedStudio in overlays (the list is in
-  `nk_asm.p8`).  3.2 KB of main memory are left: three page slots for
+  `test/asm/rp6502/nk_asm_platform.p8`).  3.2 KB of main memory are left: three page slots for
   the editor, where the ordinary build has four.
 - **Overlays and speed**: a call into another overlay reads it from the
   ROM file, and reads the caller's again afterwards: 12 ms each here.
@@ -789,9 +794,55 @@ itself and p8asm's two replaceable ones.
   So SpeedStudio on this machine gives back an `nk_text` of another
   size at its start (`speedstudio_platform.load_setup()`), in both
   builds.
-- **What would help**: names in extended memory (the library's next
-  step) would take the heap's limit away, and make the Commander X16
-  the natural machine for it (its overlays cost nothing to call, but
-  2 KB of main memory are free there).  Not done: the program's
-  addresses or a list of labels in the log, `.binary` tried, an option
-  for the 6502 alone, a Commodore's `.prg` as output.
+- **Not done**: the names in extended memory here (p8asm debfb08 can,
+  the X16's build does), the program's addresses or a list of labels in
+  the log, `.binary` tried, an option for the 6502 alone.
+
+### On the Commander X16
+
+Since 2026-12-22: `make cx16-asm` builds `build/cx16-asm/speedstudio.prg`
+and, with the control agent, `build/cx16-asm-agent/speedstudio.prg`
+(`test/asm/cx16`).  A source `hello.asm` gives the program file
+`hello.prg` (the address of its first byte and the bytes: p8asm_out
+puts the address into the build's stream, and the build's own
+`write_output()` writes the file), and Run starts it like a program
+from the server, by the SYS of its BASIC line.
+
+- **Why it did not fit, and how it does**: with p8asm in overlays of
+  its own the ordinary layout was 4.2 KB too long for main memory.
+  What p8asm needs there is about 5 KB: the ways into its overlays
+  (93 of 26 bytes), its variables (1.5 KB), the line's routines
+  (`p8asm_line`, 0.5 KB), the ways back.  The room is the text's
+  store, 9.5 KB that the ordinary build has in main memory because the
+  text's pages are used where they are, in the window at $a000 that
+  the overlays have too.  This build copies pages instead: the
+  Makefile makes `build/cx16-asm-src/xmem_device.p8` from the
+  compiler's with `MAPPED` false, the page store then keeps pages in
+  slots of main memory (1 KB each, as many as are free, up to four),
+  and `uilib_store` is in two overlays (13, 14).  4.3 KB of main memory
+  are free (four slots; 3.5 KB and three with the agent).  A switch
+  for this in p8p8 would take the generated file away.
+- **The names** are in extended memory (`p8asm_features.XMEM_NAMES`, a
+  region `p8asm` of 16 KB, reserved at the start), so there is no
+  heap's limit as on the Picocomputer.
+- **Overlays**: 7 SpeedStudio's part, 8 to 12 p8asm (8 the pass's loop
+  and a line of code or data, 9 the other directives, 10 blocks,
+  macros and sections, 11 what they all call, 12 the instructions'
+  table).  A call from one into another is a change of bank, so what
+  is where matters for the bytes of the ways in, not for speed.
+- **A file of the disk** (an included one) is read a line at a time up
+  to a CR: the X16's `diskio.f_readline()`.  The text in the editor
+  may end its lines either way.
+- **Tests**: `CALY=<the Calypso's address> make test-cx16-asm`
+  (`tools/x16asmtest.sh`): the sources are built with F5 through the
+  agent, with no server, and the program files fetched with caly must
+  be 64tass's; `wrong.asm` must give its errors; Run must start
+  `hello16.prg`, which saves a file that the test fetches.  On an X16
+  with a Calypso, 2026-12-22: `hello16.asm` (97 bytes) and `parts.asm`
+  (an included file, a macro, a block; 72), and the three sources of
+  500 lines in 2.2 s (code), 2.6 s (a label every ten lines) and 2.5 s
+  (data) for their two passes, the agent's answer included.  A text of
+  60 lines typed and saved there was the same on the host.
+- **Not tried**: a long session of editing with the store in overlays
+  and pages in slots (the ordinary build's layout is the tried one),
+  the build for the serial card, a source larger than a few KB.

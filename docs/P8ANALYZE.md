@@ -205,3 +205,26 @@ change was not kept.
     machine pays (a copy of an overlay, a file read, a change of bank),
     or leave the list out of the "look here first" places where it is
     cheap.
+
+## The third round (2026-12-22): a program that does not fit
+
+SpeedStudio for the X16 with p8asm (debfb08, its names in extended
+memory) in overlays of its own was 4162 bytes too long.  `--free 1024
+--overlays 13` gave a layout with 1119 bytes free by estimate; built, it
+has 958.  Two things had to be mended by hand first:
+
+18. **The lines name things that are not subroutines.**  For blocks with
+    `%option overlay_data` the lines had 108 names like
+    `prog8_interned_strings.string_229` and ten arrays
+    (`p8asm_expr.ops`, `p8asm_io.names`), which p8c refuses ("this is
+    not the name of a block or of a subroutine").
+19. **An overlay that is too big as it comes stays so.**  Overlay 11
+    was 661 bytes over in the build the tool read and in its
+    suggestion ("TOO BIG by 661"), with overlays 12 and 13 empty.
+
+That layout could not be used, though: 4.2 KB of the 5.5 KB it moved
+out of main memory were the text's store, which works on pages at
+$a000 and has to stay (note 15: the map does not know this, and
+`--keep uilib_store` would have said it).  The build that runs has the
+store in overlays by another change (docs/SPEEDSTUDIO.md, "On the
+Commander X16").

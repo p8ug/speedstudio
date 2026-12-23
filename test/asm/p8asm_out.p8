@@ -22,6 +22,12 @@ p8asm_out {
         length = 0
         base = peekl(&build.out + xstream.S_BASE)
         ok = build.out_ready
+        if nk_asm_platform.PRG {
+            ; a program file: its address before its bytes
+            buffer[0] = lsb(address)
+            buffer[1] = msb(address)
+            have = 2
+        }
         return ok
     }
 

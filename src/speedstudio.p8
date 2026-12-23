@@ -865,6 +865,8 @@ build {
             void xmem.init()
         out_ready = xstream.open(&out, "nk_out", OUT_SIZE)
         error_region = xmem.reserve("nk_errors", ERROR_MAX as uword * ERROR_SIZE)
+        if nk_asm.AVAILABLE
+            nk_asm.setup()
         speedstudio_platform.net_setup()
     }
 
