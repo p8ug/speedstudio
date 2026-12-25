@@ -60,6 +60,9 @@
 %overlay 3, main.log_line, main.show_log
 %overlay 5, main.message, main.reopen
 
+; the file picker's sorting, beside the picker
+%overlay 3, uilib.files_sort, uilib.files_compare
+
 speedstudio_platform {
     %option ignore_unused
 

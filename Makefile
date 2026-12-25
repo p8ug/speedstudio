@@ -172,6 +172,29 @@ build/cx16-asm/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_ASM)
 build/cx16-asm-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_ASM) $(wildcard test/agent/*.p8)
 	$(call build,cx16,$(X16_ENCODING) -map,$(CURDIR)/test/asm/cx16:$(CURDIR)/build/cx16-asm-src:$(CURDIR)/test/asm:$(CURDIR)/test/agent:)
 
+# The Foenix F256K2 (its W6100, the wired Ethernet: the socket library's
+# driver): nk and SpeedStudio, "make f256".  Not part of "make" yet: the
+# compiler's F256 target with overlays is newer than p8p8 0.13.1, which
+# the build on GitHub has.  They ask the server for f256p8c.
+# SpeedStudio's overlays are segments of its own .pgz.
+# "make test-f256-emu" (tools/f256sstest.sh) runs SpeedStudio in MAME's
+# F256K, which has no W6100, its keys pressed by uilib's uictl
+# (test/f256/edit.uictl); F256_DIR has that MAME, its ROM set and an SD
+# card image (or F256_MAME, F256_ROMS, F256_SDCARD each).
+SRCS_F256 = $(SRCS) $(wildcard src/f256/*)
+
+.PHONY: f256 test-f256-emu
+f256: build/f256/nk.pgz build/f256/speedstudio.pgz
+
+build/f256/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256)
+	$(call build,f256,,)
+
+build/f256/nk.pgz: src/nk.p8 $(SRCS_F256)
+	$(call build,f256,,)
+
+test-f256-emu: build/f256/speedstudio.pgz
+	tools/f256sstest.sh
+
 # SpeedStudio in the emulator, typed into by uilib's uictl
 # (tools/rpsstest.sh; SCRIPT=test/rp6502/edit.uictl), and on a machine,
 # a build against nkd here (tools/rpsstest.sh hw; RP6502_HOST ...)

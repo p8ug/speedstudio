@@ -108,6 +108,8 @@ main {
         }
         ; the screen's character set, the drive nk was loaded from
         nk_platform.setup(ISO)
+        ; (what the machine needs when nk is done: the F256 waits for a key)
+        defer nk_platform.done()
         payload = io + 3
         ; (a second RUN finds the variables as the first left them)
         files_count = 0

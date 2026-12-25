@@ -668,6 +668,66 @@ Started 2026-12-16.  `make rp6502` builds nk and SpeedStudio in
   left the next one with "Broken pipe" for some seconds.  `rpterm.py`
   ends with the terminal's own CTRL-A X.
 
+## The Foenix F256
+
+`make f256` builds nk and SpeedStudio for the Foenix F256K2
+(`build/f256/nk.pgz`, `speedstudio.pgz`; `src/f256`), with the socket
+library's driver for its W6100, the wired Ethernet (DHCP and DNS are
+the driver's).  First built 2026-12-25.  It is not part of `make` yet:
+the compiler's F256 target with overlays is newer than p8p8 0.13.1,
+which the build on GitHub has.  The server's target is `f256p8c`.
+
+**So far it has run only in MAME's F256K**, which has no W6100:
+`make test-f256-emu` (`tools/f256sstest.sh`, `test/f256/edit.uictl`;
+uilib's uictl presses the keys of the keyboard's matrix and reads the
+text screen) types a text, saves it to the SD card, opens it again from
+the file list, replaces in it, and gets "no host" from Build.  nk says
+"no nk.conf" there.  Nothing was built through the network, and Run was
+not tried.
+
+What is as on the Commander X16, whose layout the machine has:
+
+- An overlay is 8 KB at `$a000` (RAM block 7+n, a segment of the
+  program's own `.pgz`: one file), and the blocks behind the overlays
+  are xmem's, used through the same window.  The lists in
+  `src/f256/speedstudio_platform.p8` are the X16's: the text's pages
+  are used where they are, so the page store and what reads and writes
+  a file's bytes stay in main memory, which ends below `$a000`.
+- The text is in uilib's page store (uilib's own choice for this
+  machine), the built files in a region of 256 KB.
+
+What differs:
+
+- **Main memory** is 3 KB shorter of room than the X16's (the kernel's
+  events, the files through them), so what only one overlay calls is
+  beside it, of diskio too: what opens, lists and deletes, not `f_read`
+  and `f_write`, which move bytes of the window.  1895 bytes are free.
+- **The network's driver** is 7.5 KB and has an overlay of its own (7),
+  with its way to the chip, which is in the I/O area.
+  `socket_features.W6100_SOCKETS` is 2.
+- **Colours**: a cell's byte is the foreground in its high half and the
+  background in its low half, and uilib has no background of its own
+  here, so the three sets of colours are whole bytes.
+- **No syntax colours yet.**  uilib's editor puts a highlighter's colour
+  into a cell's low half, which is the background on this machine;
+  until it does otherwise there, `theme_set()` gives every kind of text
+  the set's background, and the text is plain.
+- **Keys** are uilib's for the machine: Alt or the Foenix key with a
+  letter opens a menu, CTRL with up and down is a page.
+- **nk waits for a key** when it is done (`nk_platform.done()`): the
+  kernel starts the machine again when a program ends, and clears the
+  screen.
+- **Run** asks the kernel to start the built program
+  (`f256.RunNamed()`).
+- **The control agent** is not there (`src/f256/nk_agent_platform.p8`):
+  uilib takes its keys from the library's key buffer, and nothing calls
+  the agent while it waits.
+
+On a machine: `foenixmgr run-pgz build/f256/speedstudio.pgz` over the
+debug port (the compiler's `f256_hardware.md`), or the file on the SD
+card and `/- speedstudio` in SuperBASIC, with `nk.conf` in the card's
+current directory.
+
 ## Page Up and Page Down
 
 uilib 42c6ca7 has `edit_page()` and the X16's (and the Picocomputer's)

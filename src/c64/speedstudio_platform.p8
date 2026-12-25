@@ -63,6 +63,16 @@
 ; picker's reading of the directory, a widget's window, the editor's
 ; start.
 %overlay 15, uilib.edit_select_key, uilib.edit_cut_selection, uilib.list_files_far, uilib.widget_window_open, uilib.edit_new, uilib.edit_init, uilib.write_file_close, uilib_store.count_lines, uilib_store.set_text_max, strings.pattern_match
+; the file picker's sorting, beside the picker
+%overlay 3, uilib.files_sort, uilib.files_compare
+; what only one overlay calls, beside it (p8analyze overlays): the room
+; in main memory that the sorting's variables took (the build with the
+; control agent ends at $abff)
+%overlay 3, uilib.out_mark
+%overlay 5, uilib.input_revert
+%overlay 6, uilib.menu_item
+%overlay 12, strings.find, uilib.drive_present
+
 speedstudio_platform {
     %option ignore_unused
 

@@ -82,13 +82,24 @@ uilib_features {
     ; (nk: off; it has no idle routine)
     const bool USE_IDLE = false
 
+    ; the mouse, where there is one (the X16): clicks in menus, lists,
+    ; dialogs and the status line
+    ; (nk: off; not tried yet)
+    const bool USE_MOUSE = false
+
+    ; the terminal's character sets (uilib_term.p8, which nk does not
+    ; import)
+    const bool USE_TERM_ANSI = true
+    const bool USE_TERM_PETSCII = true
+
     ; ---- buffer sizes ----
 
     ; the file picker's names (each with a 0), and how many it shows
-    ; (nk: half of uilib's; the X16's SD card has many more files in a
-    ; directory than a disk has, and its names are in extended memory)
-    const uword FILES_BUFFER_SIZE = if sys.target == 16 4096 else 1024
-    const ubyte FILES_MAX = if sys.target == 16 240 else 64
+    ; (nk: half of uilib's; the SD card of the X16 and of the F256 (25)
+    ; has many more files in a directory than a disk has, and their names
+    ; are in extended memory)
+    const uword FILES_BUFFER_SIZE = if sys.target == 16 or sys.target == 25 4096 else 1024
+    const ubyte FILES_MAX = if sys.target == 16 or sys.target == 25 240 else 64
 
     ; the save stack in main memory, for the screen under menus and
     ; dialogs; not used with USE_XMEM (uilib's: the machine's size)
@@ -99,4 +110,13 @@ uilib_features {
 
     ; a dialog's values as they were when it opened, for Cancel (uilib's)
     const uword DIALOG_UNDO_SIZE = 256
+
+    ; the file picker's names sorted by name, ignoring case (off: in the
+    ; order the disk lists them): 760 bytes with extended memory, which
+    ; each machine has beside the picker in an overlay (uilib.files_sort)
+    const bool USE_FILES_SORT = true
+
+    ; shift-space ($a0) typed as itself.  Off: it types a space (an $a0
+    ; looks the same but is not a space to a compiler)
+    const bool USE_SHIFT_SPACE = false
 }

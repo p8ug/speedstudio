@@ -11,17 +11,17 @@
       "requested": {}
     },
     "restart": {
-      "commit": "9c0c31cf36347146ed9c06a33f7437e39506eef5",
+      "commit": "95c09dde3daa3b18015755b1f9f0eaf982c791c7",
       "git": "https://github.com/p8ug/prog8restart",
       "requested": {}
     },
     "socket": {
-      "commit": "944277ba9db7a284484007e7dd357da34e9d55f1",
+      "commit": "6d4cc5023e4c5ed19bed4a53e5ee0f7a123e942b",
       "git": "https://github.com/p8ug/prog8socket",
       "requested": {}
     },
     "uilib": {
-      "commit": "b79b75de9674eb143ee23d040e764d4a2ddbb3e3",
+      "commit": "6ff5c85a8e6ebd5e4efd8e60c9683920ed2d5a59",
       "git": "https://github.com/p8ug/prog8uilib",
       "requested": {}
     }

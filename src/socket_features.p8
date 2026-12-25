@@ -52,4 +52,16 @@ socket_features {
     const bool MEGAIP_DNS = true
     const long MEGAIP_DNS_SERVER = 0
     const bool MEGAIP_LISTEN = false
+
+    ; the F256K's MicroKernel driver and the F256K2's WizFi360 driver:
+    ; not used here (the library's values)
+    const ubyte F256_SOCKETS = 4
+    const bool F256_DNS = true
+    const long F256_DNS_SERVER = 0
+    const ubyte WIZFI_SOCKETS = 4
+    const uword WIZFI_RING = 2048
+
+    ; W6100 (the F256K2's wired Ethernet): connections open at once.
+    ; nk has one, and a second in the build with the control agent.
+    const ubyte W6100_SOCKETS = 2
 }

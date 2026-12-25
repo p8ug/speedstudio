@@ -35,4 +35,8 @@ nk_platform {
         if @(LOAD_DEVICE) >= 8
             diskio.drivenumber = @(LOAD_DEVICE)
     }
+
+    ; when nk is done: nothing here
+    sub done() {
+    }
 }

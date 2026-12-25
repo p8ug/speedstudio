@@ -82,6 +82,16 @@ uilib_features {
     ; (nk: off; it has no idle routine)
     const bool USE_IDLE = false
 
+    ; the mouse, where there is one (the X16): clicks in menus, lists,
+    ; dialogs and the status line
+    ; (nk: off; not tried yet)
+    const bool USE_MOUSE = false
+
+    ; the terminal's character sets (uilib_term.p8, which nk does not
+    ; import)
+    const bool USE_TERM_ANSI = true
+    const bool USE_TERM_PETSCII = true
+
     ; ---- buffer sizes ----
 
     ; the file picker's names (each with a 0), and how many it shows
@@ -98,4 +108,13 @@ uilib_features {
 
     ; a dialog's values as they were when it opened, for Cancel (uilib's)
     const uword DIALOG_UNDO_SIZE = 256
+
+    ; the file picker's names sorted by name, ignoring case (off: in the
+    ; order the disk lists them): 760 bytes with extended memory, which
+    ; each machine has beside the picker in an overlay (uilib.files_sort)
+    const bool USE_FILES_SORT = true
+
+    ; shift-space ($a0) typed as itself.  Off: it types a space (an $a0
+    ; looks the same but is not a space to a compiler)
+    const bool USE_SHIFT_SPACE = false
 }

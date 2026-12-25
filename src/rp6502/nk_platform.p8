@@ -22,4 +22,8 @@ nk_platform {
 
     sub setup(bool iso) {
     }
+
+    ; when nk is done: nothing here
+    sub done() {
+    }
 }

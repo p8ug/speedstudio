@@ -1,0 +1,64 @@
+# make test-f256-emu: SpeedStudio in MAME's F256K
+# (tools/f256sstest.sh; uilib's uictl presses the keyboard's keys and reads the
+# text screen).  That machine has no W6100: a text is typed,
+# saved, found in, replaced in and read again, and Build says that there
+# is no network.
+wait 1:1
+line %import textio
+line main {
+line sub start() {
+line txt.print("typed by uictl")
+line }
+line }
+expect typed by uictl
+# Save: the text has no name yet, so it asks for one
+key f3
+wait Save as
+type hello.p8
+key return
+wait hello.p8
+screen
+# New, then Open: the SD card's files, the saved one among them; it is
+# read again
+key f8 return
+wait new text
+absent typed by uictl
+key ctrl-o
+wait Open
+expect hello.p8
+screen
+# (sorted: hello.p8 is before the program itself)
+key return
+wait 1:1
+expect typed by uictl
+# Edit, Replace, through the menu
+key clr
+key f8 right r
+wait find:
+type uictl
+key return
+wait with:
+type hand
+key return
+wait replace?
+key a
+expect 1 replaced
+expect typed by hand
+# a page down and up (the keys of a PC keyboard)
+pc key pgdn
+pc key pgup
+# Build: it saves the text; no network in the emulator
+key f5
+wait press a key
+expect no host
+screen
+key return
+# the help
+key f1
+wait Keys
+screen
+key stop
+# the light colours, and back to the dark ones
+key f8 right right right right
+screen
+key stop

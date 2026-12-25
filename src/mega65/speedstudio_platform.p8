@@ -36,6 +36,9 @@
 ; the control agent of the builds for tests (src/nk_agent.p8)
 %overlay 6, agent, agent_platform.install, agent_platform.remove, agent_keys.install, agent_keys.remove
 
+; the file picker's sorting, beside the picker
+%overlay 5, uilib.files_sort, uilib.files_compare
+
 speedstudio_platform {
     %option ignore_unused
 

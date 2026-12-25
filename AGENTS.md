@@ -163,6 +163,15 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     make test-nk-rp6502` / `make test-rp6502` (`tools/rpnktest.sh`,
     `tools/rpsstest.sh hw`) on a machine against nkd here.
     `docs/SPEEDSTUDIO.md`, "The Picocomputer 6502".
+  - `make f256` builds nk and SpeedStudio for the Foenix F256K2
+    (`build/f256/nk.pgz`, `speedstudio.pgz`, with the overlays as
+    segments of the file; the socket library's W6100 driver).  It is not
+    part of `make`: the compiler's F256 target with overlays is newer
+    than the p8p8 release the build on GitHub names.  `make
+    test-f256-emu` (`tools/f256sstest.sh`, `test/f256/edit.uictl`) runs
+    SpeedStudio in MAME's F256K (no network there; `F256_DIR`, or
+    `F256_MAME`, `F256_ROMS` and `F256_SDCARD`).  `docs/SPEEDSTUDIO.md`,
+    "The Foenix F256".
   - `make rp6502-asm` builds a test version of SpeedStudio for the
     Picocomputer with an assembler of its own (the p8asm library;
     `test/asm`, `build/rp6502-asm`): Build assembles a source whose target
