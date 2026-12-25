@@ -2,6 +2,7 @@
 ; b79b75d; it has to have every constant of that file), with half the
 ; file picker's buffer, for the room in main memory.
 %import xmem
+%import nk_features
 %import keyboard
 
 uilib_features {
@@ -117,4 +118,14 @@ uilib_features {
     ; shift-space ($a0) typed as itself.  Off: it types a space (an $a0
     ; looks the same but is not a space to a compiler)
     const bool USE_SHIFT_SPACE = false
+
+    ; uilib.key_routine: a routine that is asked for a key before the
+    ; keyboard.  The control agent's way to type on the F256 (25), which
+    ; has no KERNAL's GETIN to take (src/f256/nk_agent_platform.p8); in
+    ; the build with the agent only
+    const bool USE_KEY_ROUTINE = nk_features.AGENT and sys.target == 25
+
+    ; $a0 (and PETSCII's $e0) shown as a space in reverse, in input
+    ; fields and the editor: it is not a space to a compiler
+    const bool USE_SHOW_SPACES = true
 }

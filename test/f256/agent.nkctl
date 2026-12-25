@@ -1,0 +1,27 @@
+# make test-agent-f256 (tools/f256agenttest.sh): SpeedStudio on an
+# F256K2, driven through its control agent.  The card's nk.conf may open
+# a text at the start, so the script begins with File, New.  A program
+# is typed, saved as agent.p8 through Build's "Save as" and built by the
+# server; agent.pgz is written to the card.
+sleep 2
+key f8 return
+wait new text
+line %import textio
+line main {
+line sub start() {
+line txt.print("typed by nkctl\n")
+line }
+line }
+expect typed by nkctl\n
+key f5
+wait Save as
+type agent.p8
+key return
+# (the card may have the file of an earlier run)
+when Replace: key y
+expect press a key
+expect writing agent.pgz
+screen
+key return
+absent not built
+info

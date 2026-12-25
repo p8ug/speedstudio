@@ -173,7 +173,10 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     `F256_MAME`, `F256_ROMS` and `F256_SDCARD`).  `make f256-asm` is its
     test build with the assembler (`test/asm/f256`, `build/f256-asm`)
     and `make test-f256-asm` (`test/f256/asm.uictl`) types a source
-    there, assembles it and runs the `.pgz`.  `docs/SPEEDSTUDIO.md`,
+    there, assembles it and runs the `.pgz`.  `make test-agent-f256`
+    (`tools/f256agenttest.sh`, `test/f256/agent.nkctl`) drives the
+    build with the control agent on an F256K2 over its debug port
+    (`FOENIXMGR`), against nkd here.  `docs/SPEEDSTUDIO.md`,
     "The Foenix F256".
   - `make rp6502-asm` builds a test version of SpeedStudio for the
     Picocomputer with an assembler of its own (the p8asm library;

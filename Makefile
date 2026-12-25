@@ -195,6 +195,16 @@ build/f256/nk.pgz: src/nk.p8 $(SRCS_F256)
 test-f256-emu: build/f256/speedstudio.pgz
 	tools/f256sstest.sh
 
+# with the control agent (test/agent/nk_features.p8): "make
+# test-agent-f256" (tools/f256agenttest.sh) runs it on an F256K2 over
+# the debug port and drives it with nkctl, against nkd here
+.PHONY: test-agent-f256
+build/f256-agent/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256) $(wildcard test/agent/*.p8)
+	$(call build,f256,,$(CURDIR)/test/agent:)
+
+test-agent-f256: build/f256-agent/speedstudio.pgz
+	tools/f256agenttest.sh
+
 # The F256 with the assembler of its own: "make f256-asm"
 # (build/f256-asm), the X16's arrangement (test/asm/f256): the compiler's
 # xmem_device.p8 with MAPPED false, made here; the file written is a

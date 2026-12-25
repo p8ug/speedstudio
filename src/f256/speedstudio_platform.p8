@@ -50,6 +50,11 @@
 %overlay 3, uilib.input_revert, uilib.drive_present
 %overlay 4, conv.str_l, conv.str2uword, diskio.delete, diskio.f_open_w, diskio.name_answer, diskio.name_request, main.host_to_ascii, uilib.list_files_far, diskio.lf_start_list, diskio.lf_end_list, diskio.lf_next_entry
 %overlay 7, socket_clock.jiffies
+; (more of them, for the build with the control agent)
+%overlay 1, uilib_highlight.use, uilib.ram_top
+%overlay 2, agent_keys.install, agent_keys.remove, agent_platform.install, agent_platform.remove
+%overlay 4, strings.pattern_match, diskio.has_types
+%overlay 6, txt.getclr, uilib.ink_of
 %overlay 1, main.colours
 %overlay 3, main.log_line, main.show_log
 %overlay 5, main.message, main.reopen
@@ -94,7 +99,9 @@ speedstudio_platform {
     ; dark, light, and blue (the library's palette is the C64's).  A
     ; colour here is a cell's whole byte, the foreground in its high half
     ; and the background in its low half, so each has the set's
-    ; background.
+    ; background.  The highlighter has its colours for each
+    ; (src/uilib_highlight.p8): foregrounds, which uilib's editor puts
+    ; on the window's background.
     const ubyte THEMES = 3
     ;                                dark  light  blue
     ubyte[THEMES] theme_text =      [$f0,  $0f,   $f6]  ; light grey on black, black on light grey, light grey on blue
@@ -108,17 +115,7 @@ speedstudio_platform {
         main.style.color = theme_text[number]
         main.style.hot_color = theme_hot[number]
         main.style.disabled_color = theme_off[number]
-        ; (uilib's editor puts a highlighter's colour in a cell's low
-        ; half, which is the background here: until it does otherwise on
-        ; this machine, every kind of text has the set's background
-        ; there, and so is plain)
-        ubyte back = theme_text[number] & 15
-        uilib_highlight.COMMENT = back
-        uilib_highlight.STRING = back
-        uilib_highlight.NUMBER = back
-        uilib_highlight.KEYWORD = back
-        uilib_highlight.TYPE = back
-        uilib_highlight.DIRECTIVE = back
+        uilib_highlight.use(number)
         ubyte row
         for row in 0 to uilib.screen_height - 1
             uilib.fill(0, row, uilib.screen_width, uilib.SPACE, theme_text[number], false)
@@ -153,16 +150,30 @@ speedstudio_platform {
         void f256.RunNamed()
     }
 
-    ; a row of the screen, as its characters (for the control agent)
+    ; a row of the screen, as its characters (for the control agent): the
+    ; font's box lines (uilib's themes) as + - and |
     sub screen_row(ubyte row, uword dest) {
         ubyte col
         for col in 0 to uilib.screen_width - 1 {
-            dest[col] = uilib.get_char(col, row)
+            ubyte char = uilib.get_char(col, row)
+            if char >= $80 {
+                when char {
+                    $96, $ad -> char = '-'
+                    $82, $ae -> char = '|'
+                    else -> {
+                        if char >= $9a and char <= $ac
+                            char = '+'
+                    }
+                }
+            }
+            dest[col] = char
         }
     }
 
-    ; the modifier keys of the control agent's keys: not on this machine
+    ; the modifier keys of the control agent's next key: uilib takes them
+    ; from the routine that hands out the key (uilib.key_routine)
     sub key_modifiers(ubyte mods) {
+        uilib.key_mods = mods
     }
 
     sub screen_stop() {

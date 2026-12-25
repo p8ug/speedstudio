@@ -39,6 +39,7 @@
 ; room for the page store's third slot
 %overlay 10, p8asm_out.end, p8asm_sym.first, p8asm_sym.kept_len, p8asm_sym.section_of, p8asm.find_start
 %overlay 9, p8asm_io.binary_read
+%overlay 8, p8asm.directive_ahead, p8asm.emit_word, p8asm_io.close
 %overlay 10, p8asm_sym.keep_line, p8asm_sym.keep_end, p8asm_sym.kept_char, p8asm_sym.next
 %overlay 4, uilib.edit_select_key, uilib_store.undo
 %overlay 6, uilib.textbuf_drop

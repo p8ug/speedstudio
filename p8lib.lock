@@ -6,7 +6,7 @@
       "requested": {}
     },
     "p8asm": {
-      "commit": "4d308997df8f0664de6a40794415335440d630c6",
+      "commit": "9b0763a81442688b244d92b2f1c0cde1af962e0e",
       "git": "https://github.com/p8ug/p8asm",
       "requested": {}
     },
@@ -21,7 +21,7 @@
       "requested": {}
     },
     "uilib": {
-      "commit": "6ff5c85a8e6ebd5e4efd8e60c9683920ed2d5a59",
+      "commit": "d3cdb0f29ca414eb5303341dfc0886f3c795a5f1",
       "git": "https://github.com/p8ug/prog8uilib",
       "requested": {}
     }

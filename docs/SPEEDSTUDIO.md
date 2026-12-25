@@ -711,10 +711,9 @@ What differs:
 - **Colours**: a cell's byte is the foreground in its high half and the
   background in its low half, and uilib has no background of its own
   here, so the three sets of colours are whole bytes.
-- **No syntax colours yet.**  uilib's editor puts a highlighter's colour
-  into a cell's low half, which is the background on this machine;
-  until it does otherwise there, `theme_set()` gives every kind of text
-  the set's background, and the text is plain.
+- **Syntax colours** are the highlighter's foregrounds on the window's
+  background (uilib d3cdb0f puts them in the cell's high half here).
+  Seen on an F256K2 with `.p8` and `.asm` texts (2026-12-25).
 - **Keys** are uilib's for the machine: Alt or the Foenix key with a
   letter opens a menu, CTRL with up and down is a page.
 - **nk waits for a key** when it is done (`nk_platform.done()`): the
@@ -735,9 +734,14 @@ What differs:
   `p8asm_pgz`).  `make test-f256-asm` (`test/f256/asm.uictl`) sets the
   target to `local` in the settings, types a source, assembles it and
   runs the program in MAME's F256K.
-- **The control agent** is not there (`src/f256/nk_agent_platform.p8`):
-  uilib takes its keys from the library's key buffer, and nothing calls
-  the agent while it waits.
+- **The control agent** hands its keys to uilib through
+  `uilib.key_routine` (`uilib_features.USE_KEY_ROUTINE`, on in the
+  build with the agent on this machine only): there is no KERNAL's
+  GETIN to take.  `make test-agent-f256` (`tools/f256agenttest.sh`,
+  `test/f256/agent.nkctl`) loads that build over the debug port and
+  types, saves and builds a program on an F256K2 with nkctl, against
+  nkd; the card's `nk.conf` has to name this machine already.  Run on
+  an F256K2 (2026-12-25): `agent.pgz`, 3049 bytes, written.
 
 On a machine: `foenixmgr run-pgz build/f256/speedstudio.pgz` over the
 debug port (the compiler's `f256_hardware.md`), or the file on the SD

@@ -66,6 +66,12 @@
 ; About, where there is room
 %overlay 4, about
 
+; what only one overlay calls, beside it (p8analyze overlays): the room
+; in main memory that uilib d3cdb0f took (the build with the control
+; agent had less than the page store's 1 KB left)
+%overlay 3, uilib.input_revert, uilib.drive_present
+%overlay 4, conv.str_l
+
 speedstudio_platform {
     %option ignore_unused
 
