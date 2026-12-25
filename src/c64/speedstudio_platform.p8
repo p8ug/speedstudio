@@ -73,6 +73,9 @@
 %overlay 6, uilib.menu_item
 %overlay 12, strings.find, uilib.drive_present
 
+; About, where there is room
+%overlay 15, about
+
 speedstudio_platform {
     %option ignore_unused
 

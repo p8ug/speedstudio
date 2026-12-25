@@ -41,6 +41,9 @@
 ; the file picker's sorting, beside the picker
 %overlay 5, uilib.files_sort, uilib.files_compare
 
+; About, where there is room
+%overlay 6, about
+
 speedstudio_platform {
     %option ignore_unused
 

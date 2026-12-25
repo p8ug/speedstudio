@@ -126,6 +126,7 @@ main {
     uilib.StatusLine status_line = [&&status_items[0], len(status_items), 0, &&style]
 
     str help_title = "Keys"         ; (in main memory: uilib draws it)
+    str about_title = "About"
 
     ; the commands' keys: CTRL and a letter.  (C= and a letter is a menu:
     ; the two do not share a modifier, so they may share a letter.)
@@ -299,7 +300,7 @@ main {
                     project.saved("colors changed")
                 }
                 CMD_HELP -> help.show()
-                CMD_ABOUT -> void uilib.msg_box("About", "   SpeedStudio v0.1.0\n  The Network Kompiler\n\nEdit here, compile there.", "&Ok", &&style)
+                CMD_ABOUT -> about.show()
                 CMD_QUIT -> {
                     if files.may_lose()
                         break
@@ -533,6 +534,88 @@ help {
             i++
         }
         main.text[i] = 0
+        row++
+        uilib.draw_text(uilib.widget_window.start_col + 2, row, main.text, WIDTH - 4, main.style.color, false)
+    }
+}
+
+; About: what this is, and what this build of it has: the server's target
+; for the machine, the network's driver, the features built in, and the
+; memory that is free now (main memory: between the program's end and
+; the top of what the text's store may use; extended memory: xmem's).
+about {
+    %option overlay_data
+    const ubyte WIDTH = 36
+    const ubyte LINES = 9
+    const ubyte HEIGHT = LINES + 2
+
+    ubyte row
+    ubyte used                      ; of main.text, while a line is made
+
+    sub show() {
+        ubyte col = (uilib.screen_width - WIDTH) / 2
+        row = (uilib.screen_height - HEIGHT) / 2
+        ; the window's frame, in main memory for uilib as the lines are
+        main.text[0] = col
+        main.text[1] = row
+        main.text[2] = WIDTH
+        main.text[3] = HEIGHT
+        bool saved = uilib.widget_open(&&main.style, main.about_title, &main.text, true)
+
+        used = 0
+        add("SpeedStudio v0.1.0")
+        line()
+        add("The Network Kompiler")
+        line()
+        line()
+        add("target    ")
+        add(speedstudio_platform.TARGET)
+        line()
+        add("network   ")
+        add(socket.driver_name)
+        line()
+        add("features ")
+        if nk_asm.AVAILABLE
+            add(" assembler")
+        if nk_features.AGENT
+            add(" agent")
+        if nk_features.AUTOSTART
+            add(" autostart")
+        if not (nk_asm.AVAILABLE or nk_features.AGENT or nk_features.AUTOSTART)
+            add(" the plain build")
+        line()
+        add("main      ")
+        add(conv.str_uw(speedstudio_platform.text_top() - sys.progend()))
+        add(" bytes free")
+        line()
+        add("extended  ")
+        if xmem.present() {
+            add(conv.str_uw(lsw(xmem.free() >> 10)))
+            add(" of ")
+            add(conv.str_uw(xmem.size_kb()))
+            add(" kb free")
+        } else
+            add("none")
+        line()
+
+        void uilib.getkey()
+        if saved
+            uilib.restore_rect()
+    }
+
+    ; more of the line that is being made, in main.text
+    sub add(uword from) {
+        while used < len(main.text) - 1 and @(from) != 0 {
+            main.text[used] = @(from)
+            used++
+            from++
+        }
+    }
+
+    ; the line that was made, into the window
+    sub line() {
+        main.text[used] = 0
+        used = 0
         row++
         uilib.draw_text(uilib.widget_window.start_col + 2, row, main.text, WIDTH - 4, main.style.color, false)
     }
