@@ -10,4 +10,9 @@ nk_features {
     ; for tests: a second connection, to a control program (nkctl.py of
     ; prog8nkd) that types keys into nk and reads its screen: src/nk_agent.p8
     const bool AGENT = false
+
+    ; the network: the builds through a server.  Off (a test build with
+    ; the assembler of its own, test/asmonly): every build is the
+    ; assembler's, and the socket library's code is left out
+    const bool NETWORK = true
 }

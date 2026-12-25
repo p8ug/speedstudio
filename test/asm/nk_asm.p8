@@ -35,6 +35,11 @@ nk_asm {
     ; build, or a line for an ending, as .asm=local, which leaves the
     ; other sources to the server (config.target_of())
     sub wants() -> bool {
+        ; (a build without the network: every build is this one)
+        if not nk_features.NETWORK {
+            local = true
+            return true
+        }
         local = strings.compare(config.target_of(source()), "local") == 0
         return local
     }

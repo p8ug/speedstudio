@@ -572,7 +572,10 @@ about {
         add(speedstudio_platform.TARGET)
         line()
         add("network   ")
-        add(socket.driver_name)
+        if nk_features.NETWORK
+            add(socket.driver_name)
+        else
+            add("none")
         line()
         add("features ")
         if nk_asm.AVAILABLE
@@ -638,6 +641,10 @@ config {
     const ubyte ASCII_CHECK = 10    ; (the controls' numbers)
     const ubyte COLOR_CHECK = 11
     const ubyte TURBO_CHECK = 14    ; the last one: left out where there is no turbo
+    ; (a build without the network has no use for the server's four: its
+    ; dialog begins with the main file, UP rows higher)
+    const ubyte FIRST = if nk_features.NETWORK 0 else 8
+    const ubyte UP = FIRST
     uilib.Control[15] controls = [
         [uilib.ControlKind::label, "&Host:", 2, 1, 0, 0, uilib.NULL, 0, 0],
         [uilib.ControlKind::input, uilib.NULL, 10, 1, 26, 0, &main.host, len(main.host) + 1, 0],
@@ -647,15 +654,15 @@ config {
         [uilib.ControlKind::input, uilib.NULL, 10, 5, 16, 0, &main.client, len(main.client) + 1, 0],
         [uilib.ControlKind::label, "&Target:", 2, 7, 0, 0, uilib.NULL, 0, 0],
         [uilib.ControlKind::input, uilib.NULL, 10, 7, 16, 0, &main.target, len(main.target) + 1, 0],
-        [uilib.ControlKind::label, "&Main:", 2, 9, 0, 0, uilib.NULL, 0, 0],
-        [uilib.ControlKind::input, uilib.NULL, 10, 9, 17, 0, &main.main_file, len(main.main_file) + 1, 0],
-        [uilib.ControlKind::check, "&ASCII files", 2, 11, 0, 0, uilib.NULL, 0, 0],
-        [uilib.ControlKind::check, "S&yntax colors", 19, 11, 0, 0, uilib.NULL, 0, 0],
-        [uilib.ControlKind::button, "&Ok", 2, 14, 0, 0, uilib.NULL, 0, 1],
-        [uilib.ControlKind::button, "&Cancel", 9, 14, 0, 0, uilib.NULL, 0, 0],
-        [uilib.ControlKind::check, "T&urbo", 2, 12, 0, 0, uilib.NULL, 0, 0]
+        [uilib.ControlKind::label, "&Main:", 2, 9 - UP, 0, 0, uilib.NULL, 0, 0],
+        [uilib.ControlKind::input, uilib.NULL, 10, 9 - UP, 17, 0, &main.main_file, len(main.main_file) + 1, 0],
+        [uilib.ControlKind::check, "&ASCII files", 2, 11 - UP, 0, 0, uilib.NULL, 0, 0],
+        [uilib.ControlKind::check, "S&yntax colors", 19, 11 - UP, 0, 0, uilib.NULL, 0, 0],
+        [uilib.ControlKind::button, "&Ok", 2, 14 - UP, 0, 0, uilib.NULL, 0, 1],
+        [uilib.ControlKind::button, "&Cancel", 9, 14 - UP, 0, 0, uilib.NULL, 0, 0],
+        [uilib.ControlKind::check, "T&urbo", 2, 12 - UP, 0, 0, uilib.NULL, 0, 0]
     ]
-    uilib.Dialog dialog = ["Settings", &&controls[0], if speedstudio_platform.TURBO len(controls) else len(controls) - 1, 0, 0, WIDTH, HEIGHT, 1]
+    uilib.Dialog dialog = ["Settings", &&controls[FIRST], (if speedstudio_platform.TURBO len(controls) else len(controls) - 1) - FIRST, 0, 0, WIDTH, HEIGHT - UP, 1]
 
     sub defaults() {
         main.host[0] = 0
@@ -805,7 +812,7 @@ config {
             dialog.col = (uilib.screen_width - WIDTH) / 2
         dialog.row = 2
         if uilib.screen_height > HEIGHT + 4
-            dialog.row = (uilib.screen_height - HEIGHT) / 2
+            dialog.row = (uilib.screen_height - (HEIGHT - UP)) / 2
         controls[ASCII_CHECK].value = ascii() as ubyte
         controls[COLOR_CHECK].value = (main.highlight_text[0] != '0') as ubyte
         controls[TURBO_CHECK].value = (main.turbo_text[0] != '0') as ubyte
@@ -950,7 +957,8 @@ build {
         error_region = xmem.reserve("nk_errors", ERROR_MAX as uword * ERROR_SIZE)
         if nk_asm.AVAILABLE
             nk_asm.setup()
-        speedstudio_platform.net_setup()
+        if nk_features.NETWORK
+            speedstudio_platform.net_setup()
     }
 
     sub run() {
@@ -973,9 +981,13 @@ build {
         bool done
         if nk_asm.AVAILABLE and nk_asm.wants()
             done = nk_asm.session()
-        else
+        else if nk_features.NETWORK
             done = session()
-        if connected {
+        else {
+            say("no network in this build")
+            done = false
+        }
+        if nk_features.NETWORK and connected {
             void socket.close(fd)
             connected = false
         }
@@ -1265,6 +1277,10 @@ build {
 
     ; Build, Test connection: connects to the server and closes again
     sub test() {
+        if not nk_features.NETWORK {
+            main.message("no network in this build")
+            return
+        }
         main.message("connecting...")
         if connect() {
             void socket.close(fd)
@@ -1332,7 +1348,7 @@ build {
 
     ; when the program ends: no socket stays open
     sub done() {
-        if net_ready
+        if nk_features.NETWORK and net_ready
             socket.close_all()
     }
 }

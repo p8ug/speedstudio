@@ -195,6 +195,9 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     `CALY=<address> make test-cx16-asm` (`tools/x16asmtest.sh`) builds
     sources on the machine through the agent and compares the programs
     with 64tass's.
+    `make cx16-asm-only` is that build without the network
+    (`test/asmonly/nk_features.p8`: `NETWORK` false): the editor and
+    the assembler, with no code of the socket library.
   - `make test-lang-c64` (`tools/langtest.sh`) builds and runs C and
     assembler sources through SpeedStudio on the C64 Ultimate, with the
     toolchains nkd finds (cl65, oscar64, 64tass, tmpx, acme), and

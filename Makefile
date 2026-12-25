@@ -172,6 +172,14 @@ build/cx16-asm/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_ASM)
 build/cx16-asm-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_ASM) $(wildcard test/agent/*.p8)
 	$(call build,cx16,$(X16_ENCODING) -map,$(CURDIR)/test/asm/cx16:$(CURDIR)/build/cx16-asm-src:$(CURDIR)/test/asm:$(CURDIR)/test/agent:)
 
+# The X16 without the network: the editor and the assembler, nothing of
+# the socket library ("make cx16-asm-only"; test/asmonly/nk_features.p8
+# has NETWORK false).  Every build is the assembler's.
+.PHONY: cx16-asm-only
+cx16-asm-only: build/cx16-asm-only/speedstudio.prg
+build/cx16-asm-only/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_ASM) $(wildcard test/asmonly/*.p8)
+	$(call build,cx16,$(X16_ENCODING) -map,$(CURDIR)/test/asmonly:$(CURDIR)/test/asm/cx16:$(CURDIR)/build/cx16-asm-src:$(CURDIR)/test/asm:)
+
 # The Foenix F256K2 (its W6100, the wired Ethernet: the socket library's
 # driver): nk and SpeedStudio, "make f256".  Not part of "make" yet: the
 # compiler's F256 target with overlays is newer than p8p8 0.13.1, which

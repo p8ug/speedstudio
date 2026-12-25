@@ -926,3 +926,17 @@ from the server, by the SYS of its BASIC line.
 - **Not tried**: a long session of editing with the store in overlays
   and pages in slots (the ordinary build's layout is the tried one),
   the build for the serial card, a source larger than a few KB.
+
+### Without the network
+
+`make cx16-asm-only` (`build/cx16-asm-only`) is the X16's build with the
+assembler and without the network: `nk_features.NETWORK` is false
+(`test/asmonly/nk_features.p8`), every build is the assembler's whatever
+the target says, and nothing of the socket library or the protocol is in
+the program (two bytes of a variable are).  Main memory has 6590 bytes
+free, 2.3 KB more than with the network.  The settings leave out the
+server's four fields (the dialog begins with the main file), Test
+connection says that there is no network, and About has `network none`.  It needs no Calypso and no `net.bin`.  First
+built 2026-12-25, and used by hand on an X16: a source assembled and
+the program run.  The control agent cannot be in it (it needs a
+connection), so it has no test of its own yet.
