@@ -677,13 +677,16 @@ the driver's).  First built 2026-12-25.  It is not part of `make` yet:
 the compiler's F256 target with overlays is newer than p8p8 0.13.1,
 which the build on GitHub has.  The server's target is `f256p8c`.
 
-**So far it has run only in MAME's F256K**, which has no W6100:
+**The tests are in MAME's F256K**, which has no W6100:
 `make test-f256-emu` (`tools/f256sstest.sh`, `test/f256/edit.uictl`;
 uilib's uictl presses the keys of the keyboard's matrix and reads the
 text screen) types a text, saves it to the SD card, opens it again from
 the file list, replaces in it, and gets "no host" from Build.  nk says
-"no nk.conf" there.  Nothing was built through the network, and Run was
-not tried.
+"no nk.conf" there.  On an F256K2 it was used by hand (2026-12-25):
+the editor and the file list, and nkd's log has a build of `hello.p8`
+for `f256p8c` from the machine's address, with the `.pgz` sent back.
+The assembler's build (below) assembled a source there and Run started
+the program.
 
 What is as on the Commander X16, whose layout the machine has:
 
@@ -717,8 +720,21 @@ What differs:
 - **nk waits for a key** when it is done (`nk_platform.done()`): the
   kernel starts the machine again when a program ends, and clears the
   screen.
-- **Run** asks the kernel to start the built program
-  (`f256.RunNamed()`).
+- **Run** has the kernel's pexec load the built `.pgz`, as SuperBASIC's
+  `/- name` does: `f256.RunNamed()` with pexec's name in the kernel,
+  `-`, and the arguments `-` and the file's name (their addresses in
+  `args.ext`).  A file's own name is not a program's name to the
+  kernel.  Run in MAME with the assembler's build (below).
+- **The built files' region is 128 KB**, not the X16's 256: a machine
+  with 512 KB has 392 KB beyond the overlays, and with 256 KB of it
+  taken the file list got no memory.  About shows what is free.
+- **`make f256-asm`** is the test build with the assembler
+  (`test/asm/f256`, the X16's arrangement: pages copied into slots, the
+  store in overlays, the names in extended memory; 3687 bytes of main
+  memory free).  It writes a `.pgz` of one segment (p8asm's
+  `p8asm_pgz`).  `make test-f256-asm` (`test/f256/asm.uictl`) sets the
+  target to `local` in the settings, types a source, assembles it and
+  runs the program in MAME's F256K.
 - **The control agent** is not there (`src/f256/nk_agent_platform.p8`):
   uilib takes its keys from the library's key buffer, and nothing calls
   the agent while it waits.

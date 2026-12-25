@@ -41,6 +41,8 @@ nk_asm_platform {
     const ubyte XRAM_PAGES = 0      ; (the Picocomputer's: the text has its own banks here)
     ; the program's file begins with its address
     const bool PRG = true
+    ; (the F256's: a .pgz)
+    const bool PGZ = false
 
     ; the names and the macros' lines, in extended memory
     const uword NAMES = 16384

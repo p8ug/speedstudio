@@ -195,6 +195,23 @@ build/f256/nk.pgz: src/nk.p8 $(SRCS_F256)
 test-f256-emu: build/f256/speedstudio.pgz
 	tools/f256sstest.sh
 
+# The F256 with the assembler of its own: "make f256-asm"
+# (build/f256-asm), the X16's arrangement (test/asm/f256): the compiler's
+# xmem_device.p8 with MAPPED false, made here; the file written is a
+# .pgz.  "make test-f256-asm" (tools/f256sstest.sh, test/f256/asm.uictl)
+# types a source in MAME's F256K, assembles it and runs the program.
+SRCS_F256_ASM = $(wildcard test/asm/*.p8 test/asm/f256/*.p8) build/f256-asm-src/xmem_device.p8
+.PHONY: f256-asm test-f256-asm
+f256-asm: build/f256-asm/speedstudio.pgz
+test-f256-asm: build/f256-asm/speedstudio.pgz
+	@PGZ=$< SCRIPT=test/f256/asm.uictl TIMEOUT=60 tools/f256sstest.sh
+build/f256-asm-src/xmem_device.p8: $(P8P8_LIB)/targets/f256/xmem_device.p8
+	$(MD) $(dir $@)
+	sed 's/const bool MAPPED = true /const bool MAPPED = false/' $< > $@
+	grep -q 'const bool MAPPED = false' $@
+build/f256-asm/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256) $(SRCS_F256_ASM)
+	$(call build,f256,-map,$(CURDIR)/test/asm/f256:$(CURDIR)/build/f256-asm-src:$(CURDIR)/test/asm:)
+
 # SpeedStudio in the emulator, typed into by uilib's uictl
 # (tools/rpsstest.sh; SCRIPT=test/rp6502/edit.uictl), and on a machine,
 # a build against nkd here (tools/rpsstest.sh hw; RP6502_HOST ...)

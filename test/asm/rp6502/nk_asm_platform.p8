@@ -37,7 +37,7 @@
 %overlay 10, p8asm_io.begin, p8asm_io.resume, p8asm_out.begin
 ; what only overlay 10 or 9 calls, beside it (p8analyze overlays): the
 ; room for the page store's third slot
-%overlay 10, p8asm_out.end, p8asm_sym.first, p8asm_sym.kept_len, p8asm_sym.section_of
+%overlay 10, p8asm_out.end, p8asm_sym.first, p8asm_sym.kept_len, p8asm_sym.section_of, p8asm.find_start
 %overlay 9, p8asm_io.binary_read
 %overlay 10, p8asm_sym.keep_line, p8asm_sym.keep_end, p8asm_sym.kept_char, p8asm_sym.next
 %overlay 4, uilib.edit_select_key, uilib_store.undo
@@ -55,6 +55,8 @@ nk_asm_platform {
     const ubyte XRAM_PAGES = 9
     ; the program's file has no address before its bytes
     const bool PRG = false
+    ; (the F256's: a .pgz)
+    const bool PGZ = false
 
     ; the memory for the names and the macros' lines
     const uword HEAP = 3328

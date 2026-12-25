@@ -5,6 +5,8 @@
 # screen read by uilib's uictl (test/f256/edit.uictl).  That machine has
 # no W6100, so nothing is built.
 #
+#   PGZ          the program (make test-f256-asm: build/f256-asm/speedstudio.pgz
+#                with SCRIPT=test/f256/asm.uictl)
 #   SCRIPT       test/f256/edit.uictl
 #   TIMEOUT      uictl's seconds for a wait (30)
 #   F256_DIR     where the MAME that has the f256k machine (f256), its
@@ -14,7 +16,7 @@
 #                (the ROM set with the newer MicroKernel is taken where
 #                it is: ~/Emulation/F256/roms-kernel-2026-12)
 #
-PGZ=build/f256/speedstudio.pgz
+PGZ=${PGZ:-build/f256/speedstudio.pgz}
 SCRIPT=${SCRIPT:-test/f256/edit.uictl}
 TIMEOUT=${TIMEOUT:-30}
 F256_DIR=${F256_DIR:-../f256}

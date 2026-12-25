@@ -5,6 +5,7 @@
 ; region itself, from main memory.)
 %import xmem
 %import xstream
+%import p8asm_pgz
 
 p8asm_out {
     %option ignore_unused
@@ -16,6 +17,7 @@ p8asm_out {
     bool ok
     long base
     long length
+    uword first                     ; (a .pgz) the first byte's address
 
     sub begin(uword address) -> bool {
         have = 0
@@ -27,6 +29,12 @@ p8asm_out {
             buffer[0] = lsb(address)
             buffer[1] = msb(address)
             have = 2
+        }
+        if nk_asm_platform.PGZ {
+            ; a .pgz (the F256): its first byte and the six in front of
+            ; the one segment, whose length end() writes
+            first = address
+            have = 1 + p8asm_pgz.HEAD
         }
         return ok
     }
@@ -53,6 +61,16 @@ p8asm_out {
     ; the program is complete; false when it did not fit
     sub end() -> bool {
         flush()
+        if nk_asm_platform.PGZ and ok {
+            ; the segment's six bytes, now that its length is known, and
+            ; the six that end the file: where the program starts
+            buffer[0] = p8asm_pgz.SIGNATURE
+            p8asm_pgz.segment(&buffer + 1, first, lsw(length) - (1 + p8asm_pgz.HEAD))
+            xmem.stash(buffer, base, 1 + p8asm_pgz.HEAD)
+            p8asm_pgz.start(buffer, p8asm.start_address)
+            have = p8asm_pgz.HEAD
+            flush()
+        }
         pokel(&build.out + xstream.S_LENGTH, length)
         return ok
     }

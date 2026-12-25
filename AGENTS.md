@@ -170,7 +170,10 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     than the p8p8 release the build on GitHub names.  `make
     test-f256-emu` (`tools/f256sstest.sh`, `test/f256/edit.uictl`) runs
     SpeedStudio in MAME's F256K (no network there; `F256_DIR`, or
-    `F256_MAME`, `F256_ROMS` and `F256_SDCARD`).  `docs/SPEEDSTUDIO.md`,
+    `F256_MAME`, `F256_ROMS` and `F256_SDCARD`).  `make f256-asm` is its
+    test build with the assembler (`test/asm/f256`, `build/f256-asm`)
+    and `make test-f256-asm` (`test/f256/asm.uictl`) types a source
+    there, assembles it and runs the `.pgz`.  `docs/SPEEDSTUDIO.md`,
     "The Foenix F256".
   - `make rp6502-asm` builds a test version of SpeedStudio for the
     Picocomputer with an assembler of its own (the p8asm library;

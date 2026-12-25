@@ -63,8 +63,12 @@
 speedstudio_platform {
     %option ignore_unused
 
-    ; the room for the files that come back from a build (build.setup())
-    const long OUT_SIZE = 262144
+    ; the room for the files that come back from a build (build.setup()):
+    ; 128 KB.  A machine with 512 KB has 392 KB beyond the overlays (328
+    ; in the build with the assembler), and the text, the screen under
+    ; windows and the file list want some 100 KB of it: with the X16's
+    ; 256 KB here the file list got no memory in MAME's F256K.
+    const long OUT_SIZE = 131072
 
     ; the server's target for programs of this machine
     const uword TARGET = "f256p8c"
@@ -132,11 +136,20 @@ speedstudio_platform {
     sub net_setup() {
     }
 
-    ; Run: the kernel loads the built program in place of this one.  It
-    ; comes back only when the program could not be started.
+    ; Run: the kernel's pexec loads the built .pgz in place of this
+    ; program, as SuperBASIC's "/- name" has it do: pexec's name in the
+    ; kernel is "-", and it gets the arguments "-" and the file's name (a
+    ; list of their addresses in args.ext, its bytes in args.extlen).  It
+    ; comes back only when pexec could not be started.
+    str pexec = "-"
+    uword[2] @nosplit launch_args
     sub launch(str name, ubyte device) {
-        f256.args.buf = name
-        f256.args.buflen = strings.length(name)
+        launch_args[0] = &pexec
+        launch_args[1] = name
+        f256.args.ext = &launch_args
+        f256.args.extlen = 4
+        f256.args.buf = &pexec
+        f256.args.buflen = 1
         void f256.RunNamed()
     }
 

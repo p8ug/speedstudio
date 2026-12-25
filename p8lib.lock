@@ -6,7 +6,7 @@
       "requested": {}
     },
     "p8asm": {
-      "commit": "debfb08449f6773e4ab202525fde5461d936d93d",
+      "commit": "4d308997df8f0664de6a40794415335440d630c6",
       "git": "https://github.com/p8ug/p8asm",
       "requested": {}
     },
