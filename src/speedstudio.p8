@@ -807,10 +807,6 @@ config {
 
     ; the dialog, in the middle of the screen; Ok writes nk.conf
     sub edit() {
-        ; (set here: p8c 0.13.1 takes &&controls[FIRST] in the dialog's
-        ; own values as the array's start)
-        if not nk_features.NETWORK
-            dialog.controls = &&controls[FIRST]
         dialog.col = 0
         if uilib.screen_width > WIDTH
             dialog.col = (uilib.screen_width - WIDTH) / 2
