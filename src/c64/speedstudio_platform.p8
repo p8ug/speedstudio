@@ -73,6 +73,12 @@
 %overlay 6, uilib.menu_item
 %overlay 12, strings.find, uilib.drive_present
 
+; of the build, what runs once for one (its overlay, 9, is full)
+%overlay 15, build.test, build.live_open, build.live_close, build.run_program
+; (and for the main memory their ways in take: of xmem's catalog, what
+; only overlay 1 calls)
+%overlay 1, xmem.lookup, xmem.ensure, xmem.drop_scratch, xmem.read_header, txt.print_uw
+
 ; About, where there is room
 %overlay 15, about
 

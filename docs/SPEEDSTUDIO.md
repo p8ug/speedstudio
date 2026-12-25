@@ -940,3 +940,61 @@ connection says that there is no network, and About has `network none`.  It need
 built 2026-12-25, and used by hand on an X16: a source assembled and
 the program run.  The control agent cannot be in it (it needs a
 connection), so it has no test of its own yet.
+
+### On the MEGA65, with the compiler's small ways in
+
+On the MEGA65 (and the C64) a subroutine that is called from outside its
+overlay takes about 47 bytes of main memory for its way in, where the
+X16 has 9; the assembler's build has some 270 of them, 12 KB.  p8c's
+`-ovsmall` (after p8p8 0.13.1) makes them 9 bytes each, through code
+they share, a call about 60 cycles slower.  With it:
+
+| | main memory free |
+|---|---|
+| the ordinary build (without `-ovsmall`: 2495) | 8639 |
+| `make mega65-asm`: the assembler and the network | 3007 |
+| `make mega65-asm-only`: the assembler, no network | 5055 |
+
+Without it the assembler's build was 4.4 KB too long, with the network
+left out too.  The glue is `test/asm/mega65`: the assembler in overlays
+11 to 16 (the text's store is in overlays here already, and extended
+memory is copied, so nothing of the compiler's library is changed), the
+names in extended memory, a program file written.  p8asm knows the 6502
+and the 65C02, not the 45GS02.
+
+In Xemu (2026-12-25; `XEMU_HOST`, `XMEGA65`): `make test-asm-xemu`
+(`tools/m65asmtest.sh`, `test/mega65/asm.uictl`) types a source into the
+build without the network, saves and assembles it, and `hello.prg` on
+the disk is 64tass's of the same lines; `make test-xemu-asm` is `make
+test-xemu` with the assembler's build, a program built through the
+server.  Not run on a MEGA65.  The ordinary builds do not use
+`-ovsmall`; what the slower calls cost was not measured.
+
+### On the C64
+
+`make c64-asm` and `make c64-asm-only` (`test/asm/c64`), with
+`-ovsmall` as on the MEGA65: the build with the network ends at $abff,
+the most there is (no control agent beside it), the one without at
+$a5ff.  An overlay holds 4064 bytes, and a call from one overlay into
+another copies 4 KB from the REU and 4 KB back, so the assembler's 27 KB
+are eight overlays grouped by what a line of the source runs: one for
+the statement, the instructions' table and the operand, one for an
+expression, one for the names; the pass's loop, emit, the output's
+bytes, the way into an expression, the names' bytes in extended memory
+and an error are in main memory, 1.7 KB of them.  A line of code crosses
+two or three times.  The directives, blocks and macros, sections and
+SpeedStudio's own part are the other five.
+
+On a C64 Ultimate (2026-12-25; `make test-c64-asm`,
+`tools/c64asmtest.sh`: uilib's uictl types through the Ultimate's memory
+writes, as the agent has no room): a source typed, saved and assembled
+with either build, `hello.prg` as 64tass's.  Sources of 500 lines read
+from the disk, with the build without the network, from F5 to "press a
+key": 13.2 s (instructions), 15.9 s (a label every ten), 18.1 s (half
+data), two passes each; the last one's program compared, 1541 bytes as
+64tass's.  (What speed the Ultimate ran at for those times was not
+noted.)  By hand at 64 MHz it was very fast, at 8 MHz good, and at
+1 MHz slow but usable (the REU's copies do not get faster with the
+processor, the code between them does): 8 MHz or more is what to
+recommend.  Run of an assembled program was not tried, nor a build
+through the server with the assembler's build.

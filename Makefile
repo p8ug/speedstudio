@@ -127,6 +127,51 @@ build/mega65-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) test/agent
 build/mega65-xemu-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) test/agent/nk_features.p8 build/mega65-xemu/socket_features.p8
 	$(call build,mega65,,$(CURDIR)/test/agent:build/mega65-xemu:)
 
+# The C64 with the assembler (test/asm/c64): "make c64-asm", and without
+# the network "make c64-asm-only" (test/asmonly).  With p8c's -ovsmall,
+# which makes the room in main memory; the one with the network ends at
+# $abff, the most there is, and has no room for the control agent.
+# "make test-c64-asm" (tools/c64asmtest.sh; BUILD=build/c64-asm for the
+# other) types a source on the C64 Ultimate, assembles it and compares
+# the program with 64tass's.
+SRCS_C64_ASM = $(wildcard test/asm/*.p8 test/asm/c64/*.p8)
+.PHONY: c64-asm c64-asm-only test-c64-asm
+c64-asm: build/c64-asm/speedstudio.prg
+c64-asm-only: build/c64-asm-only/speedstudio.prg
+build/c64-asm/speedstudio.prg: src/speedstudio.p8 $(SRCS_C64) $(SRCS_C64_ASM)
+	$(call build,c64,-ovsmall -map,$(CURDIR)/test/asm/c64:$(CURDIR)/test/asm:)
+build/c64-asm-only/speedstudio.prg: src/speedstudio.p8 $(SRCS_C64) $(SRCS_C64_ASM) $(wildcard test/asmonly/*.p8)
+	$(call build,c64,-ovsmall -map,$(CURDIR)/test/asmonly:$(CURDIR)/test/asm/c64:$(CURDIR)/test/asm:)
+test-c64-asm: build/c64-asm-only/speedstudio.prg
+	tools/c64asmtest.sh
+
+# The MEGA65 with the assembler (test/asm/mega65): "make mega65-asm",
+# and without the network "make mega65-asm-only" (test/asmonly).  Both
+# with p8c's -ovsmall: a way into an overlay is 9 bytes of main memory
+# there, not 47, and without it the main program is 4 KB too long.
+# p8asm knows the 6502 and the 65C02, not the 45GS02.
+SRCS_M65_ASM = $(wildcard test/asm/*.p8 test/asm/mega65/*.p8)
+.PHONY: mega65-asm mega65-asm-only
+mega65-asm: build/mega65-asm/speedstudio.prg
+mega65-asm-only: build/mega65-asm-only/speedstudio.prg
+build/mega65-asm/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) $(SRCS_M65_ASM)
+	$(call build,mega65,-ovsmall -map,$(CURDIR)/test/asm/mega65:$(CURDIR)/test/asm:)
+build/mega65-asm-only/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) $(SRCS_M65_ASM) $(wildcard test/asmonly/*.p8)
+	$(call build,mega65,-ovsmall -map,$(CURDIR)/test/asmonly:$(CURDIR)/test/asm/mega65:$(CURDIR)/test/asm:)
+# (for Xemu: the assembler's build with the static address)
+build/mega65-xemu-asm/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) $(SRCS_M65_ASM) build/mega65-xemu/socket_features.p8
+	$(call build,mega65,-ovsmall -map,$(CURDIR)/test/asm/mega65:$(CURDIR)/test/asm:build/mega65-xemu:)
+
+# in Xemu (XEMU_HOST, XMEGA65): "make test-asm-xemu" types a source into
+# the build without the network, assembles it and compares the program
+# with 64tass's (tools/m65asmtest.sh); "make test-xemu-asm" is make
+# test-xemu, a build through the server, with the assembler's build
+.PHONY: test-asm-xemu test-xemu-asm
+test-asm-xemu: build/mega65-asm-only/speedstudio.prg
+	tools/m65asmtest.sh
+test-xemu-asm: build/mega65-xemu-asm/speedstudio.prg
+	BUILD=build/mega65-xemu-asm tools/m65sstest.sh
+
 # The Picocomputer 6502 (a RIA W: Wi-Fi, the socket library's modems):
 # nk and SpeedStudio: "make rp6502", and part of "make".  They ask the
 # server for rp6502p8c.  SpeedStudio's overlays

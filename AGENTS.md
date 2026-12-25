@@ -198,6 +198,14 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     `make cx16-asm-only` is that build without the network
     (`test/asmonly/nk_features.p8`: `NETWORK` false): the editor and
     the assembler, with no code of the socket library.
+    `make mega65-asm` and `make mega65-asm-only` are the MEGA65's
+    (`test/asm/mega65`), built with p8c's `-ovsmall`, without which
+    the main program is too long; `make test-asm-xemu` and `make
+    test-xemu-asm` run them in Xemu (`XEMU_HOST`, `XMEGA65`).
+    `make c64-asm` and `make c64-asm-only` are the C64's
+    (`test/asm/c64`, also with `-ovsmall`; the one with the network
+    ends at $abff), and `make test-c64-asm` (`tools/c64asmtest.sh`)
+    assembles a typed source on the C64 Ultimate with uilib's uictl.
   - `make test-lang-c64` (`tools/langtest.sh`) builds and runs C and
     assembler sources through SpeedStudio on the C64 Ultimate, with the
     toolchains nkd finds (cl65, oscar64, 64tass, tmpx, acme), and

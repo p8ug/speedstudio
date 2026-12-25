@@ -807,6 +807,10 @@ config {
 
     ; the dialog, in the middle of the screen; Ok writes nk.conf
     sub edit() {
+        ; (set here: p8c 0.13.1 takes &&controls[FIRST] in the dialog's
+        ; own values as the array's start)
+        if not nk_features.NETWORK
+            dialog.controls = &&controls[FIRST]
         dialog.col = 0
         if uilib.screen_width > WIDTH
             dialog.col = (uilib.screen_width - WIDTH) / 2
@@ -1312,7 +1316,32 @@ build {
     }
 
     ; a line for the log, and for the window when it is there
+    ; (a line longer than the window is as many lines as it takes, cut at
+    ; a space where one is in the second half of a piece: a compiler's
+    ; message is longer than the C64's 38 columns)
     sub say(str line) {
+        ubyte width = uilib.screen_width - 2
+        repeat {
+            if strings.length(line) <= width
+                break
+            ubyte cut = width
+            ubyte i = width
+            while i > width / 2 {
+                if line[i] == ' ' {
+                    cut = i
+                    break
+                }
+                i--
+            }
+            ubyte kept = line[cut]
+            line[cut] = 0
+            main.log_line(line, uilib.NULL)
+            show(line)
+            line[cut] = kept
+            line += cut
+            if kept == ' '
+                line++
+        }
         main.log_line(line, uilib.NULL)
         show(line)
     }
