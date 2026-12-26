@@ -747,6 +747,10 @@ On a machine: `foenixmgr run-pgz build/f256/speedstudio.pgz` over the
 debug port (the compiler's `f256_hardware.md`), or the file on the SD
 card and `/- speedstudio` in SuperBASIC, with `nk.conf` in the card's
 current directory.
+`foenixmgr copy speedstudio.pgz` puts a file on the card over the debug
+port, on an F256K2 too (the tool says the F256 Jr.): the program (116 KB)
+and sources went that way, and it was started from the card with
+`/- speedstudio` (2026-12-25).
 
 ## Page Up and Page Down
 
@@ -970,7 +974,10 @@ The X16's and the F256's builds have the 65816's instructions (p8asm
 them with `.cpu "65816"`, and starts as a 65C02's otherwise.  They take
 0.5 KB of main memory on the X16 and 0.25 on the F256.  `make
 test-cx16-asm` has such a source (`test/asm/src/cpu816.asm`: 35 bytes as
-64tass's on an X16, compared and not run).  Not tried on the F256.
+64tass's on an X16, compared and not run).  On an F256K2 with a 65816
+(2026-12-25) `test/asm/src/hello816.asm` was assembled and run by hand:
+it adds two 16 bit numbers in native mode and wrote their sum, $2345, on
+the screen.
 
 In Xemu (2026-12-25; `XEMU_HOST`, `XMEGA65`): `make test-asm-xemu`
 (`tools/m65asmtest.sh`, `test/mega65/asm.uictl`) types a source into the
