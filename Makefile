@@ -57,7 +57,7 @@ define build
 	$(PCC) $(PCCARGS) -meminfo -target $(1) $(2) -srcdirs "$(3)$$dirs" -o $@ $<
 endef
 
-all: build $(PROGS) mega65 rp6502
+all: build $(PROGS) mega65 rp6502 f256
 
 build:
 	$(MD) build
@@ -172,6 +172,21 @@ test-asm-xemu: build/mega65-asm-only/speedstudio.prg
 test-xemu-asm: build/mega65-xemu-asm/speedstudio.prg
 	BUILD=build/mega65-xemu-asm tools/m65sstest.sh
 
+# on a real MEGA65 (tools/m65hwtest.sh: ETHERLOAD, mega65_ftp; both
+# reset the machine): "make test-mega65-hw" builds through nkd with the
+# agent's build, and assembles a source in the assembler's build with
+# the agent (build/mega65-asm-agent)
+.PHONY: test-mega65-hw
+build/mega65-asm-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_MEGA65) $(SRCS_M65_ASM) $(wildcard test/agent/*.p8)
+	$(call build,mega65,-ovsmall -map,$(CURDIR)/test/asm/mega65:$(CURDIR)/test/asm:$(CURDIR)/test/agent:)
+test-mega65-hw: build/mega65-agent/speedstudio.prg build/mega65-asm-agent/speedstudio.prg
+	tools/m65hwtest.sh
+
+# Every build with the assembler: "make asm" (the build on GitHub makes
+# them too, to see that they fit; they need p8p8 0.14.0, for -ovsmall).
+.PHONY: asm
+asm: c64-asm c64-asm-only cx16-asm cx16-asm-only mega65-asm mega65-asm-only f256-asm rp6502-asm
+
 # The Picocomputer 6502 (a RIA W: Wi-Fi, the socket library's modems):
 # nk and SpeedStudio: "make rp6502", and part of "make".  They ask the
 # server for rp6502p8c.  SpeedStudio's overlays
@@ -202,7 +217,8 @@ build/rp6502-asm/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502) $(wildcar
 # memory are copied, not used in place, so that the text's store can be
 # in overlays (test/asm/cx16/nk_asm_platform.p8): the compiler's
 # xmem_device.p8 with MAPPED false, made here from the installed one.
-P8P8_LIB ?= $(HOME)/.local/lib/p8p8
+# (beside the p8c in the path: <prefix>/bin/p8c, <prefix>/lib/p8p8)
+P8P8_LIB ?= $(abspath $(dir $(shell command -v $(PCC)))../lib/p8p8)
 SRCS_X16_ASM = $(wildcard test/asm/*.p8 test/asm/cx16/*.p8) build/cx16-asm-src/xmem_device.p8
 .PHONY: cx16-asm test-cx16-asm
 cx16-asm: build/cx16-asm/speedstudio.prg build/cx16-asm-agent/speedstudio.prg
@@ -226,9 +242,8 @@ build/cx16-asm-only/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_
 	$(call build,cx16,$(X16_ENCODING) -map,$(CURDIR)/test/asmonly:$(CURDIR)/test/asm/cx16:$(CURDIR)/build/cx16-asm-src:$(CURDIR)/test/asm:)
 
 # The Foenix F256K2 (its W6100, the wired Ethernet: the socket library's
-# driver): nk and SpeedStudio, "make f256".  Not part of "make" yet: the
-# compiler's F256 target with overlays is newer than p8p8 0.13.1, which
-# the build on GitHub has.  They ask the server for f256p8c.
+# driver): nk and SpeedStudio, "make f256", and part of "make" since
+# p8p8 0.14.0.  They ask the server for f256p8c.
 # SpeedStudio's overlays are segments of its own .pgz.
 # "make test-f256-emu" (tools/f256sstest.sh) runs SpeedStudio in MAME's
 # F256K, which has no W6100, its keys pressed by uilib's uictl

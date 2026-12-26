@@ -322,7 +322,7 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   as `-ovpath //apps/speedstudio`.  Without either option an X16
   program built with the newer p8p8 already looks in the root next and
   then asks for the file's place.  The workflow builds with p8p8
-  0.13.1 since 2026-12-17.
+  0.14.0 since 2026-12-26 (0.13.1 before it).
 - A disk image uploaded to the Ultimate is mounted write protected:
   save to one mounted from USB (the tests use `/USB0/nktest.d81`).
 - The Open dialog's letter key goes to the next file with that first
@@ -683,9 +683,8 @@ Started 2026-12-16.  `make rp6502` builds nk and SpeedStudio in
 `make f256` builds nk and SpeedStudio for the Foenix F256K2
 (`build/f256/nk.pgz`, `speedstudio.pgz`; `src/f256`), with the socket
 library's driver for its W6100, the wired Ethernet (DHCP and DNS are
-the driver's).  First built 2026-12-25.  It is not part of `make` yet:
-the compiler's F256 target with overlays is newer than p8p8 0.13.1,
-which the build on GitHub has.  The server's target is `f256p8c`.
+the driver's).  First built 2026-12-25.  In `make` and the workflow since
+p8p8 0.14.0 (2026-12-26).  The server's target is `f256p8c`.
 
 **The tests are in MAME's F256K**, which has no W6100:
 `make test-f256-emu` (`tools/f256sstest.sh`, `test/f256/edit.uictl`;
@@ -960,7 +959,7 @@ connection), so it has no test of its own yet.
 On the MEGA65 (and the C64) a subroutine that is called from outside its
 overlay takes about 47 bytes of main memory for its way in, where the
 X16 has 9; the assembler's build has some 270 of them, 12 KB.  p8c's
-`-ovsmall` (after p8p8 0.13.1) makes them 9 bytes each, through code
+`-ovsmall` (p8p8 0.14.0) makes them 9 bytes each, through code
 they share, a call about 60 cycles slower.  With it:
 
 | | main memory free |
@@ -995,7 +994,19 @@ build without the network, with 45GS02 instructions among its lines,
 saves and assembles it, and `hello.prg` on the disk is 64tass's
 (`--m45gs02`) of the same lines; `make test-xemu-asm` is `make
 test-xemu` with the assembler's build, a program built through the
-server.  Not run on a MEGA65.  The ordinary builds do not use
+server.
+
+On a real MEGA65 (2026-12-26): `ETHERLOAD=<etherload> make
+test-mega65-hw` (`tools/m65hwtest.sh`) puts a D81 with the overlays and
+nk.conf on the SD card (`mega65_ftp -e`), loads the program with
+etherload and drives it with nkctl; both reset the machine.  The build
+with the agent built `agent.prg` through nkd (276 bytes, the server's,
+read back from the D81), and the assembler's build with the agent
+(`build/mega65-asm-agent`, 1471 bytes of main memory free) assembled
+`test/mega65/asm.nkctl`'s source, 45GS02 instructions among its lines:
+`hello.prg` on the D81 was 64tass's, 36 bytes.  (macOS asks once
+whether mega65_ftp may take connections; until that is answered it
+says "No response from MEGA65".)  The ordinary builds do not use
 `-ovsmall`; what the slower calls cost was not measured.
 
 ### On the C64

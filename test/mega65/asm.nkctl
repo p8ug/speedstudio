@@ -1,0 +1,34 @@
+# tools/m65hwtest.sh: the built-in assembler on a real MEGA65, in the
+# assembler's build with the control agent.  A source is typed, saved
+# and assembled; the script then compares hello.prg on the disk with
+# 64tass's (--m45gs02) of the same lines, those after "line ".  The
+# lines are test/mega65/asm.uictl's.
+wait agent connected
+line * = $2001
+line start lda #$41
+line sta $0800
+line ldx #5
+line loop dex
+line bne loop
+line jsr later
+line rts
+line data .byte 1,2,3,$ff
+line .word start, later
+line later inc data
+line ldz #5
+line inz
+line sta ($fc),z
+line neg
+line phz
+line plz
+line rts
+key f5
+wait Save as
+type hello.asm
+key return
+expect press a key
+expect writing hello.prg
+screen
+key return
+absent not built
+info
