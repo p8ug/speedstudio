@@ -79,6 +79,17 @@
 ; only overlay 1 calls)
 %overlay 1, xmem.lookup, xmem.ensure, xmem.drop_scratch, xmem.read_header, txt.print_uw
 
+; the text of the last time, at the start
+%overlay 15, main.reopen
+
+; the check of the speed, at the start (with About, which says it)
+%overlay 15, speedstudio_platform.disk_unsafe, speedstudio_platform.jiffy_loops
+
+; the store's record of a change for Undo, which only overlay 8 calls:
+; out of main memory, for the room there (the build with the control
+; agent ends at $abff)
+%overlay 8, uilib_store.undo_record, uilib_store.can_undo
+
 ; About, where there is room
 %overlay 15, about
 
@@ -161,6 +172,39 @@ speedstudio_platform {
         if speed_before == $ff
             speed_before = @(SPEED)
         @(SPEED) = if on FASTEST else speed_before
+    }
+
+    ; Is the disk unsafe?  When the machine runs faster than a C64 and
+    ; nk cannot slow it for the disk (no speed register: the Ultimate's
+    ; Turbo Control at Manual): then the first byte of a file is now and
+    ; then read or written wrong.  The speed is measured: the loop below
+    ; runs some 1400 times in a jiffy at 1 MHz.
+    sub disk_unsafe() -> bool {
+        return @(SPEED) > FASTEST and jiffy_loops() > 2200
+    }
+
+    ; how often a loop of 11 cycles runs from one tick of the KERNAL's
+    ; clock ($a2) to the next; $ffff when more than that
+    asmsub jiffy_loops() -> uword @AY {
+        %asm {{
+            lda  $a2
+-           cmp  $a2
+            beq  -
+            lda  $a2
+            ldx  #0
+            ldy  #0
+-           inx
+            bne  +
+            iny
+            beq  _many
++           cmp  $a2
+            beq  -
+            txa
+            rts
+_many       lda  #$ff
+            tay
+            rts
+        }}
     }
 
     ; The disk at 1 MHz: with turbo the first byte of a file that was

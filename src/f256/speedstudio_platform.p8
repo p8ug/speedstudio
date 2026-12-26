@@ -123,6 +123,10 @@ speedstudio_platform {
 
     ; no turbo to choose here (the setting is left out of the dialog)
     const bool TURBO = false
+    ; (the C64 Ultimate's: fast, and no way to slow down for the disk)
+    sub disk_unsafe() -> bool {
+        return false
+    }
     sub turbo(bool on) {
     }
 

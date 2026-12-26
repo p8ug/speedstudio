@@ -211,6 +211,10 @@ main {
         uilib.edit_on_move = &search.show_position
         uilib.menu_close_key = uilib.KEY_F8     ; the key that opens the menus closes them
 
+        ; (before the disk is read: nk.conf could be read wrong too)
+        if speedstudio_platform.TURBO
+            about.speed_warning()
+
         config.defaults()
         bool read = config.load()
         config.apply()
@@ -302,8 +306,11 @@ main {
                 CMD_HELP -> help.show()
                 CMD_ABOUT -> about.show()
                 CMD_QUIT -> {
-                    if files.may_lose()
+                    if files.may_lose() {
+                        ; (the text and its line, for the next start)
+                        config.remember(false)
                         break
+                    }
                 }
             }
         }
@@ -331,18 +338,41 @@ main {
     sub reopen() {
         void strings.copy(open_file, name)
         if uilib.edit_load(name) {
+            ; (the window's rows, which the editor knows from its first
+            ; run only: without them the line would be the window's first,
+            ; and a text's last line a window that looks empty)
+            uilib.edit_rows = view.height - 2
             void uilib.edit_goto(conv.str2uword(open_line), 1)
+            ; near the text's end the window higher up, so that it is
+            ; full and the text's last line is its last (the editor puts
+            ; the line a third down, with nothing under the end)
+            uword top = uilib_store.line_start(uilib_store.get_mark(uilib.EDIT_TOP))
+            uword pos = top
+            ubyte lines = 1
+            while lines < uilib.edit_rows {
+                pos = uilib_store.next_line(pos)
+                if pos == uilib_store.NONE
+                    break
+                lines++
+            }
+            while lines < uilib.edit_rows {
+                pos = uilib_store.prev_line(top)
+                if pos == uilib_store.NONE
+                    break
+                top = pos
+                lines++
+            }
+            uilib_store.set_mark(uilib.EDIT_TOP, top)
             message(name)
         } else
             name[0] = 0
     }
 
     ; Run: nk ends here, and the program of the disk is started.  nk.conf
-    ; gets the text's name and line, for nk's next start.
+    ; gets the text's name and line, for nk's next start (Quit does that
+    ; too).
     sub launch(str program) {
-        void strings.copy(name, open_file)
-        void strings.copy(conv.str_uw(uilib.edit_line()), open_line)
-        void config.save()
+        config.remember(true)
         if nk_features.AGENT
             agent.stop()
         build.done()
@@ -606,6 +636,17 @@ about {
             uilib.restore_rect()
     }
 
+    ; at the start, when the machine is fast and cannot be slowed for the
+    ; disk (speedstudio_platform.disk_unsafe(), the C64 Ultimate): files
+    ; may be read and written wrong then.  (The text is this overlay's:
+    ; it is copied to main memory for the message box.)
+    sub speed_warning() {
+        if not speedstudio_platform.disk_unsafe()
+            return
+        void strings.copy("The machine runs fast and\ncannot be slowed for the disk:\nthe first byte of a file may be\nread or written wrong.\n\nSet Turbo Control to\nC64U Turbo Registers.", main.io)
+        void uilib.msg_box("Warning", main.io, "&Ok", &&main.style)
+    }
+
     ; more of the line that is being made, in main.text
     sub add(uword from) {
         while used < len(main.text) - 1 and @(from) != 0 {
@@ -680,10 +721,32 @@ config {
         kinds_count = 0
     }
 
+    ; nk.conf is on the disk: it was read, or written
+    bool there
+
+    ; the text's name and the cursor's line into nk.conf, for the next
+    ; start (main.reopen()): at Run and at Quit
+    ; (always: at Run.  If not, at Quit: only when nk.conf is there and
+    ; the text or its line is another than it has, so that a quit that
+    ; changes nothing writes nothing)
+    sub remember(bool always) {
+        if not always {
+            if not there
+                return
+            if strings.compare(main.name, main.open_file) == 0
+                    and strings.compare(conv.str_uw(uilib.edit_line()), main.open_line) == 0
+                return
+        }
+        void strings.copy(main.name, main.open_file)
+        void strings.copy(conv.str_uw(uilib.edit_line()), main.open_line)
+        void save()
+    }
+
     ; reads nk.conf from the current drive; false when it is not there
     sub load() -> bool {
         if not diskio.f_open(file)
             return false
+        there = true
         uword buffer = main.io
         uword count = diskio.f_read(buffer, SIZE - 1)
         diskio.f_close()
@@ -780,7 +843,10 @@ config {
                 put("\n")
             }
         }
-        return uilib.write_file_close()
+        if not uilib.write_file_close()
+            return false
+        there = true
+        return true
     }
 
     sub put(str part) {

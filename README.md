@@ -137,6 +137,15 @@ Ok writes them to `nk.conf`, where SpeedStudio also keeps the project's files,
 the text that was open and the set of colors.  **Build, Test
 connection** tries the host and port.
 
+SpeedStudio starts where it was left: Run and Quit write the open file's
+name and the cursor's line to `nk.conf` (`open=`, `line=`), once there is
+one.
+
+On a C64 Ultimate, leave **Turbo Control** at "C64U Turbo Registers"
+(or "TurboEnable Bit"): SpeedStudio then slows down for the disk by
+itself.  With "Manual" and a fast CPU the first byte of a file can be
+read or written wrong, and SpeedStudio says so when it starts.
+
 Then type or open a text and press **F5**: SpeedStudio saves it, sends the
 project, shows the compiler's output, and writes the program.  With
 errors, **F6** goes from one to the next.  **Project, Add this file**

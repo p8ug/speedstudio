@@ -39,6 +39,9 @@
 ; the file picker's sorting, beside the picker
 %overlay 5, uilib.files_sort, uilib.files_compare
 
+; the text and its line into nk.conf (overlay 9, config's, is full)
+%overlay 6, config.remember
+
 ; About, where there is room
 %overlay 6, about
 
@@ -100,6 +103,10 @@ speedstudio_platform {
 
     ; no turbo to choose here (the setting is left out of the dialog)
     const bool TURBO = false
+    ; (the C64 Ultimate's: fast, and no way to slow down for the disk)
+    sub disk_unsafe() -> bool {
+        return false
+    }
     sub turbo(bool on) {
     }
 

@@ -58,7 +58,11 @@
 ; start)
 %overlay 1, main.colours
 %overlay 3, main.log_line, main.show_log
-%overlay 5, main.message, main.reopen
+%overlay 5, main.message
+; (overlay 7: the serial card's driver has room there, the assembler's
+; part too, and with a Calypso it is an overlay of its own; the others
+; are full in one build or another)
+%overlay 7, main.reopen
 
 ; the file picker's sorting, beside the picker
 %overlay 3, uilib.files_sort, uilib.files_compare
@@ -150,6 +154,10 @@ speedstudio_platform {
 
     ; no turbo to choose here (the setting is left out of the dialog)
     const bool TURBO = false
+    ; (the C64 Ultimate's: fast, and no way to slow down for the disk)
+    sub disk_unsafe() -> bool {
+        return false
+    }
     sub turbo(bool on) {
     }
 

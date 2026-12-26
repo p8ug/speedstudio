@@ -271,6 +271,14 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
 - **Only where the register is there.**  With Turbo Control at Manual
   nk cannot change the speed, and the wrong first byte stays: set it to
   "C64U Turbo Registers" (or "TurboEnable Bit") for nk.
+- **A warning at the start** when that is so and the machine is fast
+  (`speedstudio_platform.disk_unsafe()`: no register, and a loop of 11
+  cycles runs more than 2200 times in a jiffy, some 1400 at 1 MHz): a
+  message box, before nk.conf is read.  Seen with Manual at CPU Speed 8;
+  none with Turbo Control Off, nor with "C64U Turbo Registers"
+  (2026-12-25).  The wrong first byte was seen on **reading** too that
+  day: a text shown with another first character, and an nk.conf read
+  without its `host=`, the file on the disk being right.
 - **The setting Turbo** (Settings; nk.conf: `turbo=1` or `0`, 1 in a
   new one): on, nk sets `$d031` to 15 when it starts, since in that
   mode a program starts at 1 MHz; off, it leaves the speed as it found
@@ -437,7 +445,9 @@ to $0334 and ran over that record.
 
 - A program that ends with `restart.go()` (about 270 bytes) has
   SpeedStudio loaded and run again, which opens the text at the line it
-  had (nk.conf: `open=`, `line=`, written before Run).  `make
+  had (nk.conf: `open=`, `line=`, written before Run, and at Quit when
+  there is an nk.conf and the text or its line is another than it has: SpeedStudio starts where it was left; the window
+  is filled when that line is near the text's end).  `make
   test-restart-c64` does that on the C64 Ultimate: `test/restart/back.p8`
   marks a byte, waits and goes back, and the agent of the second
   SpeedStudio shows the text.

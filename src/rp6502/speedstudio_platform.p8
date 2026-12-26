@@ -29,7 +29,7 @@
 %import rp6502_process
 
 %overlay 1, build, wire, socket, xstream, main.log_line, uilib.textbuf_add, uilib.textbuf_append, uilib.text_write, uilib.textbuf_line
-%overlay 2, uilib.init, xmem.present, xdev.alternative, xdev.detect, xdev.first, xdev.forced, xdev.pages, xdev.prefers_alternative, xdev.reserved, xmem.init, xmem.reserve, xmem.claim, xmem.pages_of, xmem.long_of, xmem.want, xmem.signed, xmem.read_header, xmem.write_header, xmem.ensure, xmem.load_entry, xmem.store_entry, xmem.lookup, xmem.new_entry, xmem.entry_page, xmem.region_values, xmem.drop_scratch, xmem.find, xmem.release, main.reopen, uilib.edit_init, uilib.edit_new, uilib.write_file_close, uilib.file_save, uilib.files_read, uilib.file_pick, uilib.save_files, speedstudio_platform.theme_set, uilib.write_file_open, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first
+%overlay 2, uilib.init, xmem.present, xdev.alternative, xdev.detect, xdev.first, xdev.forced, xdev.pages, xdev.prefers_alternative, xdev.reserved, xmem.init, xmem.reserve, xmem.claim, xmem.pages_of, xmem.long_of, xmem.want, xmem.signed, xmem.read_header, xmem.write_header, xmem.ensure, xmem.load_entry, xmem.store_entry, xmem.lookup, xmem.new_entry, xmem.entry_page, xmem.region_values, xmem.drop_scratch, xmem.find, xmem.release, uilib.edit_init, uilib.edit_new, uilib.write_file_close, uilib.file_save, uilib.files_read, uilib.file_pick, uilib.save_files, speedstudio_platform.theme_set, uilib.write_file_open, uilib.edit_load, uilib.edit_save, uilib.edit_write_pieces, uilib.edit_find_line_end, uilib.edit_drop_first
 %overlay 3, uilib.dialog_run, uilib.control_draw, uilib.dialog_next, uilib.control_focus, uilib.control_field, uilib.control_list, uilib.radio_count, uilib.control_key, uilib.dialog_hotkey, uilib.dialog_undo, uilib.dialog_default, uilib.msg_box, uilib.ask_save_changes, uilib.ask_replace, uilib.input_revert, uilib.input_key, uilib.input_draw, uilib.input_command, uilib.input_swap_undo, uilib.input_insert, uilib.clipboard_put, uilib.input_delete, uilib.input_start, uilib.input_delete_selection, uilib.input_changing, uilib.input_selection, uilib.input_run, uilib.input_step, uilib.list_run, uilib.list_open, uilib.list_step, uilib.list_key, uilib.list_draw
 %overlay 4, uilib.edit_page, uilib_highlight.row, uilib_highlight.wanted, uilib_highlight.is_hex, highlight_words, uilib.edit_hl_skip, uilib.edit_hl_top_state, uilib.edit_hl_follow, uilib.edit_show, uilib.edit_draw, uilib.statusline_command, uilib.edit_column, uilib.edit_draw_row, uilib.edit_key, uilib.edit_note_move, uilib.edit_run, uilib_highlight.sync, uilib.edit_undo, uilib.edit_place
 %overlay 5, uilib.menu_run, uilib.menu_draw_item, uilib.menubar_run, uilib.shortcut_text, uilib.menubar_title, uilib.menubar_draw, uilib.menu_width, uilib.menu_next, uilib.menubar_find, uilib.menu_popup, uilib.statusline_draw
@@ -43,6 +43,10 @@
 
 ; About, where there is room
 %overlay 6, about
+
+; the text of the last time, at the start (overlay 2 is full in the
+; assembler's build)
+%overlay 5, main.reopen
 
 speedstudio_platform {
     %option ignore_unused
@@ -111,6 +115,10 @@ speedstudio_platform {
 
     ; no turbo to choose here (the setting is left out of the dialog)
     const bool TURBO = false
+    ; (the C64 Ultimate's: fast, and no way to slow down for the disk)
+    sub disk_unsafe() -> bool {
+        return false
+    }
     sub turbo(bool on) {
     }
 
