@@ -16,9 +16,9 @@ SCRIPT=${SCRIPT:-test/mega65/asm.uictl}
 TIMEOUT=${TIMEOUT:-90}
 XMEGA65=${XMEGA65:-xmega65}
 XEMU_DIR=${XEMU_DIR:-nk_m65asm}
-BUILD=build/mega65-asm-only
+BUILD=${BUILD:-build/mega65-asm-only}
 OUT=build/m65asm
-UICTL=$(p8lib srcdirs -target mega65 2>/dev/null | tr ':' '\n' | grep 'uilib.*/src$' | head -1)/../tools/uictl.py
+UICTL=${UICTL:-$(p8lib srcdirs -target mega65 2>/dev/null | tr ':' '\n' | grep 'uilib.*/src$' | head -1)/../tools/uictl.py}
 
 [ -n "$XEMU_HOST" ] || { echo "set XEMU_HOST to the Linux host with Xemu"; exit 1; }
 [ -f "$UICTL" ] || { echo "no uictl.py in uilib's clone"; exit 1; }
@@ -49,7 +49,7 @@ scp -q "$XEMU_HOST:$XEMU_DIR/xemu.log" "$OUT/xemu.log"
 
 # the same lines through 64tass
 sed -n 's/^line //p' "$SCRIPT" > "$OUT/hello.asm"
-64tass --cbm-prg --quiet -o "$OUT/want.prg" "$OUT/hello.asm" || exit 1
+64tass --m45gs02 --cbm-prg --quiet -o "$OUT/want.prg" "$OUT/hello.asm" || exit 1
 c1541 "$OUT/back.d81" -read hello.prg "$OUT/hello.prg" > /dev/null 2>&1
 if cmp -s "$OUT/hello.prg" "$OUT/want.prg"; then
     echo "ok: hello.prg on the MEGA65's disk is 64tass's ($(wc -c < "$OUT/hello.prg" | tr -d ' ') bytes)"

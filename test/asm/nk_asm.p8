@@ -54,6 +54,9 @@ nk_asm {
             build.say("no memory for the names")
         else {
             p8asm.start_65c02 = true
+            ; (the MEGA65's build: its own processor from the start, as
+            ; p8c has 64tass assemble for it)
+            p8asm.start_45gs02 = p8asm_features.CPU_45GS02
             good = p8asm.assemble(name)
             if good and not p8asm.any_output {
                 build.say("the source makes no bytes")

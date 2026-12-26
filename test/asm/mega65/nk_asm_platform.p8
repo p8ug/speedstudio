@@ -2,8 +2,8 @@
 ; built 2026-12-25 as a trial: a build without the network
 ; (test/asmonly), since main memory has no room for the assembler beside
 ; mega-ip's part.  The file that is written is a program file: the
-; address of its first byte and the bytes.  p8asm knows the 6502 and the
-; 65C02, not the MEGA65's 45GS02.
+; address of its first byte and the bytes.  The 45GS02's instructions
+; are in this build (p8asm_features.p8 here).
 ;
 ; The text's store is in overlays here already and extended memory (the
 ; attic RAM) is copied, never used in place, so nothing of the compiler's
@@ -18,9 +18,9 @@
 ; a copy).  11: SpeedStudio's part
 %overlay 11, nk_asm, nk_asm_platform, p8asm_io.report, p8asm_sym.init_xmem
 ; 12: the pass's loop, a line of code or data, most of the expressions
-%overlay 12, p8asm_expr.put, p8asm_expr.put_op, p8asm_expr.lookup, p8asm_expr.used, p8asm_expr.apply, p8asm_expr.eval, p8asm.run_pass, p8asm.next_line, p8asm.statement, p8asm.instruction_named, p8asm.operand, p8asm.byte_or_word, p8asm.one_byte, p8asm.indirect_here, p8asm.index_register, p8asm.rest_of_line, p8asm.directive, p8asm.data_list, p8asm.assignment, p8asm.set_address
+%overlay 12, p8asm_expr.put, p8asm_expr.put_op, p8asm_expr.lookup, p8asm_expr.used, p8asm_expr.apply, p8asm_expr.eval, p8asm.run_pass, p8asm.next_line, p8asm.statement, p8asm.instruction_named, p8asm.operand, p8asm.byte_or_word, p8asm.one_byte, p8asm.indirect_here, p8asm.index_register, p8asm.rest_of_line, p8asm.assignment, p8asm.set_address
 ; 13: the other directives
-%overlay 13, p8asm.text_here, p8asm.text_item, p8asm.no_such_operand, p8asm.counted_text, p8asm.fill, p8asm.align, p8asm.filename_here, p8asm.include, p8asm.binary, p8asm.cpu, p8asm.encoding, p8asm.text_to_name, p8asm.inner_definition, p8asm.if_begin, p8asm.condition_value, p8asm.if_else, p8asm.if_end, p8asm.label_passed, p8asm.skipped_line, p8asm.format_here, p8asm.format_item, p8asm.decimal, p8asm.conditional_error
+%overlay 13, p8asm.directive, p8asm.data_list, p8asm.text_here, p8asm.text_item, p8asm.no_such_operand, p8asm.counted_text, p8asm.fill, p8asm.align, p8asm.filename_here, p8asm.include, p8asm.binary, p8asm.cpu, p8asm.encoding, p8asm.text_to_name, p8asm.inner_definition, p8asm.if_begin, p8asm.condition_value, p8asm.if_else, p8asm.if_end, p8asm.label_passed, p8asm.skipped_line, p8asm.format_here, p8asm.format_item, p8asm.decimal, p8asm.conditional_error
 ; 14: blocks, macros, sections, what runs once a pass
 %overlay 14, p8asm_sym.keep_line, p8asm_sym.keep_end, p8asm_sym.kept_char, p8asm_sym.next, p8asm.assemble, p8asm.procs_used, p8asm.block_begin, p8asm.struct_begin, p8asm.struct_end, p8asm.block_end, p8asm.hidden, p8asm.proc_begin, p8asm.proc_end, p8asm.omitted_line, p8asm.no_macro, p8asm.macro_define, p8asm.keep, p8asm.capture_line, p8asm.end_expansion, p8asm.parameter_named, p8asm.macro_line, p8asm.section_named, p8asm.section_begin, p8asm.section_end, p8asm.section_place, p8asm.sections_end
 ; 15: what they all call (in main memory on the Picocomputer): emit, the

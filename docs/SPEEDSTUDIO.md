@@ -952,20 +952,31 @@ they share, a call about 60 cycles slower.  With it:
 | | main memory free |
 |---|---|
 | the ordinary build (without `-ovsmall`: 2495) | 8639 |
-| `make mega65-asm`: the assembler and the network | 3007 |
-| `make mega65-asm-only`: the assembler, no network | 5055 |
+| `make mega65-asm`: the assembler and the network | 2239 |
+| `make mega65-asm-only`: the assembler, no network | 4287 |
 
 Without it the assembler's build was 4.4 KB too long, with the network
 left out too.  The glue is `test/asm/mega65`: the assembler in overlays
 11 to 16 (the text's store is in overlays here already, and extended
 memory is copied, so nothing of the compiler's library is changed), the
-names in extended memory, a program file written.  p8asm knows the 6502
-and the 65C02, not the 45GS02.
+names in extended memory, a program file written.  The MEGA65's build
+has the 45GS02's instructions (p8asm 825ffc9, `p8asm_features.CPU_45GS02`
+in `test/asm/mega65`), and a source has them from the start, as p8c has
+64tass assemble for that machine; the other machines' builds leave them
+out.
+
+The X16's and the F256's builds have the 65816's instructions (p8asm
+2d64371, `CPU_65816` in their `p8asm_features.p8`): a source asks for
+them with `.cpu "65816"`, and starts as a 65C02's otherwise.  They take
+0.5 KB of main memory on the X16 and 0.25 on the F256.  `make
+test-cx16-asm` has such a source (`test/asm/src/cpu816.asm`: 35 bytes as
+64tass's on an X16, compared and not run).  Not tried on the F256.
 
 In Xemu (2026-12-25; `XEMU_HOST`, `XMEGA65`): `make test-asm-xemu`
 (`tools/m65asmtest.sh`, `test/mega65/asm.uictl`) types a source into the
-build without the network, saves and assembles it, and `hello.prg` on
-the disk is 64tass's of the same lines; `make test-xemu-asm` is `make
+build without the network, with 45GS02 instructions among its lines,
+saves and assembles it, and `hello.prg` on the disk is 64tass's
+(`--m45gs02`) of the same lines; `make test-xemu-asm` is `make
 test-xemu` with the assembler's build, a program built through the
 server.  Not run on a MEGA65.  The ordinary builds do not use
 `-ovsmall`; what the slower calls cost was not measured.

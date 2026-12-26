@@ -5,17 +5,17 @@
 # network) on the C64 Ultimate.  The build has no room for the control
 # agent, so uilib's uictl types the keys through the Ultimate's memory
 # writes (the c64u tool): a source is typed, saved and assembled
-# (test/mega65/asm.uictl, the MEGA65's script), and hello.prg on the
+# (test/c64/asm.uictl), and hello.prg on the
 # disk is compared with 64tass's of the same lines.
 #
 # It leaves /USB0/nkasmtest.d81 mounted on drive 8.
 #
 #   BUILD       build/c64-asm-only
 #   EXTRA_FILES more arguments for c1541 (-write file name ...)
-#   SCRIPT      test/mega65/asm.uictl; TIMEOUT uictl's seconds for a wait (120)
+#   SCRIPT      test/c64/asm.uictl; TIMEOUT uictl's seconds for a wait (120)
 #
 BUILD=${BUILD:-build/c64-asm-only}
-SCRIPT=${SCRIPT:-test/mega65/asm.uictl}
+SCRIPT=${SCRIPT:-test/c64/asm.uictl}
 TIMEOUT=${TIMEOUT:-120}
 OUT=build/c64asm
 DISK=$OUT/nkasmtest.d81

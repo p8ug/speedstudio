@@ -23,7 +23,7 @@ OUT=build/asm-x16
 
 [ -n "$NK_HOST" ] || { echo "set NK_HOST to this machine's address"; exit 1; }
 mkdir -p "$OUT/src" "$OUT/got"
-cp test/asm/src/hello16.asm test/asm/src/parts.asm test/asm/src/defs.inc test/asm/src/wrong.asm "$OUT/src/"
+cp test/asm/src/hello16.asm test/asm/src/parts.asm test/asm/src/defs.inc test/asm/src/wrong.asm test/asm/src/cpu816.asm "$OUT/src/"
 
 # sources of 500 lines: instructions; a label every ten; a line of data
 # every other (as tools/rpasmtest.sh has them, at the X16's address)
@@ -73,7 +73,7 @@ for line in sys.stdin:
 }
 
 FAILED=0
-for name in hello16 parts code500 lab500 data500; do
+for name in hello16 parts cpu816 code500 lab500 data500; do
     # ("info" prints a line: the build's time is between the two)
     printf 'wait F5 Build\ninfo\nkey f5\nwait press a key\ninfo\nscreen\nkey return\n' > "$OUT/build.nkctl"
     rm -f "$OUT/got/$name.prg"

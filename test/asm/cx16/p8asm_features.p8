@@ -5,4 +5,11 @@ p8asm_features {
     %option ignore_unused
 
     const bool XMEM_NAMES = true
+
+    ; the 45GS02's instructions: the MEGA65's build only
+    const bool CPU_45GS02 = false
+
+    ; the 65816's instructions, after .cpu "65816" in a source: the
+    ; machine can have that processor
+    const bool CPU_65816 = true
 }

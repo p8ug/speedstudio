@@ -149,7 +149,7 @@ test-c64-asm: build/c64-asm-only/speedstudio.prg
 # and without the network "make mega65-asm-only" (test/asmonly).  Both
 # with p8c's -ovsmall: a way into an overlay is 9 bytes of main memory
 # there, not 47, and without it the main program is 4 KB too long.
-# p8asm knows the 6502 and the 65C02, not the 45GS02.
+# The MEGA65's build has the 45GS02's instructions.
 SRCS_M65_ASM = $(wildcard test/asm/*.p8 test/asm/mega65/*.p8)
 .PHONY: mega65-asm mega65-asm-only
 mega65-asm: build/mega65-asm/speedstudio.prg

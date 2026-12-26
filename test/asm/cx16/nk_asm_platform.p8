@@ -19,17 +19,17 @@
 ; a change of bank).  7: SpeedStudio's part
 %overlay 7, nk_asm, nk_asm_platform, p8asm_io.report, p8asm_sym.init_xmem
 ; 8: the pass's loop, a line of code or data, most of the expressions
-%overlay 8, p8asm_expr.put, p8asm_expr.put_op, p8asm_expr.lookup, p8asm_expr.used, p8asm_expr.apply, p8asm_expr.eval, p8asm.run_pass, p8asm.next_line, p8asm.statement, p8asm.instruction_named, p8asm.operand, p8asm.byte_or_word, p8asm.one_byte, p8asm.indirect_here, p8asm.index_register, p8asm.rest_of_line, p8asm.directive, p8asm.data_list, p8asm.text_here, p8asm.text_item, p8asm.assignment, p8asm.set_address
+%overlay 8, p8asm_expr.put, p8asm_expr.put_op, p8asm_expr.lookup, p8asm_expr.used, p8asm_expr.apply, p8asm_expr.eval, p8asm.run_pass, p8asm.next_line, p8asm.statement, p8asm.instruction_named, p8asm.operand, p8asm.byte_or_word, p8asm.one_byte, p8asm.indirect_here, p8asm.index_register, p8asm.rest_of_line, p8asm.text_here, p8asm.text_item, p8asm.assignment, p8asm.set_address
 ; 9: the other directives
-%overlay 9, p8asm.no_such_operand, p8asm.counted_text, p8asm.fill, p8asm.align, p8asm.filename_here, p8asm.include, p8asm.binary, p8asm.cpu, p8asm.encoding, p8asm.text_to_name, p8asm.inner_definition, p8asm.if_begin, p8asm.condition_value, p8asm.if_else, p8asm.if_end, p8asm.label_passed, p8asm.skipped_line, p8asm.format_here, p8asm.format_item, p8asm.decimal, p8asm.conditional_error
+%overlay 9, p8asm.directive, p8asm.data_list, p8asm.no_such_operand, p8asm.counted_text, p8asm.fill, p8asm.align, p8asm.filename_here, p8asm.include, p8asm.binary, p8asm.cpu, p8asm.encoding, p8asm.text_to_name, p8asm.inner_definition, p8asm.if_begin, p8asm.condition_value, p8asm.if_else, p8asm.if_end, p8asm.label_passed, p8asm.skipped_line, p8asm.format_here, p8asm.format_item, p8asm.decimal, p8asm.conditional_error
 ; 10: blocks, macros, sections, what runs once a pass
 %overlay 10, p8asm_sym.keep_line, p8asm_sym.keep_end, p8asm_sym.kept_char, p8asm_sym.next, p8asm.assemble, p8asm.procs_used, p8asm.block_begin, p8asm.struct_begin, p8asm.struct_end, p8asm.block_end, p8asm.hidden, p8asm.proc_begin, p8asm.proc_end, p8asm.omitted_line, p8asm.no_macro, p8asm.macro_define, p8asm.keep, p8asm.capture_line, p8asm.end_expansion, p8asm.parameter_named, p8asm.macro_line, p8asm.section_named, p8asm.section_begin, p8asm.section_end, p8asm.section_place, p8asm.sections_end
 ; 11: what they all call (in main memory on the Picocomputer): emit, the
 ; labels, the names' table, the expressions' numbers and names, the
 ; source's lines and the program's bytes
-%overlay 11, p8asm, p8asm_expr, p8asm_sym, p8asm_io, p8asm_out
-; 12: the instructions' table
-%overlay 12, p8asm_ops
+%overlay 11, p8asm, p8asm_expr, p8asm_sym
+; 12: the instructions' table, the source's lines and the program's bytes
+%overlay 12, p8asm_ops, p8asm_io, p8asm_out
 ; 13, 14: the text's store, which is in main memory in the ordinary
 ; build (its pages are used in the overlays' window there)
 %overlay 13, uilib_store.log_change, uilib_store.undo, uilib_store.undo_record, uilib_store.read_room, uilib_store.init, uilib_store.line_offset, uilib_store.log_text, uilib_store.find_next, uilib_store.note_change, uilib_store.set, uilib_store.find_prev, uilib_store.find_page, uilib_store.marks_deleted, uilib_store.merge, uilib_store.s_at, uilib_store.set_text_max, uilib_store.marks_inserted, uilib_store.s_pokew, uilib_store.delete_range, uilib_store.prev_line, uilib_store.delete_char, uilib_store.set_mark, uilib_store.s_poke, uilib_store.chunk_read, uilib_store.count_eol, uilib_store.can_undo, uilib_store.s_free, uilib_store.change_reset, uilib_store.stuck, uilib_store.chunks

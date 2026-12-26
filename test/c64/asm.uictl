@@ -1,0 +1,30 @@
+# make test-c64-asm: the built-in assembler on the C64 Ultimate
+# (tools/c64asmtest.sh).  A source is typed,
+# saved and assembled; the script then compares hello.prg on the disk
+# with 64tass's of the same lines (this script is the source:
+# the lines after "line ").  Bytes and words only for data: the text is
+# PETSCII here.
+wait 1:1
+line * = $2001
+line start lda #$41
+line sta $0800
+line ldx #5
+line loop dex
+line bne loop
+line jsr later
+line rts
+line data .byte 1,2,3,$ff
+line .word start, later
+line later inc data
+line rts
+key f3
+wait Save as
+type hello.asm
+key return
+wait hello.asm
+key f5
+wait press a key
+screen
+expect writing hello.prg
+key return
+absent not built

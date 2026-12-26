@@ -3,7 +3,9 @@
 # saved and assembled; the script then compares hello.prg on the disk
 # with 64tass's of the same lines (test/mega65/asm.uictl is the source:
 # the lines after "line ").  Bytes and words only for data: the text is
-# PETSCII here.
+# PETSCII here.  With the 45GS02's instructions (64tass: --m45gs02),
+# which the MEGA65's build has from the start; the C64's test has the
+# script without them (test/c64/asm.uictl).
 wait 1:1
 line * = $2001
 line start lda #$41
@@ -16,6 +18,12 @@ line rts
 line data .byte 1,2,3,$ff
 line .word start, later
 line later inc data
+line ldz #5
+line inz
+line sta ($fc),z
+line neg
+line phz
+line plz
 line rts
 key f3
 wait Save as
