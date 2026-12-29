@@ -92,6 +92,8 @@ main {
         ["&Add this file", CMD_PROJECT_ADD, 0],
         ["&Remove this file", CMD_PROJECT_REMOVE, 0]
     ]
+    ; (without the network: no connection to test)
+    const ubyte BUILD_ITEMS = if nk_features.NETWORK 6 else 4
     uilib.MenuItem[6] build_items = [
         ["&Build", CMD_BUILD, 0],
         ["&Run", CMD_RUN, 0],
@@ -109,7 +111,7 @@ main {
         ["&File", &&file_items[0], len(file_items), 0],
         ["&Edit", &&edit_items[0], len(edit_items), 0],
         ["&Project", &&project_items[0], len(project_items), 0],
-        ["&Build", &&build_items[0], len(build_items), 0],
+        ["&Build", &&build_items[0], BUILD_ITEMS, 0],
         ["Op&tions", &&options_items[0], if speedstudio_platform.THEMES > 1 2 else 1, 0]
     ]
 

@@ -952,7 +952,29 @@ server's four fields (the dialog begins with the main file), Test
 connection says that there is no network, and About has `network none`.  It needs no Calypso and no `net.bin`.  First
 built 2026-12-25, and used by hand on an X16: a source assembled and
 the program run.  The control agent cannot be in it (it needs a
-connection), so it has no test of its own yet.
+connection), so it has no test of its own yet.  (Since 2026-12-29 the
+Build menu ends before Test connection in such a build.)
+
+`make f256-asm-only` and `make rp6502-asm-only` (2026-12-29) are the
+F256's and the Picocomputer's: 4967 bytes of main memory free on the
+F256 (2919 with the network; a `.pgz` of 104 KB, and nothing of the
+W6100's driver, so for an F256K or Jr. too) and 4287 on the
+Picocomputer (3007).  The Picocomputer's passed `ROM=build/rp6502-asm-only/speedstudio.rp6502
+tools/rpasmtest.sh` in the emulator.  The F256's types, saves and
+assembles a source in MAME (`test/f256/asmonly.uictl`), but **Run
+there starts pexec only after another key is pressed**; the build with
+the network starts it at once.  Not explained, and not tried on an
+F256K2.
+
+`make cx16zi-asm` is the X16's build for the serial card with the
+assembler: 3328 bytes of main memory free (the Calypso's 3262), overlay
+6 with 31 bytes left.  Not run on a machine.
+
+After uilib dc73dba (the drive's status after a file; about 500 bytes
+more of main memory on every machine) subroutines that one overlay
+alone calls went into that overlay on the C64 and the X16: the C64's
+build with the agent ends at $aaff again, the X16's with the agent has
+958 bytes free (the serial card's 1024).
 
 ### On the MEGA65, with the compiler's small ways in
 

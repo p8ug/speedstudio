@@ -210,6 +210,11 @@ test-rp6502-asm: build/rp6502-asm/speedstudio.rp6502
 	@tools/rpasmtest.sh
 build/rp6502-asm/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502) $(wildcard test/asm/*.p8 test/asm/rp6502/*.p8)
 	$(call build,rp6502,-map,$(CURDIR)/test/asm/rp6502:$(CURDIR)/test/asm:)
+# without the network (test/asmonly): "make rp6502-asm-only"
+.PHONY: rp6502-asm-only
+rp6502-asm-only: build/rp6502-asm-only/speedstudio.rp6502
+build/rp6502-asm-only/speedstudio.rp6502: src/speedstudio.p8 $(SRCS_RP6502) $(wildcard test/asm/*.p8 test/asm/rp6502/*.p8 test/asmonly/*.p8)
+	$(call build,rp6502,-map,$(CURDIR)/test/asmonly:$(CURDIR)/test/asm/rp6502:$(CURDIR)/test/asm:)
 
 # The same for the Commander X16 (a Calypso): "make cx16-asm"
 # (build/cx16-asm, and build/cx16-asm-agent with the control agent for
@@ -240,6 +245,15 @@ build/cx16-asm-agent/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16
 cx16-asm-only: build/cx16-asm-only/speedstudio.prg
 build/cx16-asm-only/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16) $(SRCS_X16_ASM) $(wildcard test/asmonly/*.p8)
 	$(call build,cx16,$(X16_ENCODING) -map,$(CURDIR)/test/asmonly:$(CURDIR)/test/asm/cx16:$(CURDIR)/build/cx16-asm-src:$(CURDIR)/test/asm:)
+
+# The X16 with the serial / WiFi card and the assembler: "make
+# cx16zi-asm" (build/cx16zi-asm; src/cx16zi before the others, as in
+# its ordinary build).  Without the network that card's build is "make
+# cx16-asm-only": nothing of a network driver is in it.
+.PHONY: cx16zi-asm
+cx16zi-asm: build/cx16zi-asm/speedstudio.prg
+build/cx16zi-asm/speedstudio.prg: src/speedstudio.p8 $(SRCS_CX16ZI) $(SRCS_X16_ASM)
+	$(call build,cx16,$(X16_ENCODING) -map,src/cx16zi:$(CURDIR)/test/asm/cx16:$(CURDIR)/build/cx16-asm-src:$(CURDIR)/test/asm:)
 
 # The Foenix F256K2 (its W6100, the wired Ethernet: the socket library's
 # driver): nk and SpeedStudio, "make f256", and part of "make" since
@@ -289,6 +303,12 @@ build/f256-asm-src/xmem_device.p8: $(P8P8_LIB)/targets/f256/xmem_device.p8
 	grep -q 'const bool MAPPED = false' $@
 build/f256-asm/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256) $(SRCS_F256_ASM)
 	$(call build,f256,-map,$(CURDIR)/test/asm/f256:$(CURDIR)/build/f256-asm-src:$(CURDIR)/test/asm:)
+# without the network (test/asmonly): "make f256-asm-only"; nothing of
+# the W6100's driver, so for an F256K or Jr. too
+.PHONY: f256-asm-only
+f256-asm-only: build/f256-asm-only/speedstudio.pgz
+build/f256-asm-only/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256) $(SRCS_F256_ASM) $(wildcard test/asmonly/*.p8)
+	$(call build,f256,-map,$(CURDIR)/test/asmonly:$(CURDIR)/test/asm/f256:$(CURDIR)/build/f256-asm-src:$(CURDIR)/test/asm:)
 
 # SpeedStudio in the emulator, typed into by uilib's uictl
 # (tools/rpsstest.sh; SCRIPT=test/rp6502/edit.uictl), and on a machine,

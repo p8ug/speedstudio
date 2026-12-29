@@ -62,6 +62,11 @@
 ; what is called now and then and found no room elsewhere: the file
 ; picker's reading of the directory, a widget's window, the editor's
 ; start.
+; (uilib dc73dba's status of the drive after a file: what one overlay
+; alone calls, there)
+%overlay 1, uilib.write_open_mode, uilib.file_status_command, xmem.new_entry
+%overlay 10, socket_clock.jiffies
+%overlay 15, uilib_store.delete_range
 %overlay 15, uilib.edit_select_key, uilib.edit_cut_selection, uilib.list_files_far, uilib.widget_window_open, uilib.edit_new, uilib.edit_init, uilib.write_file_close, uilib_store.count_lines, uilib_store.set_text_max, strings.pattern_match
 ; the file picker's sorting, beside the picker
 %overlay 3, uilib.files_sort, uilib.files_compare

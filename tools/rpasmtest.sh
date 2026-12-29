@@ -17,7 +17,7 @@
 # directory's list and the program's line on the console say yes.  The
 # sources stay there, to try by hand.
 #
-ROM=build/rp6502-asm/speedstudio.rp6502
+ROM=${ROM:-build/rp6502-asm/speedstudio.rp6502}
 OUT=build/rpasm
 
 if [ "$1" = hw ]; then

@@ -75,6 +75,9 @@
 ; agent had less than the page store's 1 KB left)
 %overlay 3, uilib.input_revert, uilib.drive_present
 %overlay 4, conv.str_l
+; (room in main memory after uilib dc73dba: what one overlay alone calls)
+%overlay 1, uilib.menu_item, uilib_highlight.use, strings.find
+%overlay 2, uilib.control_at, uilib.label_next
 
 speedstudio_platform {
     %option ignore_unused

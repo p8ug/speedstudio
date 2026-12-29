@@ -1,0 +1,41 @@
+# The same as asm.uictl for the build without the network (make
+# f256-asm-only): no target to set, every build is the assembler's.
+# PGZ=build/f256-asm-only/speedstudio.pgz SCRIPT=test/f256/asmonly.uictl tools/f256sstest.sh
+# make test-f256-asm: the built-in assembler in MAME's F256K
+# (tools/f256sstest.sh with the build of make f256-asm).  uictl starts
+# the machine with the program alone on the card, so the target is set
+# in the settings (local: every build is the assembler's) and the source
+# is typed: a program that writes its line on the text screen (I/O page
+# 2, row 20) and stays; the line is in two pieces in the source, so that
+# only the program shows it whole.  F5 assembles it, and Run assembles
+# it again and starts the .pgz.
+wait 1:1
+line * = $2000
+line start lda #2
+line sta $01
+line ldx #0
+line loop lda text,x
+line beq done
+line sta $c640,x
+line inx
+line bne loop
+line done stz $01
+line forever jmp forever
+line text .text "assembled"
+line .text " on the machine"
+line .byte 0
+key f3
+wait Save as
+type hello256.asm
+key return
+wait hello256.asm
+key f5
+wait press a key
+screen
+expect writing hello256.pgz
+key return
+# (the window closed: the text's title is back)
+wait 16:1
+# Run is not in this script: in MAME this build starts pexec only after
+# another key is pressed (2026-12-29, not explained; the build with the
+# network runs the program at once, asm.uictl)

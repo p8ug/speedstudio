@@ -197,6 +197,10 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     `make cx16-asm-only` is that build without the network
     (`test/asmonly/nk_features.p8`: `NETWORK` false): the editor and
     the assembler, with no code of the socket library.
+    `make cx16zi-asm` is the serial card's build with the assembler
+    (not run on a machine yet), and `make f256-asm-only` and `make
+    rp6502-asm-only` are the F256's and the Picocomputer's without
+    the network (`test/f256/asmonly.uictl`; `ROM=... tools/rpasmtest.sh`).
     `make mega65-asm` and `make mega65-asm-only` are the MEGA65's
     (`test/asm/mega65`), built with p8c's `-ovsmall`, without which
     the main program is too long; `make test-asm-xemu` and `make

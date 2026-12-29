@@ -128,4 +128,12 @@ uilib_features {
     ; $a0 (and PETSCII's $e0) shown as a space in reverse, in input
     ; fields and the editor: it is not a space to a compiler
     const bool USE_SHOW_SPACES = true
+
+    ; where the save stack, the input field's undo buffer, the dialog's
+    ; and the clipboard are: 0 for memory of their own in the program
+    ; (uilib's), or an address the program gives them
+    const uword SAVE_AT = 0
+    const uword INPUT_UNDO_AT = 0
+    const uword DIALOG_UNDO_AT = 0
+    const uword CLIPBOARD_AT = 0
 }
