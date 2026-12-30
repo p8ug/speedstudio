@@ -310,6 +310,38 @@ f256-asm-only: build/f256-asm-only/speedstudio.pgz
 build/f256-asm-only/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256) $(SRCS_F256_ASM) $(wildcard test/asmonly/*.p8)
 	$(call build,f256,-map,$(CURDIR)/test/asmonly:$(CURDIR)/test/asm/f256:$(CURDIR)/build/f256-asm-src:$(CURDIR)/test/asm:)
 
+# The F256K2 with flat memory (p8c's f256flat: the 65816 in native mode,
+# an overlay a bank of 64 KB): "make f256flat", the F256's sources and
+# overlay lists as they are (p8lib has no directory for the target and
+# takes src/f256).  No emulator has this machine.
+# "make f256flat-asm" is its build with the assembler: the F256's glue
+# with its overlays 8 to 15 all in bank 6 (made here; a program has
+# banks 1 to 7), and no copy of xmem_device (MAPPED is false there).
+.PHONY: f256flat f256flat-asm
+f256flat: build/f256flat/nk.pgz build/f256flat/speedstudio.pgz
+f256flat-asm: build/f256flat-asm/speedstudio.pgz
+define flatbuild
+	$(MD) $(dir $@)
+	dirs=$$(p8lib srcdirs -target f256flat -own 2>/dev/null) || exit 1; \
+	$(PCC) $(PCCARGS) -meminfo -target f256flat $(1) -srcdirs "$(2)$$dirs" -o $@ $<
+endef
+build/f256flat/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256)
+	$(call flatbuild,,)
+build/f256flat/nk.pgz: src/nk.p8 $(SRCS_F256)
+	$(call flatbuild,,)
+# with the control agent, on an F256K2: "make test-agent-f256flat"
+.PHONY: test-agent-f256flat
+build/f256flat-agent/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256) $(wildcard test/agent/*.p8)
+	$(call flatbuild,,$(CURDIR)/test/agent:)
+test-agent-f256flat: build/f256flat-agent/speedstudio.pgz
+	PGZ=$< OUT=build/agent-f256flat tools/f256agenttest.sh
+build/f256flat-asm-src/nk_asm_platform.p8: test/asm/f256/nk_asm_platform.p8
+	$(MD) $(dir $@)
+	sed -E 's/^%overlay (8|9|1[0-5]),/%overlay 6,/' $< > $@
+	cp test/asm/f256/p8asm_features.p8 $(dir $@)
+build/f256flat-asm/speedstudio.pgz: src/speedstudio.p8 $(SRCS_F256) $(wildcard test/asm/*.p8 test/asm/f256/*.p8) build/f256flat-asm-src/nk_asm_platform.p8
+	$(call flatbuild,-map,$(CURDIR)/build/f256flat-asm-src:$(CURDIR)/test/asm:)
+
 # SpeedStudio in the emulator, typed into by uilib's uictl
 # (tools/rpsstest.sh; SCRIPT=test/rp6502/edit.uictl), and on a machine,
 # a build against nkd here (tools/rpsstest.sh hw; RP6502_HOST ...)

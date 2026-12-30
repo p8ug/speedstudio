@@ -761,6 +761,53 @@ port, on an F256K2 too (the tool says the F256 Jr.): the program (116 KB)
 and sources went that way, and it was started from the card with
 `/- speedstudio` (2026-12-25).
 
+### With flat memory (`f256flat`)
+
+`make f256flat` builds both programs for p8c's `f256flat` target: the
+F256K2 (or Jr2) with the 65816 in native mode and the 2 MB as one flat
+memory.  The sources and the overlay lists are the F256's (`src/f256`;
+p8lib has no directory for this target and falls back to it).  What is
+different:
+
+- **An overlay is a bank of 64 KB**, 1 to 7, all there at once: a call
+  into one is a long jump, nothing is switched or copied.  The seven
+  lists use 6 to 9 KB of their banks each.
+- **The main program may reach `$c000`**: 12135 bytes are free (1639
+  on `f256`), 13671 in the build with the assembler (2919).
+- **`uilib_features.USE_XMEM` is on for the F256 by its number**
+  (`sys.target == 25`), not by `xmem.OVERLAYS` alone, which is false
+  here: the overlays are not xmem's on this target.  (Turning it on
+  wherever extended memory is always there freed 6 KB on the
+  Picocomputer, whose build test then failed on the machine; not
+  looked into.)
+- **`socket_w6100_fifo` stays out of the overlays**, as the socket
+  library's `docs/drivers.md` says: the chip's FIFO read from a bank
+  other than 0 gives the byte before.  `socket` and `socket_w6100_port`
+  are in bank 7.
+- **`make f256flat-asm`** is the build with the assembler.  The F256's
+  glue has overlays 8 to 15; the Makefile makes a copy with all of them
+  in bank 6 (46 KB of it), and no `xmem_device` of its own is needed,
+  since nothing is mapped.
+- **Assembly must expect native mode.**  The agent's key hook went on
+  to the next routine with `php` and `rti`, and in native mode an `rti`
+  takes a bank from the stack as well: the program died at the agent's
+  first look.  It pushes the address less one now and uses `rts`
+  (`agent_keys.old_return`), on every machine.
+
+No emulator has this machine (MAME's F256K is a 65C02).  `make
+test-agent-f256flat` is `make test-agent-f256` with this build
+(`tools/f256agenttest.sh` takes `PGZ` and `OUT`).  Run on an F256K2
+(2026-12-29), loaded over the debug port: the agent's script (typed,
+saved, built by nkd, `agent.pgz` written); Run of a built program that
+wrote a file to the card, so the start through `pexec` works from
+native mode; `test/agent/search.nkctl` and `project.nkctl`, with File,
+New in place of their first line; and in the assembler's build with
+the agent a typed source assembled and its `.pgz` written (not
+compared with 64tass's, not run).
+
+Do not use `foenixmgr stop` on the K2: with its FPGA core of that day
+the machine locks up and needs its reset button.
+
 ## Page Up and Page Down
 
 uilib 42c6ca7 has `edit_page()` and the X16's (and the Picocomputer's)

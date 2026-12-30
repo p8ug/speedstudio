@@ -15,9 +15,11 @@
 #   NKD_DIR      ../prog8nkd
 #   NK_PORT      8056
 #   SCRIPT       test/f256/agent.nkctl; TIMEOUT 120
+#   PGZ          the program (make test-agent-f256flat: the build with
+#                flat memory); OUT, where the logs go
 #
-PGZ=build/f256-agent/speedstudio.pgz
-OUT=build/agent-f256
+PGZ=${PGZ:-build/f256-agent/speedstudio.pgz}
+OUT=${OUT:-build/agent-f256}
 NKD_DIR=${NKD_DIR:-../prog8nkd}
 NK_PORT=${NK_PORT:-8056}
 SCRIPT=${SCRIPT:-test/f256/agent.nkctl}

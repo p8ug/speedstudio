@@ -177,6 +177,14 @@ when writing or debugging `%asm`, `asmsub`, `extsub`, or `.asm` code.
     build with the control agent on an F256K2 over its debug port
     (`FOENIXMGR`), against nkd here.  `docs/SPEEDSTUDIO.md`,
     "The Foenix F256".
+  - `make f256flat` builds both for p8c's `f256flat` target (the
+    F256K2 with the 65816 in native mode and flat memory: an overlay
+    is a bank of 64 KB, the main program may reach $c000), from the
+    F256's sources, in `build/f256flat`; `make f256flat-asm` is its
+    build with the assembler.  No emulator has it: `make
+    test-agent-f256flat` runs the agent's test on an F256K2.
+    Assembly there runs in native mode (no `rti` as a jump).
+    `docs/SPEEDSTUDIO.md`, "With flat memory".
   - `make rp6502-asm` builds a test version of SpeedStudio for the
     Picocomputer with an assembler of its own (the p8asm library;
     `test/asm`, `build/rp6502-asm`): Build assembles a source whose target

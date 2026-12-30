@@ -19,7 +19,9 @@ uilib_features {
     ; the REU without overlays; then the program checks with xmem.require()
     ; after uilib.init() and stops when it says no.  On a machine whose
     ; library has no extended memory (xmem.AVAILABLE false) it does nothing.
-    const bool USE_XMEM = xmem.OVERLAYS
+    ; (and on the F256 with flat memory, 25 too: its overlays are banks,
+    ; not xmem's, and the machine has extended memory in every build)
+    const bool USE_XMEM = xmem.OVERLAYS or sys.target == 25
 
     ; bytes of extended memory for the screen under menus and dialogs:
     ; two for each character cell, and 12 more for each window

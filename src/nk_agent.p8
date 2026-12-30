@@ -39,11 +39,14 @@ agent_keys {
     bool busy                       ; inside poll(): GETIN gives nothing
     bool ack_due                    ; the keys' answer is still to send
     ubyte looked                    ; the jiffy clock's low byte at the last look
-    uword @shared old_getin
+    uword old_getin
+    uword @shared old_return        ; the address before it, for an rts
 
     sub install() {
-        if old_getin == 0
+        if old_getin == 0 {
             old_getin = agent_platform.install(&hook)
+            old_return = old_getin - 1
+        }
     }
 
     sub remove() {
@@ -62,13 +65,14 @@ agent_keys {
             clc
             rts
             ; (not jmp (old_getin): the 6502 gets that wrong when the
-            ; variable's first byte is the last of a page)
-+           lda  p8b_agent_keys.p8v_old_getin+1
+            ; variable's first byte is the last of a page.  And not an
+            ; rti: in the 65816's native mode that takes a bank from
+            ; the stack as well)
++           lda  p8b_agent_keys.p8v_old_return+1
             pha
-            lda  p8b_agent_keys.p8v_old_getin
+            lda  p8b_agent_keys.p8v_old_return
             pha
-            php
-            rti
+            rts
         }}
     }
 
