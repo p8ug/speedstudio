@@ -322,7 +322,8 @@ machine runs at 1 MHz for about 2.4 s whatever the setting.
   as `-ovpath //apps/speedstudio`.  Without either option an X16
   program built with the newer p8p8 already looks in the root next and
   then asks for the file's place.  The workflow builds with p8p8
-  0.14.0 since 2026-12-26 (0.13.1 before it).
+  0.15.0 since 2027-01-01 (0.14.0 before it: the socket library's
+  F256 driver names `p8_f256_native`, which 0.14.0 does not have).
 - A disk image uploaded to the Ultimate is mounted write protected:
   save to one mounted from USB (the tests use `/USB0/nktest.d81`).
 - The Open dialog's letter key goes to the next file with that first
